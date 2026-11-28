@@ -70,7 +70,8 @@ export const getLabelDownloadUrl = (shipmentId, directUrl) => {
     !directUrl.includes('dummy.pdf') &&
     !directUrl.includes('/api/v1/shipments') &&
     !directUrl.includes('X-Amz-Expires') &&
-    !directUrl.includes('files.nimbuspost.com')
+    !directUrl.includes('files.nimbuspost.com') &&
+    !directUrl.includes('dale.shadowfax.in')
   ) {
     return directUrl;
   }
@@ -87,7 +88,8 @@ export const downloadShippingLabel = async (shipmentId, directUrl) => {
     !directUrl.includes('dummy.pdf') &&
     !directUrl.includes('/api/v1/shipments') &&
     !directUrl.includes('X-Amz-Expires') &&
-    !directUrl.includes('files.nimbuspost.com')
+    !directUrl.includes('files.nimbuspost.com') &&
+    !directUrl.includes('dale.shadowfax.in')
   ) {
     window.open(directUrl, '_blank', 'noopener,noreferrer');
     return;
