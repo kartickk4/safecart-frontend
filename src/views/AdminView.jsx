@@ -67,11 +67,22 @@ export default function AdminView({ user, onBackToApp }) {
   const [totalAuditLogs, setTotalAuditLogs] = useState(0);
   const [auditActionFilter, setAuditActionFilter] = useState('all');
 
-  // Authenticator 2FA Gate & Setup
+  // Authenticator 2FA Gate & Setup (auto-locks after 10 min inactivity)
+  const ADMIN_IDLE_LOCK_MS = 10 * 60 * 1000;
   const [twoFAChecking, setTwoFAChecking] = useState(true);
   const [twoFAEnabled, setTwoFAEnabled] = useState(false);
   const [twoFAVerified, setTwoFAVerified] = useState(() => {
-    try { return Boolean(sessionStorage.getItem('securekaro_admin_2fa_token')); } catch (_) { return false; }
+    try {
+      const token = sessionStorage.getItem('securekaro_admin_2fa_token');
+      if (!token) return false;
+      const lastActive = Number(sessionStorage.getItem('securekaro_admin_last_active') || 0);
+      if (lastActive && Date.now() - lastActive > ADMIN_IDLE_LOCK_MS) {
+        sessionStorage.removeItem('securekaro_admin_2fa_token');
+        sessionStorage.removeItem('securekaro_admin_last_active');
+        return false;
+      }
+      return true;
+    } catch (_) { return false; }
   });
   const [twoFACode, setTwoFACode] = useState('');
   const [twoFAError, setTwoFAError] = useState('');
@@ -255,6 +266,58 @@ export default function AdminView({ user, onBackToApp }) {
     }
   }, [activeTab, isAdmin, twoFAChecking, twoFAEnabled, twoFAVerified, loadTabContent]);
 
+  // Auto-lock Admin 2FA session after 10 minutes of user inactivity
+  useEffect(() => {
+    if (!isAdmin || !twoFAEnabled || !twoFAVerified) return undefined;
+
+    let idleTimer = null;
+    let lastTouchWrite = 0;
+
+    const lockAdminSession = () => {
+      try {
+        sessionStorage.removeItem('securekaro_admin_2fa_token');
+        sessionStorage.removeItem('securekaro_admin_last_active');
+      } catch (_) {}
+      setTwoFAVerified(false);
+      setTwoFACode('');
+      showToast('Admin session locked after 10 minutes of inactivity', 'error');
+    };
+
+    const resetIdleTimer = () => {
+      const now = Date.now();
+      if (now - lastTouchWrite > 5000) {
+        lastTouchWrite = now;
+        try { sessionStorage.setItem('securekaro_admin_last_active', String(now)); } catch (_) {}
+      }
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(lockAdminSession, ADMIN_IDLE_LOCK_MS);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        try {
+          const last = Number(sessionStorage.getItem('securekaro_admin_last_active') || 0);
+          if (last && Date.now() - last > ADMIN_IDLE_LOCK_MS) {
+            lockAdminSession();
+            return;
+          }
+        } catch (_) {}
+        resetIdleTimer();
+      }
+    };
+
+    resetIdleTimer();
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      events.forEach(ev => window.removeEventListener(ev, resetIdleTimer));
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isAdmin, twoFAEnabled, twoFAVerified]);
+
   const handleVerifyAdmin2FA = async (e) => {
     e?.preventDefault?.();
     const clean = twoFACode.replace(/\D/g, '').slice(0, 6);
@@ -268,9 +331,10 @@ export default function AdminView({ user, onBackToApp }) {
       const res = await adminAPI.verify2FA(clean);
       if (res.data?.twoFAToken) {
         sessionStorage.setItem('securekaro_admin_2fa_token', res.data.twoFAToken);
+        sessionStorage.setItem('securekaro_admin_last_active', String(Date.now()));
         setTwoFAVerified(true);
         setTwoFACode('');
-        showToast('Authenticator verified for 8 hours');
+        showToast('Authenticator verified (auto-locks after 10 min inactivity)');
       }
     } catch (err) {
       setTwoFAError(err.response?.data?.error || 'Invalid or expired Authenticator code.');
@@ -311,6 +375,7 @@ export default function AdminView({ user, onBackToApp }) {
       const verRes = await adminAPI.verify2FA(clean);
       if (verRes.data?.twoFAToken) {
         sessionStorage.setItem('securekaro_admin_2fa_token', verRes.data.twoFAToken);
+        sessionStorage.setItem('securekaro_admin_last_active', String(Date.now()));
         setTwoFAVerified(true);
       }
       setTwoFAEnabled(true);
