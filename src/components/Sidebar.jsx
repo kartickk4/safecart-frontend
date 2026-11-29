@@ -365,21 +365,22 @@ export default function Sidebar({
                         setCurrentTab(item.id);
                       }
                     }}
-                    className={`relative flex items-center rounded-xl transition-colors duration-150 group btn-press cursor-pointer select-none ${isCollapsed
+                    className={`relative flex items-center rounded-xl transition-all duration-150 group btn-press cursor-pointer select-none ${isCollapsed
                         ? 'justify-center p-2 mx-auto w-10 h-10'
-                        : 'justify-between px-3 py-2 w-full text-[13px]'
+                        : 'justify-between px-2.5 py-1.5 w-full text-xs font-semibold'
                       } ${isActive
-                        ? 'bg-blue-50/85 text-[#1E56E3] font-semibold border border-blue-200/70'
-                        : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 font-medium border border-transparent'
+                        ? (item.activeClass ? `${item.activeClass} border shadow-2xs` : 'bg-blue-50 text-[#1E56E3] font-bold border border-blue-200/80 shadow-2xs')
+                        : 'text-slate-700 hover:bg-slate-50/90 hover:text-slate-900 border border-transparent'
                       }`}
                   >
                     <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5'}`}>
-                      {isActive && !isCollapsed && (
-                        <span className="w-0.5 h-4 rounded-full bg-[#1E56E3] -ml-1 mr-0.5 shrink-0" />
-                      )}
-                      <Icon className={`w-4 h-4 shrink-0 transition-colors ${
-                        isActive ? 'text-[#1E56E3]' : 'text-slate-400 group-hover:text-slate-700'
-                      }`} />
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
+                        isActive
+                          ? (item.iconBg || 'bg-blue-100 text-[#1E56E3]') + ' shadow-2xs font-bold'
+                          : (item.iconBg ? `${item.iconBg} ${item.iconColor}` : 'bg-slate-100 text-slate-600')
+                      }`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
                       {!isCollapsed && <span className="truncate">{item.label}</span>}
                     </div>
 
