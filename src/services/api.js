@@ -431,6 +431,13 @@ export const adminAPI = {
   getAuditLogs: (params) => api.get('/admin/audit-logs', { params }),
   exportData: (type) => api.get(`/admin/export/${type}`),
   exportDataCSV: (type) => api.get(`/admin/export/${type}?format=csv`, { responseType: 'blob' }),
+
+  // Admin TOTP Authenticator 2FA
+  get2FAStatus: () => api.get('/auth/admin/2fa/status'),
+  setup2FA: () => api.post('/auth/admin/2fa/setup'),
+  enable2FA: (token) => api.post('/auth/admin/2fa/enable', { token }),
+  verify2FA: (token) => api.post('/auth/admin/2fa/verify', { token }),
+  disable2FA: (token) => api.post('/auth/admin/2fa/disable', { token }),
 };
 
 export const uploadAPI = {

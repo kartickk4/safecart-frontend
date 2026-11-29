@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ShieldCheck, ShieldAlert, Users, Package, RefreshCw, AlertTriangle,
   CheckCircle, XCircle, Search, Filter, ArrowUpRight, ArrowDownLeft,
@@ -65,6 +66,21 @@ export default function AdminView({ user, onBackToApp }) {
   const [auditPage, setAuditPage] = useState(1);
   const [totalAuditLogs, setTotalAuditLogs] = useState(0);
   const [auditActionFilter, setAuditActionFilter] = useState('all');
+
+  // Authenticator 2FA Gate & Setup
+  const [twoFAChecking, setTwoFAChecking] = useState(true);
+  const [twoFAEnabled, setTwoFAEnabled] = useState(false);
+  const [twoFAVerified, setTwoFAVerified] = useState(() => {
+    try { return Boolean(sessionStorage.getItem('securekaro_admin_2fa_token')); } catch (_) { return false; }
+  });
+  const [twoFACode, setTwoFACode] = useState('');
+  const [twoFAError, setTwoFAError] = useState('');
+  const [twoFALoading, setTwoFALoading] = useState(false);
+  const [show2FAModal, setShow2FAModal] = useState(false);
+  const [setupQrData, setSetupQrData] = useState(null);
+  const [setupCode, setSetupCode] = useState('');
+  const [setupError, setSetupError] = useState('');
+  const [setupLoading, setSetupLoading] = useState(false);
 
   // ── Modals & Drawers ─────────────────────────────────────────────────────
   // User modals
@@ -198,6 +214,12 @@ export default function AdminView({ user, onBackToApp }) {
         await fetchAuditLogs(1);
       }
     } catch (err) {
+      if (err.response?.status === 403 && err.response?.data?.require2FA) {
+        try { sessionStorage.removeItem('securekaro_admin_2fa_token'); } catch (_) {}
+        setTwoFAEnabled(true);
+        setTwoFAVerified(false);
+        return;
+      }
       console.error('Failed to load admin tab content:', err);
       showToast(err.response?.data?.error || 'Failed to load data', 'error');
     } finally {
@@ -207,10 +229,125 @@ export default function AdminView({ user, onBackToApp }) {
   }, [activeTab]);
 
   useEffect(() => {
-    if (isAdmin) {
+    let mounted = true;
+    const check2FA = async () => {
+      if (!isAdmin) {
+        if (mounted) setTwoFAChecking(false);
+        return;
+      }
+      try {
+        const res = await adminAPI.get2FAStatus();
+        if (mounted && res.data) {
+          setTwoFAEnabled(Boolean(res.data.is2FAEnabled));
+        }
+      } catch (_) {
+      } finally {
+        if (mounted) setTwoFAChecking(false);
+      }
+    };
+    check2FA();
+    return () => { mounted = false; };
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin && !twoFAChecking && (!twoFAEnabled || twoFAVerified)) {
       loadTabContent();
     }
-  }, [activeTab, isAdmin, loadTabContent]);
+  }, [activeTab, isAdmin, twoFAChecking, twoFAEnabled, twoFAVerified, loadTabContent]);
+
+  const handleVerifyAdmin2FA = async (e) => {
+    e?.preventDefault?.();
+    const clean = twoFACode.replace(/\D/g, '').slice(0, 6);
+    if (clean.length !== 6) {
+      setTwoFAError('Enter the 6-digit code from your Authenticator app.');
+      return;
+    }
+    setTwoFALoading(true);
+    setTwoFAError('');
+    try {
+      const res = await adminAPI.verify2FA(clean);
+      if (res.data?.twoFAToken) {
+        sessionStorage.setItem('securekaro_admin_2fa_token', res.data.twoFAToken);
+        setTwoFAVerified(true);
+        setTwoFACode('');
+        showToast('Authenticator verified for 8 hours');
+      }
+    } catch (err) {
+      setTwoFAError(err.response?.data?.error || 'Invalid or expired Authenticator code.');
+    } finally {
+      setTwoFALoading(false);
+    }
+  };
+
+  const handleOpen2FAModal = async () => {
+    setSetupError('');
+    setSetupCode('');
+    setShow2FAModal(true);
+    if (!twoFAEnabled && !setupQrData) {
+      setSetupLoading(true);
+      try {
+        const res = await adminAPI.setup2FA();
+        setSetupQrData(res.data);
+      } catch (err) {
+        setSetupError(err.response?.data?.error || 'Failed to generate QR code.');
+      } finally {
+        setSetupLoading(false);
+      }
+    }
+  };
+
+  const handleEnable2FA = async (e) => {
+    e?.preventDefault?.();
+    const clean = setupCode.replace(/\D/g, '').slice(0, 6);
+    if (clean.length !== 6) {
+      setSetupError('Enter the 6-digit code shown in your Authenticator app.');
+      return;
+    }
+    setSetupLoading(true);
+    setSetupError('');
+    try {
+      await adminAPI.enable2FA(clean);
+      // Immediately verify to obtain 8h session token so current session stays unlocked
+      const verRes = await adminAPI.verify2FA(clean);
+      if (verRes.data?.twoFAToken) {
+        sessionStorage.setItem('securekaro_admin_2fa_token', verRes.data.twoFAToken);
+        setTwoFAVerified(true);
+      }
+      setTwoFAEnabled(true);
+      setSetupQrData(null);
+      setSetupCode('');
+      setShow2FAModal(false);
+      showToast('Authenticator 2FA enabled for Admin Console!');
+    } catch (err) {
+      setSetupError(err.response?.data?.error || 'Invalid code. Please check your Authenticator app.');
+    } finally {
+      setSetupLoading(false);
+    }
+  };
+
+  const handleDisable2FA = async (e) => {
+    e?.preventDefault?.();
+    const clean = setupCode.replace(/\D/g, '').slice(0, 6);
+    if (clean.length !== 6) {
+      setSetupError('Enter your current 6-digit Authenticator code to disable 2FA.');
+      return;
+    }
+    setSetupLoading(true);
+    setSetupError('');
+    try {
+      await adminAPI.disable2FA(clean);
+      try { sessionStorage.removeItem('securekaro_admin_2fa_token'); } catch (_) {}
+      setTwoFAEnabled(false);
+      setTwoFAVerified(false);
+      setSetupCode('');
+      setShow2FAModal(false);
+      showToast('Authenticator 2FA disabled');
+    } catch (err) {
+      setSetupError(err.response?.data?.error || 'Invalid code. Cannot disable 2FA.');
+    } finally {
+      setSetupLoading(false);
+    }
+  };
 
   // ── Fetchers ─────────────────────────────────────────────────────────────
   const fetchUsers = async (page = 1) => {
@@ -788,6 +925,81 @@ export default function AdminView({ user, onBackToApp }) {
     );
   }
 
+  // Authenticator 2FA Loading / Verification Gate
+  if (twoFAChecking) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center p-6">
+        <div className="flex items-center gap-3 text-sm font-semibold text-slate-600">
+          <RefreshCw className="w-4 h-4 animate-spin text-[#1E56E3]" />
+          <span>Checking Admin Security Status...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (twoFAEnabled && !twoFAVerified) {
+    return (
+      <div className="min-h-[75vh] flex items-center justify-center p-4">
+        <form
+          onSubmit={handleVerifyAdmin2FA}
+          className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-card-designer space-y-5"
+        >
+          <div className="flex items-center justify-between">
+            <div className="w-11 h-11 rounded-2xl bg-blue-50 text-[#1E56E3] border border-blue-200/80 flex items-center justify-center">
+              <Lock className="w-5 h-5" />
+            </div>
+            <button
+              type="button"
+              onClick={onBackToApp}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Admin Authenticator Required</h2>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              Enter the 6-digit verification code from your Authenticator app for <span className="font-semibold text-slate-700">{user?.email}</span>.
+            </p>
+          </div>
+
+          {twoFAError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              {twoFAError}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              6-Digit Authenticator OTP
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoFocus
+              maxLength={6}
+              value={twoFACode}
+              onChange={(e) => setTwoFACode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-2xl font-mono font-bold tabular-nums tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1E56E3] focus:bg-white transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={twoFALoading || twoFACode.length !== 6}
+            className="w-full py-3 px-4 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs shadow-sm shadow-blue-600/20 active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            {twoFALoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+            <span>{twoFALoading ? 'Verifying...' : 'Verify & Unlock Admin'}</span>
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   const formatCurrency = (amt) => `₹${new Intl.NumberFormat('en-IN').format(amt || 0)}`;
 
   const getStatusBadge = (status) => {
@@ -886,8 +1098,15 @@ export default function AdminView({ user, onBackToApp }) {
             <p className="text-[10px] text-slate-500 leading-tight truncate">Order Oversight, Dispute Court, Logistics</p>
           </div>
 
-          {/* Right actions: Export + Refresh only */}
+          {/* Right actions: 2FA + Export + Refresh */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={handleOpen2FAModal}
+              className={`p-2 rounded-xl border transition shadow-xs ${twoFAEnabled ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`}
+              title={twoFAEnabled ? 'Authenticator 2FA Active' : 'Enable Authenticator 2FA'}
+            >
+              {twoFAEnabled ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            </button>
             <button
               onClick={() => handleExportCSV('shipments')}
               className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shadow-xs"
@@ -895,6 +1114,19 @@ export default function AdminView({ user, onBackToApp }) {
             >
               <Download className="w-4 h-4 text-blue-600" />
             </button>
+            <button
+              onClick={handleOpen2FAModal}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition shadow-xs cursor-pointer ${
+                twoFAEnabled
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              }`}
+              title="Configure Google / Microsoft Authenticator 2FA"
+            >
+              {twoFAEnabled ? <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-amber-600" />}
+              <span>{twoFAEnabled ? '2FA Active' : 'Setup 2FA'}</span>
+            </button>
+
             <button
               onClick={loadTabContent}
               disabled={loading}
@@ -949,6 +1181,19 @@ export default function AdminView({ user, onBackToApp }) {
                 <button onClick={() => handleExportCSV('finance')} className="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-100 text-slate-700">Financial Ledger CSV</button>
               </div>
             </div>
+
+            <button
+              onClick={handleOpen2FAModal}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition shadow-xs cursor-pointer ${
+                twoFAEnabled
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                  : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              }`}
+              title="Configure Google / Microsoft Authenticator 2FA"
+            >
+              {twoFAEnabled ? <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-amber-600" />}
+              <span>{twoFAEnabled ? '2FA Active' : 'Setup 2FA'}</span>
+            </button>
 
             <button
               onClick={loadTabContent}
@@ -3709,6 +3954,135 @@ export default function AdminView({ user, onBackToApp }) {
             </pre>
           </div>
         </div>
+      )}
+
+      {/* 20. ADMIN AUTHENTICATOR 2FA SETUP / MANAGE MODAL */}
+      {show2FAModal && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setShow2FAModal(false)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4 my-auto animate-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${twoFAEnabled ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-[#1E56E3]'}`}>
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">Admin Authenticator (2FA)</h3>
+                  <p className="text-[11px] text-slate-500">Google Authenticator / Microsoft Authenticator / Authy</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShow2FAModal(false)}
+                className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {setupError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {setupError}
+              </div>
+            )}
+
+            {!twoFAEnabled ? (
+              <form onSubmit={handleEnable2FA} className="space-y-4">
+                {setupLoading && !setupQrData ? (
+                  <div className="py-8 flex items-center justify-center gap-2 text-xs text-slate-500">
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#1E56E3]" />
+                    <span>Generating Authenticator QR...</span>
+                  </div>
+                ) : setupQrData ? (
+                  <>
+                    <div className="flex flex-col items-center bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2.5">
+                      <img src={setupQrData.qrCodeDataUrl} alt="Admin 2FA QR Code" className="w-44 h-44 rounded-xl bg-white p-2 border border-slate-200" />
+                      <div className="text-center">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Manual Setup Key</p>
+                        <p className="text-xs font-mono font-bold text-slate-800 select-all break-all mt-0.5">{setupQrData.secret}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Enter 6-digit code from Authenticator app
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={setupCode}
+                        onChange={(e) => setSetupCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="000000"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center text-lg font-mono font-bold tabular-nums tracking-[0.35em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1E56E3]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={setupLoading || setupCode.length !== 6}
+                      className="w-full py-3 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    >
+                      {setupLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                      <span>Verify & Enable Authenticator</span>
+                    </button>
+                  </>
+                ) : null}
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-emerald-900">Authenticator Protection Active</p>
+                    <p className="text-[11px] text-emerald-700">Every admin session requires a 6-digit TOTP code.</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    try { sessionStorage.removeItem('securekaro_admin_2fa_token'); } catch (_) {}
+                    setTwoFAVerified(false);
+                    setShow2FAModal(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Lock Admin Session Now</span>
+                </button>
+
+                <form onSubmit={handleDisable2FA} className="pt-3 border-t border-slate-100 space-y-2.5">
+                  <label className="block text-[11px] font-semibold text-slate-600">
+                    To disable 2FA, enter your current 6-digit code:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={setupCode}
+                      onChange={(e) => setSetupCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center font-mono font-bold tabular-nums tracking-widest text-sm text-slate-900"
+                    />
+                    <button
+                      type="submit"
+                      disabled={setupLoading || setupCode.length !== 6}
+                      className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs disabled:opacity-50 cursor-pointer"
+                    >
+                      Disable 2FA
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );
