@@ -5,11 +5,11 @@ import {
 } from 'lucide-react';
 
 export default function LegalComplianceView({ initialTab = 'terms', onTabChange }) {
-  const [activeTab, setActiveTab] = useState(initialTab === 'contact' ? 'terms' : initialTab); // 'terms' | 'shipping' | 'refunds' | 'services' | 'privacy'
+  const [activeTab, setActiveTab] = useState(initialTab || 'terms'); // 'contact' | 'terms' | 'shipping' | 'refunds' | 'services' | 'privacy'
 
   React.useEffect(() => {
     if (initialTab) {
-      setActiveTab(initialTab === 'contact' ? 'terms' : initialTab);
+      setActiveTab(initialTab);
     }
   }, [initialTab]);
 
@@ -30,7 +30,8 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
           { id: 'shipping', label: 'Shipping & Delivery Policy', icon: Truck },
           { id: 'refunds', label: 'Refunds & Cancellations', icon: RotateCcw },
           { id: 'services', label: 'Products & Services (INR Pricing)', icon: Package },
-          { id: 'privacy', label: 'Privacy Policy', icon: ShieldCheck }
+          { id: 'privacy', label: 'Privacy Policy', icon: ShieldCheck },
+          { id: 'contact', label: 'Contact & Grievance Officer', icon: Building2 }
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -468,6 +469,25 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                 <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">Salted Bcrypt Password Hashing</div>
                 <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">Zero Plaintext Card Storage</div>
                 <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">Automated Session Expiry</div>
+              </div>
+            </div>
+
+            {/* 6A. Data Retention Timelines & Breach Notification (DPDP Act, 2023) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-2">
+                <h3 className="text-sm font-black text-slate-900">Data Retention Schedule</h3>
+                <ul className="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600">
+                  <li><strong>Account &amp; Profile Data:</strong> Retained while your account remains active, and erased within <strong>72 hours</strong> upon account deletion request.</li>
+                  <li><strong>Invoices, GST &amp; Financial Ledger Records:</strong> Retained for up to <strong>8 years</strong> as mandated under Indian Income Tax &amp; GST laws.</li>
+                  <li><strong>Security &amp; Audit Logs:</strong> Retained for up to <strong>180 days</strong> for fraud prevention and statutory audits, then purged.</li>
+                </ul>
+              </div>
+              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-2">
+                <h3 className="text-sm font-black text-slate-900">Data Breach Notification &amp; Cookies</h3>
+                <ul className="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600">
+                  <li><strong>Breach Protocol (Section 8(6)):</strong> In the event of any personal data breach, SecureKaro will notify both the <strong>Data Protection Board of India</strong> and affected users without undue delay.</li>
+                  <li><strong>Cookies &amp; Local Storage:</strong> We use strictly necessary <code className="font-mono bg-white px-1 rounded">httpOnly</code> session cookies and local storage for authentication and 2FA security. No third-party ad tracking pixels are used.</li>
+                </ul>
               </div>
             </div>
 

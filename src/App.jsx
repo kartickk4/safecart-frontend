@@ -866,6 +866,8 @@ export default function App() {
               <a href="/shipping" onClick={(e) => { e.preventDefault(); setCurrentTab('shipping'); }} className="hover:text-[#1E56E3]">Shipping Policy</a>
 
               <a href="/refund" onClick={(e) => { e.preventDefault(); setCurrentTab('refunds'); }} className="hover:text-[#1E56E3]">Refund Policy</a>
+
+              <a href="/contact" onClick={(e) => { e.preventDefault(); setCurrentTab('contact'); }} className="hover:text-[#1E56E3]">Contact &amp; Grievance</a>
             </div>
           </div>
         </footer>

@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import CookieConsentBanner from './components/CookieConsentBanner.jsx';
 import './index.css';
 
 // Instant canonical redirect: automatically forward visitors from onrender to securekaro.in
@@ -32,6 +33,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <Suspense fallback={<GlobalFallback />}>
         <App />
+        <CookieConsentBanner />
       </Suspense>
     </ErrorBoundary>
   </React.StrictMode>,

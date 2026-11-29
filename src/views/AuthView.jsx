@@ -1180,7 +1180,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-blue-500 cursor-pointer shrink-0 transition"
                   />
                   <span className="text-[11px] text-slate-700 leading-snug">
-                    I give explicit consent to the collection and processing of my contact, delivery, and payment details for courier logistics, live tracking, and order settlements under the{' '}
+                    I confirm I am <strong>18 years or older</strong>, and give explicit consent to the collection and processing of my contact, delivery, and payment details for courier logistics, live tracking, and order settlements under the{' '}
                     <button
                       type="button"
                       onClick={() => setShowLegalModal('terms')}
