@@ -314,7 +314,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
               >
                 {/* Line 1: ID & Protection Status */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-xs text-[#1E56E3] tracking-tight">
+                  <span className="font-mono font-bold tabular-nums text-xs text-[#1E56E3] tracking-tight">
                     {item.shipmentId}
                   </span>
                   <div>{renderProtectionBadge(item.status)}</div>
@@ -325,7 +325,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                   <span className="font-bold text-slate-900 text-sm truncate">
                     {item.receiverName || (isMerchant ? 'Buyer' : 'Merchant')}
                   </span>
-                  <span className="font-black text-slate-900 text-sm shrink-0">
+                  <span className="font-mono font-black tabular-nums text-slate-900 text-sm shrink-0">
                     ₹{item.amount ? Number(item.amount).toLocaleString('en-IN') : '0'}
                   </span>
                 </div>

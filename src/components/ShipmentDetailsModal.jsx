@@ -2772,7 +2772,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                           <button
                             onClick={handleDispatchReplacement}
                             disabled={actionLoading}
-                            className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full py-3 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs rounded-xl transition shadow-sm shadow-blue-600/20 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <Package className="w-4 h-4" />
                             <span>📦 Book &amp; Dispatch Replacement Forward Parcel</span>

@@ -1004,7 +1004,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                 className={`px-5 py-3 rounded-xl font-black text-xs shadow-md transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0 ${
                   (Number(user?.walletBalance) || 0) < 0
                     ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/30'
-                    : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-600/25'
+                    : 'bg-[#1E56E3] hover:bg-[#1649CC] text-white shadow-blue-600/20'
                 }`}
               >
                 <Zap className="w-4 h-4 text-amber-300" />
@@ -2067,7 +2067,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                   type="submit"
                   form="withdraw-form"
                   disabled={withdrawLoading || displayWithdrawable <= 0 || !withdrawAmount || Number(withdrawAmount) <= 0 || !validateAmount(withdrawAmount, { min: 1, balance: displayWithdrawable }).isValid}
-                  className="w-2/3 py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs shadow-lg shadow-blue-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-2/3 py-3.5 px-4 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs shadow-sm shadow-blue-600/20 active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {withdrawLoading ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />

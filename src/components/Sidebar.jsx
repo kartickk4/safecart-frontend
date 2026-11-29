@@ -311,14 +311,14 @@ export default function Sidebar({
             <button
               type="button"
               onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
-              className="mt-2.5 w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-blue-50/90 hover:from-blue-100 hover:to-indigo-100 border border-blue-200/80 text-[11px] font-bold text-blue-950 transition-all group shadow-2xs btn-press cursor-pointer"
+              className="mt-2.5 w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-800 transition-colors group btn-press cursor-pointer"
               title={`Switch to ${isSupplier ? 'Receiver (Buyer)' : 'Supplier (Merchant)'} Mode`}
             >
               <span className="flex items-center gap-1.5 truncate">
                 <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3] group-hover:rotate-180 transition-transform duration-300 shrink-0" />
                 <span>Switch to {isSupplier ? 'Receiver' : 'Supplier'}</span>
               </span>
-              <span className="text-[10px] font-bold text-white bg-[#1E56E3] px-2 py-0.5 rounded-md shadow-2xs shrink-0">
+              <span className="text-[10px] font-bold text-[#1E56E3] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md shrink-0">
                 {isSupplier ? 'Buyer' : 'Seller'}
               </span>
             </button>
@@ -326,7 +326,7 @@ export default function Sidebar({
             <button
               type="button"
               onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
-              className="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E56E3] border border-blue-200/80 transition btn-press cursor-pointer"
+              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#1E56E3] border border-slate-200/80 transition btn-press cursor-pointer"
               title={`Switch to ${isSupplier ? 'Receiver (Buyer)' : 'Supplier (Merchant)'} Mode`}
             >
               <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3]" />
@@ -365,22 +365,21 @@ export default function Sidebar({
                         setCurrentTab(item.id);
                       }
                     }}
-                    className={`relative flex items-center rounded-xl transition-all duration-150 group btn-press cursor-pointer select-none ${isCollapsed
+                    className={`relative flex items-center rounded-xl transition-colors duration-150 group btn-press cursor-pointer select-none ${isCollapsed
                         ? 'justify-center p-2 mx-auto w-10 h-10'
-                        : 'justify-between px-2.5 py-1.5 w-full text-xs font-semibold'
+                        : 'justify-between px-3 py-2 w-full text-[13px]'
                       } ${isActive
-                        ? (item.activeClass ? `${item.activeClass} border shadow-2xs` : 'bg-blue-50 text-[#1E56E3] font-bold border border-blue-200/80 shadow-2xs')
-                        : 'text-slate-700 hover:bg-slate-50/90 hover:text-slate-900 border border-transparent'
+                        ? 'bg-blue-50/85 text-[#1E56E3] font-semibold border border-blue-200/70'
+                        : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 font-medium border border-transparent'
                       }`}
                   >
                     <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5'}`}>
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                        isActive
-                          ? (item.iconBg || 'bg-blue-100 text-[#1E56E3]') + ' shadow-2xs font-bold'
-                          : (item.iconBg ? `${item.iconBg} ${item.iconColor}` : 'bg-slate-100 text-slate-600')
-                      }`}>
-                        <Icon className="w-3.5 h-3.5" />
-                      </div>
+                      {isActive && !isCollapsed && (
+                        <span className="w-0.5 h-4 rounded-full bg-[#1E56E3] -ml-1 mr-0.5 shrink-0" />
+                      )}
+                      <Icon className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-[#1E56E3]' : 'text-slate-400 group-hover:text-slate-700'
+                      }`} />
                       {!isCollapsed && <span className="truncate">{item.label}</span>}
                     </div>
 

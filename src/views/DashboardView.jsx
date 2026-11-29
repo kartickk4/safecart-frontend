@@ -699,24 +699,22 @@ export default function DashboardView({
         document.body
       )}
 
-      {/* 4 PRIMARY EXECUTIVE KPI CARDS (2x2 on Mobile, 4x1 on Desktop) */}
+      {/* 4 PRIMARY EXECUTIVE KPI CARDS (Asymmetric Cockpit Hierarchy) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-        {/* KPI 1: Active In-Transit Orders */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-1">
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <span className="text-xs font-medium text-slate-500 truncate">Money in escrow</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#1E56E3] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
+        {/* KPI 1: Primary Escrow Anchor */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-1">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money in escrow</span>
+            <ShieldCheck className="w-4 h-4 text-[#1E56E3] shrink-0" />
           </div>
           <div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight font-mono tabular-nums truncate">
+            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={60}>
                 <AnimatedBalance value={analytics.activePipelineHeld} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-blue-700 font-medium bg-blue-50 px-1.5 py-0.2 rounded">
+            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
+              <span className="text-[#1E56E3] font-semibold bg-blue-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
                 {analytics.activePipelineHeldCount} orders
               </span>
               <span className="hidden sm:inline">in transit</span>
@@ -725,21 +723,19 @@ export default function DashboardView({
         </div>
 
         {/* KPI 2: Realized / Payout Revenue */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-2">
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <span className="text-xs font-medium text-slate-500 truncate">Paid to bank</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <TrendingUp className="w-4 h-4" />
-            </div>
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-2">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Paid to bank</span>
+            <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
           <div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight font-mono tabular-nums truncate">
+            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={120}>
                 <AnimatedBalance value={analytics.totalReleasedRevenue} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.2 rounded">
+            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
+              <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
                 {analytics.releasedCount} payouts
               </span>
               <span className="hidden sm:inline">settled</span>
@@ -748,23 +744,21 @@ export default function DashboardView({
         </div>
 
         {/* KPI 3: Fulfillment Success Rate */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-3">
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <span className="text-xs font-medium text-slate-500 truncate">Fulfillment rate</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-              <Target className="w-4 h-4" />
-            </div>
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-3">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Fulfillment rate</span>
+            <Target className="w-4 h-4 text-slate-500 shrink-0" />
           </div>
           <div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight font-mono tabular-nums truncate">
+            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={180}>
                 <span className="flex items-center">
                   <AnimatedNumber value={analytics.deliverySuccessRate} />%
                 </span>
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-slate-700 font-medium bg-slate-100 px-1.5 py-0.2 rounded">
+            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
+              <span className="text-slate-700 font-semibold bg-slate-100 px-1.5 py-0.5 rounded font-mono tabular-nums">
                 {analytics.totalOrders} total
               </span>
               <span className="hidden sm:inline">delivered</span>
@@ -773,21 +767,19 @@ export default function DashboardView({
         </div>
 
         {/* KPI 4: Pending Buyer Confirmations */}
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-4">
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <span className="text-xs font-medium text-slate-500 truncate">Sign-off pending</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <Clock className="w-4 h-4" />
-            </div>
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-4">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Sign-off pending</span>
+            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
           </div>
           <div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight font-mono tabular-nums truncate">
+            <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={240}>
                 <AnimatedBalance value={analytics.pendingSignoffAmount} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1 sm:mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-amber-800 font-medium bg-amber-50 px-1.5 py-0.2 rounded">
+            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
+              <span className="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
                 {analytics.pendingSignoffCount} parcels
               </span>
               <span className="hidden sm:inline">in review</span>
@@ -796,54 +788,40 @@ export default function DashboardView({
         </div>
       </div>
 
-      {/* SECONDARY OPERATIONAL EFFICIENCY METRICS (4 Micro Cards) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
-        {/* In transit - Royal Blue */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-blue-50/80 to-white border border-blue-200/70 hover:border-blue-300 flex items-center gap-3 transition-all shadow-2xs mask-rise mask-rise-delay-1">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
-            <Truck className="w-4 h-4" />
-          </div>
+      {/* SECONDARY OPERATIONAL TELEMETRY STRIP (Unified Cockpit Bar) */}
+      <div className="surface-card grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-200/70 overflow-hidden">
+        <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-blue-700/80">In transit</p>
-            <p className="text-sm sm:text-base font-bold text-blue-950">{analytics.statusCounts.inTransit} parcels</p>
+            <p className="text-[11px] font-medium text-slate-500">In transit</p>
+            <p className="text-sm sm:text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5">{analytics.statusCounts.inTransit} parcels</p>
           </div>
+          <Truck className="w-4 h-4 text-[#1E56E3] shrink-0" />
         </div>
 
-        {/* Return rate - Amber */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-amber-50/80 to-white border border-amber-200/70 hover:border-amber-300 flex items-center gap-3 transition-all shadow-2xs mask-rise mask-rise-delay-2">
-          <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
-            <RotateCcw className="w-4 h-4" />
-          </div>
+        <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-amber-700/80">Return rate</p>
-            <p className="text-sm sm:text-base font-bold text-amber-950">
-              {analytics.returnRate}% <span className="text-xs font-semibold text-amber-600">({analytics.returnCount})</span>
+            <p className="text-[11px] font-medium text-slate-500">Return rate</p>
+            <p className="text-sm sm:text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5">
+              {analytics.returnRate}% <span className="text-xs font-medium text-slate-500">({analytics.returnCount})</span>
             </p>
           </div>
+          <RotateCcw className="w-4 h-4 text-amber-600 shrink-0" />
         </div>
 
-        {/* Returns in transit - Purple */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-purple-50/80 to-white border border-purple-200/70 hover:border-purple-300 flex items-center gap-3 transition-all shadow-2xs mask-rise mask-rise-delay-3">
-          <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-xs">
-            <Truck className="w-4 h-4" />
-          </div>
+        <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-purple-700/80">Returns in transit</p>
-            <p className="text-sm sm:text-base font-bold text-purple-950">
-              {analytics.activeReturnsInTransit} parcels
-            </p>
+            <p className="text-[11px] font-medium text-slate-500">Returns in transit</p>
+            <p className="text-sm sm:text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5">{analytics.activeReturnsInTransit} parcels</p>
           </div>
+          <Truck className="w-4 h-4 text-slate-500 shrink-0" />
         </div>
 
-        {/* Settlement speed - Emerald */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/70 hover:border-emerald-300 flex items-center gap-3 transition-all shadow-2xs mask-rise mask-rise-delay-4">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-            <Percent className="w-4 h-4" />
-          </div>
+        <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-medium text-emerald-700/80">Settlement speed</p>
-            <p className="text-sm sm:text-base font-bold text-emerald-950">&lt; 4 hours</p>
+            <p className="text-[11px] font-medium text-slate-500">Settlement speed</p>
+            <p className="text-sm sm:text-base font-bold text-emerald-700 font-mono tabular-nums mt-0.5">&lt; 4 hours</p>
           </div>
+          <Percent className="w-4 h-4 text-emerald-600 shrink-0" />
         </div>
       </div>
 

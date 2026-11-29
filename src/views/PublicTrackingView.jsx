@@ -253,7 +253,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
                     value={trackingId}
                     onChange={(e) => setTrackingId(e.target.value)}
                     placeholder="e.g. SPL-9418-L or DLV123456"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono font-semibold tabular-nums text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1E56E3] focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -269,7 +269,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="10-digit phone number"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono font-semibold tabular-nums text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1E56E3] focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -278,7 +278,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm rounded-xl transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                  className="w-full py-2.5 px-4 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-sm shadow-blue-600/15 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
                 >
                   {loading ? (
                     <>

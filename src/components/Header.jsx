@@ -223,17 +223,17 @@ export default function Header({
             <button
               onClick={onRefresh}
               title="Refresh Dashboard Data"
-              className="px-3 py-2 rounded-xl border border-slate-200/90 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 transition shadow-2xs inline-flex items-center gap-1.5 shrink-0 btn-press cursor-pointer"
+              aria-label="Refresh Dashboard Data"
+              className="p-2 rounded-xl border border-slate-200/85 text-slate-600 bg-white hover:bg-slate-50 hover:text-slate-900 transition inline-flex items-center justify-center shrink-0 btn-press cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
-              <span>Refresh</span>
+              <RefreshCw className="w-4 h-4" />
             </button>
 
             <button
               onClick={handleExportCSV}
               disabled={exporting}
               title="Export CSV Shipment Ledger"
-              className="px-3 py-2 rounded-xl border border-slate-200/90 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50 transition shadow-2xs inline-flex items-center gap-1.5 shrink-0 btn-press cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-slate-200/85 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50 transition inline-flex items-center gap-1.5 shrink-0 btn-press cursor-pointer"
             >
               {exporting ? <SpinnerArc size="xs" color="text-slate-600" /> : <Download className="w-3.5 h-3.5 text-slate-500" />}
               <span>{exporting ? 'Exporting...' : 'Export'}</span>
