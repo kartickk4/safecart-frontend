@@ -1099,9 +1099,9 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       </form>
 
       {/* ── DPDP ACT ACCOUNT & DATA ERASURE MODAL ── */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
+      {showDeleteModal && createPortal(
+        <div className="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200 my-auto">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto font-bold shadow-sm">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -1168,7 +1168,8 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ── UNIFIED SECURITY VERIFICATION MODAL ── */}
