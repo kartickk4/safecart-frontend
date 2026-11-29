@@ -874,7 +874,12 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">CURRENT STATUS</span>
                   <div className="flex items-center gap-2 mt-1">
                     <h2 className="text-xl font-black text-slate-900">{trackingResult?.status || 'Awaiting Courier Dispatch'}</h2>
-                    {isReleased ? (
+                    {isOrderCancelled ? (
+                      <span className="bg-rose-100 text-rose-800 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-rose-200">
+                        <X className="w-3 h-3 text-rose-600" />
+                        CANCELLED
+                      </span>
+                    ) : isReleased ? (
                       <span className="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         COMPLETED ✓
@@ -998,8 +1003,11 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                     </div>
                   )}
 
-                  {/* STAGE 3: Out for Delivery */}
-                  <div className={`flex items-start gap-4 relative z-10 transition-all ${!isParcelPickedUp ? 'opacity-70' : ''}`}>
+                  {/* STAGE 3-5: Hidden when order is canceled so future delivery/return steps don't mislead */}
+                  {!isOrderCancelled && (
+                    <>
+                      {/* STAGE 3: Out for Delivery */}
+                      <div className={`flex items-start gap-4 relative z-10 transition-all ${!isParcelPickedUp ? 'opacity-70' : ''}`}>
                     <div className={`w-10 h-10 rounded-full font-bold flex items-center justify-center text-sm shrink-0 border transition-all ${
                       isOutForDelivery
                         ? 'bg-[#1E56E3] text-white shadow-md border-transparent'
@@ -1112,6 +1120,8 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                       </div>
                     </div>
                   </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
