@@ -438,6 +438,12 @@ export default function App() {
     userData.activeRole = savedRole;
     localStorage.setItem('securekaro_active_role', savedRole);
     setUser(userData);
+    setServerVerifiedAdmin(Boolean(
+      userData?.role === 'Admin' ||
+      userData?.role === 'super_admin' ||
+      userData?.isAdmin === true ||
+      userData?.adminRole
+    ));
     localStorage.setItem('securekaro_user', JSON.stringify(userData));
     setIsNewUser(!!newUserFlag);
     setShowWelcomeModal(true);
@@ -457,6 +463,12 @@ export default function App() {
           activeRole: savedRole || res.data.role || userData.activeRole
         };
         setUser(fullUser);
+        setServerVerifiedAdmin(Boolean(
+          fullUser?.role === 'Admin' ||
+          fullUser?.role === 'super_admin' ||
+          fullUser?.isAdmin === true ||
+          fullUser?.adminRole
+        ));
         localStorage.setItem('securekaro_user', JSON.stringify(fullUser));
         prefetchWalletInBackground(fullUser);
       } else {
