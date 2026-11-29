@@ -23,7 +23,7 @@ export const TAB_ROUTES = {
   'roi-calculator': '/roi-calculator',
   'return-orders': '/return-orders',
   'return-tracking': '/return-tracking',
-  'admin': '/admin'
+  'admin': import.meta.env.VITE_ADMIN_PATH || '/sk-ops-console-9x'
 };
 
 export const ROUTE_TABS = {
@@ -81,7 +81,7 @@ export const ROUTE_TABS = {
   '/calculator': 'roi-calculator',
   '/return-orders': 'return-orders',
   '/return-tracking': 'return-tracking',
-  '/admin': 'admin'
+  [import.meta.env.VITE_ADMIN_PATH || '/sk-ops-console-9x']: 'admin'
 };
 
 export const TAB_TITLES = {
@@ -138,7 +138,7 @@ export function getTabFromLocation() {
         }
         return lastTab;
       }
-    } catch (_) {}
+    } catch (_) { }
     const savedRole = typeof window !== 'undefined' ? localStorage.getItem('securekaro_active_role') : null;
     return savedRole === 'Receiver' ? 'shipments-list' : 'dashboard';
   }
@@ -178,7 +178,7 @@ export function getTabFromLocation() {
       }
       return lastTab;
     }
-  } catch (_) {}
+  } catch (_) { }
 
   return hasToken ? 'dashboard' : 'login';
 }
