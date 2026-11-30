@@ -1157,34 +1157,88 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
               <div className="bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
                 <h3 className="font-bold text-slate-900 text-sm">Carrier Milestone Progress</h3>
 
-                {/* Stepper Progress Bar */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative">
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow-md">✓</div>
-                    <span className="text-xs font-bold text-slate-900">Booked & Funded</span>
-                    <span className="text-[10px] text-slate-400">Payment Secured</span>
-                  </div>
-
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow-md">✓</div>
-                    <span className="text-xs font-bold text-slate-900">Picked Up</span>
-                    <span className="text-[10px] text-slate-400">Delhivery Express</span>
-                  </div>
-
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="w-10 h-10 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shadow-md">
-                      <BouncingBall size="sm" />
+                {/* Stepper Progress Bar — driven by real shipment status (never hardcoded) */}
+                {isOrderCancelled ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative">
+                    <div className="flex flex-col items-center text-center space-y-2">
+                      <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow-md">✓</div>
+                      <span className="text-xs font-bold text-slate-900">Booked</span>
+                      <span className="text-[10px] text-slate-400">{formatCarrierName(trackingResult?.carrier)}</span>
                     </div>
-                    <span className="text-xs font-bold text-amber-600">In Transit</span>
-                    <span className="text-[10px] text-slate-400">Live Telemetry</span>
-                  </div>
 
-                  <div className="flex flex-col items-center text-center space-y-2 opacity-50">
-                    <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center">4</div>
-                    <span className="text-xs font-bold text-slate-500">Delivered & Released</span>
-                    <span className="text-[10px] text-slate-400">UPI Payout</span>
+                    <div className="flex flex-col items-center text-center space-y-2">
+                      <div className="w-10 h-10 rounded-full bg-rose-600 text-white font-bold flex items-center justify-center shadow-md">
+                        <X className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs font-bold text-rose-700">Order Cancelled</span>
+                      <span className="text-[10px] text-rose-500">Pickup Terminated</span>
+                    </div>
+
+                    <div className="flex flex-col items-center text-center space-y-2 opacity-35">
+                      <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-400 font-bold flex items-center justify-center">—</div>
+                      <span className="text-xs font-bold text-slate-400 line-through">In Transit</span>
+                      <span className="text-[10px] text-slate-400">Cancelled</span>
+                    </div>
+
+                    <div className="flex flex-col items-center text-center space-y-2 opacity-35">
+                      <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-400 font-bold flex items-center justify-center">—</div>
+                      <span className="text-xs font-bold text-slate-400 line-through">Delivered</span>
+                      <span className="text-[10px] text-slate-400">Cancelled</span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative">
+                    <div className="flex flex-col items-center text-center space-y-2">
+                      <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow-md">✓</div>
+                      <span className="text-xs font-bold text-slate-900">Booked &amp; Funded</span>
+                      <span className="text-[10px] text-slate-400">Payment Secured</span>
+                    </div>
+
+                    <div className={`flex flex-col items-center text-center space-y-2 ${!isParcelPickedUp ? 'opacity-60' : ''}`}>
+                      <div className={`w-10 h-10 rounded-full font-bold flex items-center justify-center ${
+                        isParcelPickedUp ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 text-slate-500'
+                      }`}>
+                        {isParcelPickedUp ? '✓' : '2'}
+                      </div>
+                      <span className={`text-xs font-bold ${isParcelPickedUp ? 'text-slate-900' : 'text-slate-500'}`}>
+                        {isParcelPickedUp ? 'Picked Up' : 'Awaiting Pickup'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{formatCarrierName(trackingResult?.carrier)}</span>
+                    </div>
+
+                    <div className={`flex flex-col items-center text-center space-y-2 ${!isParcelPickedUp ? 'opacity-50' : ''}`}>
+                      <div className={`w-10 h-10 rounded-full font-bold flex items-center justify-center ${
+                        isParcelDelivered
+                          ? 'bg-blue-600 text-white shadow-md'
+                          : isParcelPickedUp
+                          ? 'bg-amber-500 text-white shadow-md'
+                          : 'bg-slate-200 text-slate-500'
+                      }`}>
+                        {isParcelDelivered ? '✓' : isParcelPickedUp ? <BouncingBall size="sm" /> : '3'}
+                      </div>
+                      <span className={`text-xs font-bold ${
+                        isParcelDelivered ? 'text-slate-900' : isParcelPickedUp ? 'text-amber-600' : 'text-slate-500'
+                      }`}>
+                        {isOutForDelivery && !isParcelDelivered ? 'Out for Delivery' : 'In Transit'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        {isParcelDelivered ? 'Completed' : isParcelPickedUp ? 'Live Telemetry' : 'Pending'}
+                      </span>
+                    </div>
+
+                    <div className={`flex flex-col items-center text-center space-y-2 ${!isParcelDelivered ? 'opacity-50' : ''}`}>
+                      <div className={`w-10 h-10 rounded-full font-bold flex items-center justify-center ${
+                        isParcelDelivered ? 'bg-emerald-600 text-white shadow-md' : 'bg-slate-200 text-slate-500'
+                      }`}>
+                        {isParcelDelivered ? '✓' : '4'}
+                      </div>
+                      <span className={`text-xs font-bold ${isParcelDelivered ? 'text-emerald-700' : 'text-slate-500'}`}>
+                        Delivered &amp; Released
+                      </span>
+                      <span className="text-[10px] text-slate-400">{isParcelDelivered ? 'Verified' : 'UPI Payout'}</span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Milestones Log */}
                 <div className="border-t border-slate-100 pt-6 space-y-4">
@@ -1192,10 +1246,10 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                   <div className="space-y-4">
                     {(trackingResult?.milestones || []).map((m, idx) => (
                       <div key={idx} className="flex items-start gap-3 text-left">
-                        <div className="w-2 h-2 rounded-full bg-blue-500 mt-1.5"></div>
+                        <div className={`w-2 h-2 rounded-full mt-1.5 ${String(m.status || m.activity || '').toLowerCase().includes('cancel') ? 'bg-rose-500' : 'bg-blue-500'}`}></div>
                         <div>
                           <p className="text-xs font-bold text-slate-900">{m.activity || m.status}</p>
-                          <p className="text-[11px] text-slate-500">{m.location || 'Bhiwandi Sorting Hub, Maharashtra'}</p>
+                          <p className="text-[11px] text-slate-500">{m.location || 'Origin Hub'}</p>
                           <span className="text-[10px] text-slate-400">{new Date(m.date || m.time || Date.now()).toLocaleString()}</span>
                         </div>
                       </div>
