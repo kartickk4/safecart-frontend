@@ -1,10 +1,10 @@
 import React, { useState, useEffect, Suspense, lazy, startTransition } from 'react';
-import AuthView from './views/AuthView';
-import DashboardView from './views/DashboardView';
-import ShipmentsListView from './views/ShipmentsListView';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
 // ⚡ PERFORMANCE: Heavy views lazy-loaded on demand with auto-retry on fresh deployments (<350KB initial bundle)
+const AuthView = lazyWithRetry(() => import('./views/AuthView'));
+const DashboardView = lazyWithRetry(() => import('./views/DashboardView'));
+const ShipmentsListView = lazyWithRetry(() => import('./views/ShipmentsListView'));
 const CreateShipmentView = lazyWithRetry(() => import('./views/CreateShipmentView'));
 const TrackingView = lazyWithRetry(() => import('./views/TrackingView'));
 const DeliveryConfirmView = lazyWithRetry(() => import('./views/DeliveryConfirmView'));
@@ -24,7 +24,7 @@ const RateCalculatorWidget = lazyWithRetry(() => import('./components/RateCalcul
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import ShipmentDetailsModal from './components/ShipmentDetailsModal';
+const ShipmentDetailsModal = lazyWithRetry(() => import('./components/ShipmentDetailsModal'));
 
 // Modals code-split on demand with auto-retry
 const CreateShipmentModal = lazyWithRetry(() => import('./components/CreateShipmentModal'));

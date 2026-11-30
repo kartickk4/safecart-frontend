@@ -20,6 +20,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
+          'vendor-net': ['axios', '@capacitor/core'],
           'vendor-icons': ['lucide-react'],
           'vendor-firebase': ['firebase/app', 'firebase/auth'],
           'vendor-excel': ['xlsx'],
