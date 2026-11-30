@@ -243,14 +243,6 @@ export default function App() {
   };
 
 
-  useEffect(() => {
-    // Silent backend pre-warming ping on initial mount to wake up Render container if sleeping
-    if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
-      fetch('https://safecart-backend-1.onrender.com/health', { mode: 'no-cors', cache: 'no-store' }).catch(() => { });
-    }
-    checkAuth();
-  }, []);
-
   const savedActiveRole = typeof window !== 'undefined' ? localStorage.getItem('securekaro_active_role') : null;
   const isSupplier = savedActiveRole
     ? savedActiveRole === 'Supplier'
@@ -414,6 +406,14 @@ export default function App() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Silent backend pre-warming ping on initial mount to wake up Render container if sleeping
+    if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
+      fetch('https://safecart-backend-1.onrender.com/health', { mode: 'no-cors', cache: 'no-store' }).catch(() => { });
+    }
+    checkAuth();
+  }, []);
 
   const handleAuthSuccess = async (userData, newUserFlag) => {
     clearAgentSessionData();
