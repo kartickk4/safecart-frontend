@@ -6,8 +6,11 @@ import CookieConsentBanner from './components/CookieConsentBanner.jsx';
 import './index.css';
 
 // Instant canonical redirect: automatically forward visitors from onrender to securekaro.in
-if (typeof window !== 'undefined' && window.location.hostname.includes('onrender.com') && window.location.hostname.includes('frontend')) {
-  window.location.replace(`https://securekaro.in${window.location.pathname}${window.location.search}${window.location.hash}`);
+if (typeof window !== 'undefined') {
+  const host = window.location.hostname;
+  if (host === 'safecart-frontend.onrender.com' || host === 'securekaro-frontend.onrender.com') {
+    window.location.replace(`https://securekaro.in${window.location.pathname}${window.location.search}${window.location.hash}`);
+  }
 }
 
 // Automatically recover from stale Vite chunk hashes across deployments

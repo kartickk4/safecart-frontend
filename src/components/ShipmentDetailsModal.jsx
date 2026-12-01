@@ -1551,7 +1551,10 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                             )}
                             <div className="rounded-xl overflow-hidden border border-slate-200 max-h-40 bg-slate-900 flex items-center justify-center">
                               <img
-                                src={dispatchPhotoUrl}
+                                src={(() => {
+                                  const u = String(dispatchPhotoUrl || '').trim();
+                                  return /^(https?:\/\/|\/|data:image\/)/i.test(u) ? u : '';
+                                })()}
                                 alt="Parcel preview"
                                 className="w-full h-36 object-cover"
                                 onError={(e) => { e.target.style.display = 'none'; }}
@@ -3310,9 +3313,9 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                     </button>
                   </div>
 
-                  {defectPhotoUrl && (
+                  {defectPhotoUrl && /^(https?:\/\/|\/|data:image\/)/i.test(String(defectPhotoUrl).trim()) && (
                     <div className="rounded-lg overflow-hidden border border-slate-200 max-h-32 bg-slate-100">
-                      <img src={defectPhotoUrl} alt="Defect preview" className="w-full h-28 object-cover" />
+                      <img src={String(defectPhotoUrl).trim()} alt="Defect preview" className="w-full h-28 object-cover" />
                     </div>
                   )}
 

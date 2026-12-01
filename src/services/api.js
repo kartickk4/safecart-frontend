@@ -3,6 +3,24 @@ import { Capacitor } from '@capacitor/core';
 
 const LIVE_BACKEND_URL = 'https://safecart-backend-1.onrender.com/api/v1';
 
+const isDomainOrSubdomain = (hostname, rootDomain) =>
+  typeof hostname === 'string' && (hostname === rootDomain || hostname.endsWith(`.${rootDomain}`));
+
+const isSafeDirectLabelUrl = (directUrl) => {
+  if (!directUrl || typeof directUrl !== 'string') return false;
+  try {
+    const parsed = new URL(directUrl);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.pathname.includes('dummy.pdf') || parsed.pathname.includes('/api/v1/shipments')) return false;
+    if (parsed.searchParams.has('X-Amz-Expires')) return false;
+    if (isDomainOrSubdomain(parsed.hostname, 'files.nimbuspost.com')) return false;
+    if (isDomainOrSubdomain(parsed.hostname, 'dale.shadowfax.in')) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+
 const getBaseUrl = () => {
   // 1. Mobile Native App Check (Capacitor Android & iOS)
   // Inside the APK, origin is https://localhost or capacitor://localhost with no local backend on phone.
@@ -39,11 +57,11 @@ const getBaseUrl = () => {
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      if (hostname.includes('onrender.com')) {
+      if (isDomainOrSubdomain(hostname, 'onrender.com')) {
         const backendHost = hostname.replace('-frontend', '-backend');
         return `${window.location.protocol}//${backendHost}/api/v1`;
       }
-      if (hostname.includes('securekaro.in') || hostname.includes('pages.dev')) {
+      if (isDomainOrSubdomain(hostname, 'securekaro.in') || isDomainOrSubdomain(hostname, 'pages.dev')) {
         return LIVE_BACKEND_URL;
       }
       // Any remote domain (e.g. preview branch, custom domain) points to live backend
@@ -63,16 +81,7 @@ export const getLabelDownloadUrl = (shipmentId, directUrl) => {
   const base = API_BASE_URL || LIVE_BACKEND_URL;
 
   // Non-expiring external label URL (exclude temporary 15-minute S3 signed links like NimbusPost)
-  if (
-    directUrl &&
-    typeof directUrl === 'string' &&
-    directUrl.startsWith('https://') &&
-    !directUrl.includes('dummy.pdf') &&
-    !directUrl.includes('/api/v1/shipments') &&
-    !directUrl.includes('X-Amz-Expires') &&
-    !directUrl.includes('files.nimbuspost.com') &&
-    !directUrl.includes('dale.shadowfax.in')
-  ) {
+  if (isSafeDirectLabelUrl(directUrl)) {
     return directUrl;
   }
 
@@ -81,16 +90,7 @@ export const getLabelDownloadUrl = (shipmentId, directUrl) => {
 };
 
 export const downloadShippingLabel = async (shipmentId, directUrl) => {
-  if (
-    directUrl &&
-    typeof directUrl === 'string' &&
-    directUrl.startsWith('https://') &&
-    !directUrl.includes('dummy.pdf') &&
-    !directUrl.includes('/api/v1/shipments') &&
-    !directUrl.includes('X-Amz-Expires') &&
-    !directUrl.includes('files.nimbuspost.com') &&
-    !directUrl.includes('dale.shadowfax.in')
-  ) {
+  if (isSafeDirectLabelUrl(directUrl)) {
     window.open(directUrl, '_blank', 'noopener,noreferrer');
     return;
   }
@@ -154,8 +154,8 @@ api.interceptors.response.use(
         (window.location.origin === 'https://localhost' && (!window.location.port || window.location.port === ''));
 
       const isLiveDomain = 
-        window.location.hostname.includes('onrender.com') || 
-        window.location.hostname.includes('securekaro.in');
+        isDomainOrSubdomain(window.location.hostname, 'onrender.com') || 
+        isDomainOrSubdomain(window.location.hostname, 'securekaro.in');
 
       if ((isMobileApp || isLiveDomain) && error.config && error.config.baseURL !== LIVE_BACKEND_URL) {
         console.warn(`[Capacitor/Web] Network fallback: redirecting request to ${LIVE_BACKEND_URL}`);

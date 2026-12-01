@@ -14,14 +14,20 @@ import { useVoiceAgent } from "../utils/useVoiceAgent";
 import { BouncingDots, TextShimmer, EqualizerBars, SpinnerArc } from "../components/Loaders";
 
 const getApiBase = () => {
+  const envApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
+  if (envApi) {
+    return envApi.replace(/\/api\/v1\/?$/, "").replace(/\/+$/, "");
+  }
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
-    if (host.includes('securekaro.in') || host.includes('onrender.com')) {
+    if (host === 'securekaro.in' || host.endsWith('.securekaro.in')) {
+      return 'https://api.securekaro.in';
+    }
+    if (host === 'onrender.com' || host.endsWith('.onrender.com')) {
       return 'https://safecart-backend-1.onrender.com';
     }
   }
-  const rawApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "http://localhost:5001";
-  return rawApi.replace(/\/api\/v1\/?$/, "").replace(/\/+$/, "");
+  return "http://localhost:5001";
 };
 const API_BASE = getApiBase();
 const SESSION_KEY = "sk_agent_session";
