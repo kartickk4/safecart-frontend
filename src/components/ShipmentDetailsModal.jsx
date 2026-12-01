@@ -8,6 +8,22 @@ import CameraCaptureModal from './CameraCaptureModal';
 import { formatCarrierName, formatAwbCode, formatPickupToken } from '../utils/formatters';
 import { updateShipmentInCache } from '../utils/shipmentCache';
 
+/** Validate & reconstruct image URLs via URL parser so unsafe protocols cannot reach <img src>. */
+function toSafeImageUrl(rawUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  if (/^data:image\/(?:png|jpeg|jpg|webp|heic);base64,[A-Za-z0-9+/=]+$/i.test(u)) {
+    return u;
+  }
+  try {
+    const parsed = new URL(u, typeof window !== 'undefined' ? window.location.origin : 'https://securekaro.in');
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return '';
+}
+
 export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefresh, user, onRepeatShipment }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1551,10 +1567,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                             )}
                             <div className="rounded-xl overflow-hidden border border-slate-200 max-h-40 bg-slate-900 flex items-center justify-center">
                               <img
-                                src={(() => {
-                                  const u = String(dispatchPhotoUrl || '').trim();
-                                  return /^(https?:\/\/|\/|data:image\/)/i.test(u) ? u : '';
-                                })()}
+                                src={toSafeImageUrl(dispatchPhotoUrl)}
                                 alt="Parcel preview"
                                 className="w-full h-36 object-cover"
                                 onError={(e) => { e.target.style.display = 'none'; }}
@@ -3313,9 +3326,9 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                     </button>
                   </div>
 
-                  {defectPhotoUrl && /^(https?:\/\/|\/|data:image\/)/i.test(String(defectPhotoUrl).trim()) && (
+                  {toSafeImageUrl(defectPhotoUrl) && (
                     <div className="rounded-lg overflow-hidden border border-slate-200 max-h-32 bg-slate-100">
-                      <img src={String(defectPhotoUrl).trim()} alt="Defect preview" className="w-full h-28 object-cover" />
+                      <img src={toSafeImageUrl(defectPhotoUrl)} alt="Defect preview" className="w-full h-28 object-cover" />
                     </div>
                   )}
 
