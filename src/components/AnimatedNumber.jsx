@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 /**
  * AnimatedNumber / CountUp Component
@@ -33,9 +33,11 @@ export default function AnimatedNumber({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion || duration <= 0) {
-      setDisplayValue(target);
-      prevValueRef.current = target;
-      return;
+      const raf = requestAnimationFrame(() => {
+        setDisplayValue(target);
+        prevValueRef.current = target;
+      });
+      return () => cancelAnimationFrame(raf);
     }
 
     const startValue = prevValueRef.current;
@@ -43,8 +45,8 @@ export default function AnimatedNumber({
 
     // If change is zero, keep target
     if (diff === 0) {
-      setDisplayValue(target);
-      return;
+      const raf = requestAnimationFrame(() => setDisplayValue(target));
+      return () => cancelAnimationFrame(raf);
     }
 
     // Cancel any in-flight animation

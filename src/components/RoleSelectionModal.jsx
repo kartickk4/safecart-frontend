@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ShoppingBag, Truck, CheckCircle2, ShieldCheck, ArrowRight, MapPin, ChevronLeft } from 'lucide-react';
 import { profileAPI } from '../services/api';
 

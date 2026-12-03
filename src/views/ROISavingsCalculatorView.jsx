@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Calculator, TrendingUp, TrendingDown, ShieldCheck, AlertTriangle,
   CheckCircle2, XCircle, Info, Package, Truck, BarChart3,

@@ -46,7 +46,7 @@ const getStoredWalletSnapshot = (u) => {
     if (typeof window === 'undefined') return null;
     const raw = sessionStorage.getItem(getSnapshotKey(u));
     return raw ? JSON.parse(raw) : null;
-  } catch (e) {
+  } catch (_e) {
     return null;
   }
 };
@@ -56,7 +56,7 @@ const saveStoredWalletSnapshot = (u, partial) => {
     if (typeof window === 'undefined') return;
     const current = getStoredWalletSnapshot(u) || {};
     sessionStorage.setItem(getSnapshotKey(u), JSON.stringify({ ...current, ...partial }));
-  } catch (e) {}
+  } catch (_e) {}
 };
 
 export default function WalletModal({ user, onUpdateUser }) {
@@ -147,29 +147,32 @@ export default function WalletModal({ user, onUpdateUser }) {
     // On role switch: immediately reset all balance state to what the user
     // prop already carries (the cached role snapshot). This eliminates the
     // 1-2s flash of stale previous-role balances.
+    let syncTimer;
     if (didRoleChange && user) {
       const isSuppRole = currentRole === 'Supplier';
       const initialCashback = user.cashbackBalance !== undefined ? Number(user.cashbackBalance) : 0;
       const initialBuyerRoleBal = parseFloat(((Number(user.walletBalance) || 0) + initialCashback).toFixed(2));
-      setCashbackBalance(initialCashback);
-      setWithdrawableBalance(isSuppRole ? (user.withdrawableBalance !== undefined ? Number(user.withdrawableBalance) : null) : initialBuyerRoleBal);
-      setPendingConfirmationBalance(isSuppRole ? (user.pendingConfirmationBalance !== undefined ? Number(user.pendingConfirmationBalance) : 0) : 0);
-      setTotalWalletBalance(isSuppRole ? (user.totalWalletBalance !== undefined ? Number(user.totalWalletBalance) : null) : initialBuyerRoleBal);
-      setSecurityReserve(isSuppRole ? (Number(user.securityReserve) || 0) : 0);
-      setActiveShipmentsCount(isSuppRole ? (Number(user.activeShipmentsCount) || 0) : 0);
-      
-      try {
-        const cachedShipments = localStorage.getItem('securekaro_dashboard_shipments_' + currentRole);
-        if (cachedShipments) {
-          setShipments(JSON.parse(cachedShipments));
-        } else {
+      syncTimer = setTimeout(() => {
+        setCashbackBalance(initialCashback);
+        setWithdrawableBalance(isSuppRole ? (user.withdrawableBalance !== undefined ? Number(user.withdrawableBalance) : null) : initialBuyerRoleBal);
+        setPendingConfirmationBalance(isSuppRole ? (user.pendingConfirmationBalance !== undefined ? Number(user.pendingConfirmationBalance) : 0) : 0);
+        setTotalWalletBalance(isSuppRole ? (user.totalWalletBalance !== undefined ? Number(user.totalWalletBalance) : null) : initialBuyerRoleBal);
+        setSecurityReserve(isSuppRole ? (Number(user.securityReserve) || 0) : 0);
+        setActiveShipmentsCount(isSuppRole ? (Number(user.activeShipmentsCount) || 0) : 0);
+        
+        try {
+          const cachedShipments = localStorage.getItem('securekaro_dashboard_shipments_' + currentRole);
+          if (cachedShipments) {
+            setShipments(JSON.parse(cachedShipments));
+          } else {
+            setShipments([]);
+          }
+        } catch (_) {
           setShipments([]);
         }
-      } catch (_) {
-        setShipments([]);
-      }
-      setWalletTransactions([]);
-      setConfirmationPipeline([]);
+        setWalletTransactions([]);
+        setConfirmationPipeline([]);
+      }, 0);
     }
 
     const loadAllWalletData = async () => {
@@ -192,6 +195,7 @@ export default function WalletModal({ user, onUpdateUser }) {
 
     return () => {
       isSubscribed = false;
+      if (syncTimer) clearTimeout(syncTimer);
     };
   }, [user?._id, user?.role, isSupplier]);
 
@@ -210,11 +214,12 @@ export default function WalletModal({ user, onUpdateUser }) {
     try {
       const res = await shipmentAPI.getGatewayFeeStatus();
       if (res.data) setGatewayQuota(res.data);
-    } catch (e) {}
+    } catch (_e) {}
   };
 
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+    const timer = setTimeout(() => {
       setBankDetails({
         accountHolderName: user?.bankDetails?.accountHolderName || user?.fullName || '',
         accountNumber: user?.bankDetails?.accountNumber || '',
@@ -262,7 +267,8 @@ export default function WalletModal({ user, onUpdateUser }) {
       if (user.bankDetails?.bankName) {
         setWithdrawBankName(user.bankDetails.bankName);
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [user]);
 
   const fetchShipments = async () => {
@@ -275,7 +281,7 @@ export default function WalletModal({ user, onUpdateUser }) {
           localStorage.setItem('securekaro_dashboard_shipments_' + targetRole, JSON.stringify(res.data));
         } catch (_) {}
       }
-    } catch (e) {}
+    } catch (_e) {}
   };
 
   const fetchWalletBalance = async () => {
@@ -363,7 +369,7 @@ export default function WalletModal({ user, onUpdateUser }) {
         setConfirmationPipeline(res.data.confirmationPipeline || []);
         setRewardHistory(res.data.history || []);
       }
-    } catch (e) {}
+    } catch (_e) {}
   };
 
   const activePipelineItems = confirmationPipeline || [];

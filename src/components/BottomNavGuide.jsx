@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronUp, Sparkles, X, ArrowUp } from 'lucide-react';
 
 export default function BottomNavGuide({
@@ -14,7 +14,8 @@ export default function BottomNavGuide({
       const timer = setTimeout(() => setVisible(true), 600);
       return () => clearTimeout(timer);
     } else {
-      setVisible(false);
+      const timer = setTimeout(() => setVisible(false), 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 

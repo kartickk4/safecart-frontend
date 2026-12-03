@@ -47,7 +47,7 @@ export function cleanAndSmoothTextForSpeech(rawText) {
 
   // 11. Remove emojis & special bullet symbols
   text = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{1F100}-\u{1F64F}\u{1F680}-\u{1F6FF}]/gu, '');
-  text = text.replace(/[•●▪▫★☆✓✔✕✖⚡✨📦🚚💰🛡️🎁🏷️🔔📞💬]/gu, ' ');
+  text = text.replace(/(?:[•●▪▫★☆✓✔✕✖⚡✨📦🚚💰🎁🔔📞💬]|🛡️|🏷️)/gu, ' ');
 
   // 12. Dashes and em-dashes -> gentle breath pause
   text = text.replace(/[—–]/g, ', ');
@@ -170,7 +170,9 @@ export function selectSweetCasualFemaleVoice(voices, preferredName = null) {
  * and conversational text-to-speech with Gemini/ChatGPT warmth.
  */
 export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  );
   const [isListening, setIsListening] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -204,7 +206,7 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
         if (v && v.length > 0) {
           setAvailableVoices(v);
         }
-      } catch (e) {}
+      } catch (_e) {}
     };
 
     loadVoices();
@@ -250,12 +252,12 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
     }
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach(track => {
-        try { track.stop(); } catch (e) {}
+        try { track.stop(); } catch (_e) {}
       });
       mediaStreamRef.current = null;
     }
     if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-      try { audioContextRef.current.close(); } catch (e) {}
+      try { audioContextRef.current.close(); } catch (_e) {}
       audioContextRef.current = null;
     }
     setAudioLevel(0);
@@ -304,7 +306,6 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
-      setIsSupported(true);
       const isMobile = typeof navigator !== 'undefined' && 
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
@@ -348,14 +349,14 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
             onFinalTranscript(finalText.trim());
           }
           if (autoSend || isMobile) {
-            try { recognition.stop(); } catch (e) {}
+            try { recognition.stop(); } catch (_e) {}
           }
         } else if (interimText) {
           // If paused for 2.2s after speaking, consider final
           silenceTimerRef.current = setTimeout(() => {
             if (interimText.trim() && onFinalTranscript) {
               onFinalTranscript(interimText.trim());
-              try { recognition.stop(); } catch (e) {}
+              try { recognition.stop(); } catch (_e) {}
             }
           }, 2200);
         }
@@ -382,13 +383,11 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
       };
 
       recognitionRef.current = recognition;
-    } else {
-      setIsSupported(false);
     }
 
     return () => {
       if (recognitionRef.current) {
-        try { recognitionRef.current.abort(); } catch (e) {}
+        try { recognitionRef.current.abort(); } catch (_e) {}
       }
       if (silenceTimerRef.current) {
         clearTimeout(silenceTimerRef.current);
@@ -451,14 +450,14 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
 
     try {
       recognitionRef.current.start();
-    } catch (e) {
+    } catch (_e) {
       // If already running, abort and re-start cleanly
       try {
         recognitionRef.current.abort();
         setTimeout(() => {
-          try { recognitionRef.current?.start(); } catch (e2) {}
+          try { recognitionRef.current?.start(); } catch (_e2) {}
         }, 200);
-      } catch (e2) {}
+      } catch (_e2) {}
     }
   }, [startAudioMeter, stopKeepAlive, releaseMicStream]);
 
@@ -468,7 +467,7 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
       clearTimeout(silenceTimerRef.current);
     }
     if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch (e) {}
+      try { recognitionRef.current.stop(); } catch (_e) {}
     }
     setIsListening(false);
     isListeningRef.current = false;

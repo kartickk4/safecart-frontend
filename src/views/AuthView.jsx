@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Box, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, MapPin, Truck, AlertCircle, Gift, Tag, Zap, Scale, Clock, MessageSquare } from 'lucide-react';
+import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare } from 'lucide-react';
 import { authAPI, profileAPI } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
 import { validateEmail, validatePincode, sanitizePincode } from '../utils/validators';
 const LegalComplianceView = React.lazy(() => import('./LegalComplianceView'));
-import { auth, RecaptchaVerifier, signInWithPhoneNumber, googleProvider, signInWithPopup, GoogleAuthProvider } from '../firebase';
+import { auth, RecaptchaVerifier, googleProvider, signInWithPopup, GoogleAuthProvider } from '../firebase';
 
 
 export default function AuthView({ initialMode = 'login', onModeChange, onAuthSuccess, onOpenPublicTrack }) {
@@ -17,9 +17,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
   useEffect(() => {
     if (initialMode === 'register' && !isSignUp) {
-      setIsSignUp(true);
+      const timer = setTimeout(() => setIsSignUp(true), 0);
+      return () => clearTimeout(timer);
     } else if (initialMode === 'login' && isSignUp) {
-      setIsSignUp(false);
+      const timer = setTimeout(() => setIsSignUp(false), 0);
+      return () => clearTimeout(timer);
     }
   }, [initialMode]);
   // Role is determined AFTER signup via the Role Identification Modal
@@ -77,8 +79,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
   useEffect(() => {
     if (showForgotModal) {
-      setResetLoading(false);
-      setResetErr('');
+      const timer = setTimeout(() => {
+        setResetLoading(false);
+        setResetErr('');
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [showForgotModal]);
 
@@ -239,10 +244,14 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   };
 
   const handleGoogleSignIn = async () => {
+    if (isSignUp && !agreedToDpdpConsent) {
+      setError('DPDP Act Consent Required: Please tick the 18+ & Privacy consent checkbox below before creating an account with Google.');
+      return;
+    }
     setError('');
     setGoogleLoading(true);
     setGoogleLoadingMsg('Connecting with Google...');
-    let googleUser = null;
+    let googleUser;
     let oAuthIdToken = '';
     let wakeTimer = null;
 
@@ -282,10 +291,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             email: email || 'google.user@example.com',
             displayName: fullName || 'Rahul Sharma',
             photoURL: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-            uid: 'google-user-' + Date.now()
+            uid: 'google-user-' + new Date().getTime()
           };
         } else {
-          throw new Error(fbErr.message || 'Google sign-in popup failed. Please try again.');
+          throw new Error(fbErr.message || 'Google sign-in popup failed. Please try again.', { cause: fbErr });
         }
       }
 
@@ -318,7 +327,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         fullName: googleUser.displayName || googleUser.email.split('@')[0],
         avatarUrl: googleUser.photoURL || '',
         googleId: googleUser.uid,
-        referralCode: referralCode || undefined
+        referralCode: referralCode || undefined,
+        agreedToDpdpConsent: Boolean(agreedToDpdpConsent),
+        is18Plus: Boolean(agreedToDpdpConsent),
+        termsAndPrivacyConsent: Boolean(agreedToDpdpConsent),
+        logisticsProcessingConsent: Boolean(agreedToDpdpConsent)
       };
 
       // Auto-retry once if server was sleeping (Render cold-start)
@@ -364,6 +377,9 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       }
     } catch (err) {
       console.error('Google Sign-In Error:', err);
+      if (err.response?.data?.requiresDpdpConsent) {
+        setIsSignUp(true);
+      }
       setError(err.response?.data?.error || err.message || 'Google Sign-In failed. Please try again.');
     } finally {
       if (wakeTimer) clearTimeout(wakeTimer);
@@ -448,7 +464,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       if (window.googleConfirmationResult) {
         try {
           await window.googleConfirmationResult.confirm(code);
-        } catch (fbErr) {
+        } catch (_fbErr) {
           setGoogleProfileErr('Invalid or expired SMS verification code.');
           setGoogleProfileLoading(false);
           return;
@@ -500,7 +516,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               if (window.recaptchaVerifier) {
                 window.recaptchaVerifier.clear();
               }
-            } catch (e) { }
+            } catch (_e) { }
             window.recaptchaVerifier = null;
           }
         });
@@ -526,7 +542,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       if (window.confirmationResult) {
         try {
           await window.confirmationResult.confirm(code);
-        } catch (fbErr) {
+        } catch (_fbErr) {
           setSignUpOtpErr('Invalid verification code entered or code expired.');
           setSignUpOtpLoading(false);
           return;
@@ -543,7 +559,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           fullName,
           email,
           password,
-          referralCode: referralCode || undefined
+          referralCode: referralCode || undefined,
+          agreedToDpdpConsent: Boolean(agreedToDpdpConsent),
+          is18Plus: Boolean(agreedToDpdpConsent),
+          termsAndPrivacyConsent: Boolean(agreedToDpdpConsent),
+          logisticsProcessingConsent: Boolean(agreedToDpdpConsent)
         });
         otpVerifyData = verifyRes.data;
       } catch (vErr) {
@@ -575,10 +595,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             phone: formattedPhone,
             fullName,
             referralCode: referralCode || undefined,
-            agreedToDpdpConsent: true,
-            is18Plus: true,
-            termsAndPrivacyConsent: true,
-            logisticsProcessingConsent: true
+            agreedToDpdpConsent: Boolean(agreedToDpdpConsent),
+            is18Plus: Boolean(agreedToDpdpConsent),
+            termsAndPrivacyConsent: Boolean(agreedToDpdpConsent),
+            logisticsProcessingConsent: Boolean(agreedToDpdpConsent)
           });
         } catch (_) {
           // User already exists (created by verifyOtp) — this is expected, ignore
@@ -604,10 +624,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           phone: formattedPhone,
           fullName,
           referralCode: referralCode || undefined,
-          agreedToDpdpConsent: true,
-          is18Plus: true,
-          termsAndPrivacyConsent: true,
-          logisticsProcessingConsent: true
+          agreedToDpdpConsent: Boolean(agreedToDpdpConsent),
+          is18Plus: Boolean(agreedToDpdpConsent),
+          termsAndPrivacyConsent: Boolean(agreedToDpdpConsent),
+          logisticsProcessingConsent: Boolean(agreedToDpdpConsent)
         });
         const registeredUser = res.data?.user || res.data;
         const token = res.data?.accessToken;

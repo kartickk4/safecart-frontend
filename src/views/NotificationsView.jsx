@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bell, ShieldCheck, Box, AlertCircle, IndianRupee, Check, Filter, Trash2, RotateCcw, CheckCheck, RefreshCw } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Bell, ShieldCheck, Box, AlertCircle, IndianRupee, Trash2, CheckCheck, RefreshCw } from 'lucide-react';
 import { notificationAPI } from '../services/api';
 
 export default function NotificationsView({ onSelectShipment, onNotificationsChanged }) {
@@ -12,10 +12,6 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
   const [touchStartY, setTouchStartY] = useState(null);
   const isHorizontalSwipe = useRef(false);
   const [isMouseDown, setIsMouseDown] = useState(false);
-
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
 
   const fetchNotifications = async () => {
     setLoading(true);
@@ -56,6 +52,11 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => fetchNotifications(), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [deletingIds, setDeletingIds] = useState(new Set());
   const unreadCount = list.filter(n => !n.read).length;
 
@@ -82,7 +83,7 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
     try {
       const unread = list.filter(n => !n.read);
       await Promise.all(unread.map(n => notificationAPI.markAsRead(n.id)));
-    } catch (e) {}
+    } catch (_e) {}
     if (onNotificationsChanged) onNotificationsChanged();
   };
 
@@ -90,7 +91,7 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
     setList(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
     try {
       await notificationAPI.markAsRead(id);
-    } catch (e) {}
+    } catch (_e) {}
     if (onNotificationsChanged) onNotificationsChanged();
   };
 

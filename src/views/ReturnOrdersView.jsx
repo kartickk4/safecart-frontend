@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   RotateCcw, ShieldCheck, CheckCircle2, Clock, AlertTriangle, 
@@ -38,10 +38,6 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
   const [replacementQrModalOrder, setReplacementQrModalOrder] = useState(null);
   const [replacementQrCopied, setReplacementQrCopied] = useState(false);
 
-  useEffect(() => {
-    fetchReturnOrders();
-  }, [isSupplier]);
-
   const fetchReturnOrders = async () => {
     setLoading(true);
     try {
@@ -63,13 +59,18 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
           ['Return Requested', 'Return In Transit', 'Returned & Refunded'].includes(s.status)
         );
         setReturnOrders(returns);
-      } catch (e) {
+      } catch (_e) {
         setReturnOrders([]);
       }
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => fetchReturnOrders(), 0);
+    return () => clearTimeout(timer);
+  }, [isSupplier]);
 
   const copyToClipboard = (text, id) => {
     if (!text) return;
@@ -88,7 +89,8 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
     const prefix = mode === 'replacement' 
       ? `REP-${initialSlug.toUpperCase().substring(0, 3)}` 
       : `REV-${initialSlug.toUpperCase().substring(0, 3)}`;
-    setTrackingId(`${prefix}-${Math.floor(10000000 + Math.random() * 90000000)}`);
+    const randDigits = 10000000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+    setTrackingId(`${prefix}-${randDigits}`);
     setCourierNotes('');
   };
 
@@ -110,7 +112,8 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
     const prefix = assignMode === 'replacement' 
       ? `REP-${slug.toUpperCase().substring(0, 3)}` 
       : `REV-${slug.toUpperCase().substring(0, 3)}`;
-    setTrackingId(`${prefix}-${Math.floor(10000000 + Math.random() * 90000000)}`);
+    const randDigits = 10000000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+    setTrackingId(`${prefix}-${randDigits}`);
   };
 
   const handleConfirmAssignCourier = async (e) => {
@@ -1329,7 +1332,8 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
                       const prefix = assignMode === 'replacement' 
                         ? `REP-${carrierSlug.toUpperCase().substring(0, 3)}` 
                         : `REV-${carrierSlug.toUpperCase().substring(0, 3)}`;
-                      setTrackingId(`${prefix}-${Math.floor(10000000 + Math.random() * 90000000)}`);
+                      const randDigits = 10000000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+    setTrackingId(`${prefix}-${randDigits}`);
                     }}
                     className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
                   >
@@ -1407,7 +1411,7 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={previewPhotoModal.url}
+                  href={(/^https?:\/\//i.test(previewPhotoModal.url || '') || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(previewPhotoModal.url || '')) ? previewPhotoModal.url : '#'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-[11px] font-bold transition flex items-center gap-1.5"

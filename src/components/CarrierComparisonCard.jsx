@@ -1,4 +1,3 @@
-import React from 'react';
 import { Truck, CheckCircle2 } from 'lucide-react';
 import CarrierLogo from './CarrierLogo';
 

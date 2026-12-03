@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
 /**
  * TextReveal — Progressive AI Token Reveal Animation (Apple & Linear Grade)
@@ -33,8 +33,8 @@ function parseMessageStructure(rawText) {
     }
 
     // Recognize headers: starts with standard logistics emoji or #
-    const isHeader = /^([🚨⚡⚠️📊💰⚖️🎁🔒📦🔄🛡️🤝👋📍🏆🔍💡]|#{1,3}\s)/.test(trimmed);
-    const isBullet = /^[•\-\*]\s+/.test(trimmed) || /^[0-9]+[️⃣\.]\s*/.test(trimmed);
+    const isHeader = /^(?:🚨|⚡|⚠️|📊|💰|⚖️|🎁|🔒|📦|🔄|🛡️|🤝|👋|📍|🏆|🔍|💡|#{1,3}\s)/u.test(trimmed);
+    const isBullet = /^[•*-]\s+/.test(trimmed) || /^[0-9]+(?:️⃣|\.)\s*/u.test(trimmed);
     const isSubItem = /^\s*└/.test(lineText);
 
     let contentToTokenize = lineText;
@@ -47,7 +47,7 @@ function parseMessageStructure(rawText) {
         contentToTokenize = match[2];
       }
     } else if (isBullet) {
-      const match = trimmed.match(/^([•\-\*]|[0-9]+[️⃣\.])\s+(.*)$/);
+      const match = trimmed.match(/^([•*-]|[0-9]+(?:️⃣|\.))\s+(.*)$/u);
       if (match) {
         bulletPrefix = match[1];
         contentToTokenize = match[2];
@@ -136,16 +136,16 @@ export default function TextReveal({
   }, [isFinished, totalTokens, onProgress, onComplete]);
 
   useEffect(() => {
-    // If not animating, reveal all instantly
+    // If not animating, reveal all instantly (derived below)
     if (!shouldAnimate) {
-      setVisibleCount(totalTokens);
-      setIsFinished(true);
       return;
     }
 
-    // Reset state for new text
-    setVisibleCount(0);
-    setIsFinished(false);
+    // Reset state for new text asynchronously
+    const resetTimer = setTimeout(() => {
+      setVisibleCount(0);
+      setIsFinished(false);
+    }, 0);
 
     // Adaptive speed: If text is long (>60 tokens), reveal 2-3 tokens per step
     const stepSize = totalTokens > 120 ? 3 : totalTokens > 60 ? 2 : 1;
@@ -170,9 +170,13 @@ export default function TextReveal({
     }, tickInterval);
 
     return () => {
+      clearTimeout(resetTimer);
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [text, shouldAnimate, totalTokens, speed, onProgress, onComplete]);
+
+  const effectiveVisibleCount = shouldAnimate ? visibleCount : totalTokens;
+  const effectiveIsFinished = shouldAnimate ? isFinished : true;
 
   // Helper to render an individual token
   const renderToken = useCallback((token) => {
@@ -223,14 +227,14 @@ export default function TextReveal({
   return (
     <div
       onClick={handleSkip}
-      className={`relative select-text space-y-1.5 ${!isFinished ? 'cursor-pointer' : ''} ${className}`}
-      title={!isFinished ? "Click to reveal full message" : undefined}
+      className={`relative select-text space-y-1.5 ${!effectiveIsFinished ? 'cursor-pointer' : ''} ${className}`}
+      title={!effectiveIsFinished ? "Click to reveal full message" : undefined}
       role="region"
       aria-live="polite"
     >
       {lines.map((line) => {
         // If line hasn't been reached yet, don't render it
-        if (visibleCount < line.startIndex) {
+        if (effectiveVisibleCount < line.startIndex) {
           return null;
         }
 
@@ -240,8 +244,8 @@ export default function TextReveal({
         }
 
         // Filter visible tokens on this line
-        const visibleTokens = line.tokens.filter(t => t.globalIndex < visibleCount);
-        const isStreamingOnThisLine = shouldAnimate && !isFinished && visibleCount >= line.startIndex && visibleCount <= line.endIndex;
+        const visibleTokens = line.tokens.filter(t => t.globalIndex < effectiveVisibleCount);
+        const isStreamingOnThisLine = shouldAnimate && !effectiveIsFinished && effectiveVisibleCount >= line.startIndex && effectiveVisibleCount <= line.endIndex;
 
         // Header line
         if (line.type === 'header') {

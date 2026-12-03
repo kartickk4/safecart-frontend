@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Loader2, ArrowDown, Shield, RefreshCw } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ArrowDown, Shield } from 'lucide-react';
 
 /* ==========================================================================
    1. SPINNER LOADER (Inline & Modular)
@@ -147,7 +147,8 @@ export function TopProgressBar({ active = false, progress = null }) {
 
   useEffect(() => {
     if (active) {
-      setVisible(true);
+      const timer = setTimeout(() => setVisible(true), 0);
+      return () => clearTimeout(timer);
     } else {
       const timer = setTimeout(() => setVisible(false), 300);
       return () => clearTimeout(timer);

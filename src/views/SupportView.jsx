@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   HelpCircle, Search, MessageSquare, Phone, Mail, Clock, 
   ChevronDown, ChevronUp, Send, CheckCircle2, AlertCircle, FileText, Sparkles 

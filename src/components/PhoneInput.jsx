@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 const COUNTRY_CODES = [
@@ -38,8 +38,11 @@ export default function PhoneInput({ value = '', onChange, disabled = false, req
 
   useEffect(() => {
     const { code, number } = detectInitialState(value);
-    setSelectedCode(code);
-    setLocalNumber(number);
+    const timer = setTimeout(() => {
+      setSelectedCode(code);
+      setLocalNumber(number);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [value]);
 
   const handleCodeChange = (e) => {

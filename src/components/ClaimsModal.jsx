@@ -1,5 +1,4 @@
-import React from 'react';
-import { AlertCircle, ShieldAlert, CheckCircle2, Clock, Eye } from 'lucide-react';
+import { ShieldAlert, Eye } from 'lucide-react';
 
 export default function ClaimsModal({ onSelectShipment }) {
   const claimsList = [

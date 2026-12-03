@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   LayoutDashboard,
   Navigation,
@@ -58,6 +58,7 @@ export default function BottomNav({
 
   // Re-sync slots when user or role changes
   useEffect(() => {
+    const timer = setTimeout(() => {
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
@@ -69,6 +70,8 @@ export default function BottomNav({
       }
     } catch (_) {}
     setSlots(defaultSlots);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [user?._id, isSupplier]);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -196,12 +199,7 @@ export default function BottomNav({
     const label = getOptionLabel(tabKey, isSupplier, true);
 
     // Check if this tab is active
-    let isActive = false;
-    if (tabKey === 'dashboard' || tabKey === 'shipments-list') {
-      isActive = currentTab === 'dashboard' || currentTab === 'shipments-list';
-    } else {
-      isActive = currentTab === tabKey;
-    }
+    const isActive = (tabKey === 'dashboard' || tabKey === 'shipments-list') ? (currentTab === 'dashboard' || currentTab === 'shipments-list') : (currentTab === tabKey);
 
     const isAiAgent = tabKey === 'ai-agent';
     const isNotifications = tabKey === 'notifications';

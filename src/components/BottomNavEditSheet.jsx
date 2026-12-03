@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
   Navigation,
@@ -202,9 +202,12 @@ export default function BottomNavEditSheet({
 
   useEffect(() => {
     if (isOpen) {
-      setActiveSlots(sanitizeBuyerSlots([...currentSlots]));
-      setSelectedSlotIndex(initialSlotIndex || 0);
-      setIsEditMode(initialIsEditMode);
+      const timer = setTimeout(() => {
+        setActiveSlots(sanitizeBuyerSlots([...currentSlots]));
+        setSelectedSlotIndex(initialSlotIndex || 0);
+        setIsEditMode(initialIsEditMode);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, currentSlots, initialSlotIndex, initialIsEditMode, isSupplier]);
 

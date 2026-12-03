@@ -1,11 +1,10 @@
-﻿import React, { useRef, useState, useEffect } from 'react';
+﻿import { useRef, useState } from 'react';
 import { 
   X, LayoutDashboard, Package, PlusCircle, Sparkles, RotateCcw, 
   Navigation, Wallet, Gift, Bell, Settings, HelpCircle, FileText, 
   ShieldCheck, LogOut, ArrowLeftRight, Calculator, Truck, ShoppingBag, 
   ChevronRight, CheckCircle2
 } from 'lucide-react';
-import { TAB_ROUTES } from '../utils/routes';
 
 export default function MobileNavDrawer({
   isOpen,
@@ -34,12 +33,14 @@ export default function MobileNavDrawer({
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
   const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const isDragging = useRef(false);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
     isDragging.current = true;
+    setDragging(true);
   };
 
   const handleTouchMove = (e) => {
@@ -55,6 +56,7 @@ export default function MobileNavDrawer({
 
   const handleTouchEnd = () => {
     isDragging.current = false;
+    setDragging(false);
     // Dismiss if dragged left by more than 60px
     if (dragOffset < -60) {
       try {
@@ -128,7 +130,7 @@ export default function MobileNavDrawer({
         onTouchEnd={handleTouchEnd}
         style={{
           transform: dragOffset < 0 ? `translateX(${dragOffset}px)` : 'translateX(0)',
-          transition: isDragging.current ? 'none' : 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          transition: dragging ? 'none' : 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
         className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col z-10 border-r border-slate-200/80 animate-in slide-in-from-left duration-250"
       >

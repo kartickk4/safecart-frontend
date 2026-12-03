@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CheckCircle2, Package, Phone, ShieldCheck, AlertTriangle,
   Loader2, Clock, Lock, KeyRound, RotateCcw, ArrowRight,
@@ -78,29 +78,6 @@ export default function PublicQrConfirmView({ qrToken }) {
     return () => clearTimeout(timer);
   }, [step, redirectCountdown, parcelInfo?.shipmentId]);
 
-  // ── Load parcel info from QR token on mount ────────────────────────────────
-  useEffect(() => {
-    // If qrToken was not passed as prop, try to parse from URL pathname or search
-    let resolvedToken = qrToken;
-    if (!resolvedToken && typeof window !== 'undefined') {
-      const match = window.location.pathname.match(/\/qr-confirm\/([^/]+)/);
-      if (match && match[1]) {
-        resolvedToken = decodeURIComponent(match[1]);
-      } else {
-        const search = new URLSearchParams(window.location.search);
-        resolvedToken = search.get('qr') || '';
-      }
-    }
-
-    if (resolvedToken) {
-      setToken(resolvedToken);
-      fetchQrInfo(resolvedToken);
-    } else {
-      setLoadingInfo(false);
-      setInfoError('Missing QR token. Please scan the QR label inside your package.');
-    }
-  }, [qrToken]);
-
   // Resend timer countdown
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -149,6 +126,32 @@ export default function PublicQrConfirmView({ qrToken }) {
     }
   };
 
+  // ── Load parcel info from QR token on mount ────────────────────────────────
+  useEffect(() => {
+    // If qrToken was not passed as prop, try to parse from URL pathname or search
+    let resolvedToken = qrToken;
+    if (!resolvedToken && typeof window !== 'undefined') {
+      const match = window.location.pathname.match(/\/qr-confirm\/([^/]+)/);
+      if (match && match[1]) {
+        resolvedToken = decodeURIComponent(match[1]);
+      } else {
+        const search = new URLSearchParams(window.location.search);
+        resolvedToken = search.get('qr') || '';
+      }
+    }
+
+    const timer = setTimeout(() => {
+      if (resolvedToken) {
+        setToken(resolvedToken);
+        fetchQrInfo(resolvedToken);
+      } else {
+        setLoadingInfo(false);
+        setInfoError('Missing QR token. Please scan the QR label inside your package.');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [qrToken]);
+
   // ── STEP 1: Verify Phone & Send OTP ────────────────────────────────────────
   const handleSendOtp = async (e) => {
     e.preventDefault();
@@ -168,9 +171,6 @@ export default function PublicQrConfirmView({ qrToken }) {
     try {
       const res = await shipmentAPI.publicQrSendOtp(token, { phone: clean });
       if (res.data?.success) {
-        if (res.data._devOtp) {
-          setDevOtp(res.data._devOtp);
-        }
         if (res.data.shipment) {
           setParcelInfo(prev => ({ ...(prev || {}), ...res.data.shipment }));
         }
@@ -193,7 +193,6 @@ export default function PublicQrConfirmView({ qrToken }) {
       const clean = phoneInput.trim().replace(/\D/g, '');
       const res = await shipmentAPI.publicQrSendOtp(token, { phone: clean });
       if (res.data?.success) {
-        if (res.data._devOtp) setDevOtp(res.data._devOtp);
         setResendCooldown(45);
         alert('A new OTP has been sent to your registered phone number.');
       }
@@ -1154,7 +1153,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <h4 className="text-xs font-bold text-slate-900">Return Parcel</h4>
-                            {Boolean(
+                            {(
                               parcelInfo?.status === 'Return Requested' ||
                               parcelInfo?.returnRequested ||
                               parcelInfo?.returnStatus === 'Requested' ||

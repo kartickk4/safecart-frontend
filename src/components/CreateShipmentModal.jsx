@@ -1,12 +1,12 @@
 import { createPortal } from 'react-dom';
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   X, ShieldCheck, ArrowRight, ArrowLeft, AlertTriangle, RotateCcw,
   Camera, Phone, Truck, Star, Zap, Check, Lock, RefreshCw, Clock, Award,
   CreditCard, Banknote, Search, Sparkles, TrendingDown, Plane, LayoutGrid, List, Scale,
   CheckCircle2, AlertCircle, Eye, Download
 } from 'lucide-react';
-import { shipmentAPI, profileAPI, agentAPI, downloadShippingLabel } from '../services/api';
+import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api';
 import CarrierLogo from './CarrierLogo';
 import RechargeModal from './RechargeModal';
 import PaymentCheckoutModal from './PaymentCheckoutModal';
@@ -73,33 +73,37 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const [carrierQuotes, setCarrierQuotes] = useState([]);
+  const [selectedQuote, setSelectedQuote] = useState(null);
+
   // Synchronize state when initialData is passed (e.g., Repeat Shipment)
   useEffect(() => {
     if (initialData && isOpen) {
-      setReceiverName(initialData.receiverName || '');
-      setReceiverPhone(initialData.receiverPhone || '');
-      setReceiverAddress(initialData.receiverAddress || '');
-      setReceiverPincode(initialData.receiverPincode || '');
-      setParcelWeight(initialData.parcelWeight ? String(initialData.parcelWeight) : '0.5');
-      setDescription(initialData.description || '');
-      setAmount(initialData.amount ? String(initialData.amount) : '');
-      setCityRoute(initialData.cityRoute || initialData.city || '');
-      if (typeof initialData.fundImmediately === 'boolean') setFundImmediately(initialData.fundImmediately);
-      if (typeof initialData.returnAllowed === 'boolean') setReturnAllowed(initialData.returnAllowed);
-      if (typeof initialData.rtoProtectionEnabled === 'boolean') setRtoProtectionEnabled(initialData.rtoProtectionEnabled);
-      setModalStep(1);
-      setError('');
-      setCarrierQuotes([]);
-      setSelectedQuote(null);
+      const timer = setTimeout(() => {
+        setReceiverName(initialData.receiverName || '');
+        setReceiverPhone(initialData.receiverPhone || '');
+        setReceiverAddress(initialData.receiverAddress || '');
+        setReceiverPincode(initialData.receiverPincode || '');
+        setParcelWeight(initialData.parcelWeight ? String(initialData.parcelWeight) : '0.5');
+        setDescription(initialData.description || '');
+        setAmount(initialData.amount ? String(initialData.amount) : '');
+        setCityRoute(initialData.cityRoute || initialData.city || '');
+        if (typeof initialData.fundImmediately === 'boolean') setFundImmediately(initialData.fundImmediately);
+        if (typeof initialData.returnAllowed === 'boolean') setReturnAllowed(initialData.returnAllowed);
+        if (typeof initialData.rtoProtectionEnabled === 'boolean') setRtoProtectionEnabled(initialData.rtoProtectionEnabled);
+        setModalStep(1);
+        setError('');
+        setCarrierQuotes([]);
+        setSelectedQuote(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [initialData, isOpen]);
 
   // Courier comparison state
   const senderPincode = user?.pickupAddress?.pincode || user?.pincode || '560001';
   const senderAddress = user?.pickupAddress?.street || user?.address || 'Supplier Pickup Location';
-  const [carrierQuotes, setCarrierQuotes] = useState([]);
   const [smartRecommendation, setSmartRecommendation] = useState(null);
-  const [selectedQuote, setSelectedQuote] = useState(null);
   const [fetchingQuotes, setFetchingQuotes] = useState(false);
   const [routeInfo, setRouteInfo] = useState(null);
   const [carrierTab, setCarrierTab] = useState('all'); // 'all' | 'cheapest' | 'nimbuspost' | 'shiprocket' | 'surface' | 'air' | 'heavy'
@@ -238,10 +242,6 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
       setPhoneVerified(true);
       setPhoneSuccessMsg('Phone verified successfully!');
       const updatedPhone = res.data?.phone || verifyPhone;
-      if (user) {
-        user.phone = updatedPhone;
-        user.isPhoneVerified = true;
-      }
       if (onUpdateUser) {
         onUpdateUser(res.data?.user || { ...user, phone: updatedPhone, isPhoneVerified: true });
       }

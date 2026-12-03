@@ -1,5 +1,5 @@
 import { AnimatedBalance } from './AnimatedNumber';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   CheckCircle2, ShieldCheck, Sparkles, Wallet, Smartphone,
   ArrowRight, ChevronRight, Copy, Check, X,

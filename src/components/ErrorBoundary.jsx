@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw, Home, ShieldAlert, Sparkles } from 'lucide-react';
+import { RefreshCw, Home, ShieldAlert, Sparkles } from 'lucide-react';
 
 function checkIsChunkLoadError(error) {
   if (!error) return false;
@@ -125,7 +125,7 @@ export default class ErrorBoundary extends React.Component {
             </div>
 
             {this.state.error && (
-              <details open className="mt-4 text-left bg-slate-100 rounded-xl p-3 text-xs text-slate-700 font-mono overflow-auto max-h-48 border border-slate-200">
+              <details className="mt-4 text-left bg-slate-100 rounded-xl p-3 text-xs text-slate-700 font-mono overflow-auto max-h-48 border border-slate-200">
                 <summary className="cursor-pointer font-semibold text-slate-800 hover:text-blue-600 transition-colors">
                   Diagnostic Details
                 </summary>

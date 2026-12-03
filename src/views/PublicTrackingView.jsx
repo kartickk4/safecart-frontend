@@ -1,5 +1,5 @@
 import { formatCarrierName } from '../utils/formatters';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ShieldCheck, Lock, Search, Phone, Truck, CheckCircle2,
   Clock, AlertTriangle, ArrowRight, RefreshCw, Copy, Check,
@@ -18,24 +18,6 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
   const [activeTab, setActiveTab] = useState('timeline'); // 'timeline' | 'map' | 'photo' | 'order'
   const [copiedId, setCopiedId] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-
-  // Auto-track on load if both initialTrackingId and initialPhone are present
-  useEffect(() => {
-    // Check URL query parameters if not passed via props
-    const searchParams = new URLSearchParams(window.location.search);
-    const urlId = initialTrackingId || searchParams.get('id') || searchParams.get('track') || searchParams.get('awb');
-    const urlPhone = initialPhone || searchParams.get('phone');
-
-    if (urlId) setTrackingId(urlId);
-    if (urlPhone) setPhone(urlPhone);
-
-    if (urlId && urlPhone) {
-      executeTrack(urlId, urlPhone);
-    } else if (urlId && !urlPhone) {
-      // Try to track directly or fetch public preview
-      executeTrack(urlId, '');
-    }
-  }, []);
 
   const executeTrack = async (targetId, targetPhone) => {
     const idToUse = (targetId || trackingId || '').trim();
@@ -126,6 +108,27 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
       setLoading(false);
     }
   };
+
+  // Auto-track on load if both initialTrackingId and initialPhone are present
+  useEffect(() => {
+    // Check URL query parameters if not passed via props
+    const searchParams = new URLSearchParams(window.location.search);
+    const urlId = initialTrackingId || searchParams.get('id') || searchParams.get('track') || searchParams.get('awb');
+    const urlPhone = initialPhone || searchParams.get('phone');
+
+    const timer = setTimeout(() => {
+      if (urlId) setTrackingId(urlId);
+      if (urlPhone) setPhone(urlPhone);
+
+      if (urlId && urlPhone) {
+        executeTrack(urlId, urlPhone);
+      } else if (urlId && !urlPhone) {
+        // Try to track directly or fetch public preview
+        executeTrack(urlId, '');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();

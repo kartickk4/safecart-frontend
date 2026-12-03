@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { RefreshCw, Download, Plus, Truck, ShoppingBag, ArrowLeftRight, CheckCircle2, Crown, Sparkles, ShieldCheck, Wallet, AlertTriangle, LogOut, Menu, PanelLeft } from 'lucide-react';
+import { useState } from 'react';
+import { RefreshCw, Download, Plus, Truck, ShoppingBag, ArrowLeftRight, Sparkles, ShieldCheck, Menu, PanelLeft } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
 import MobileNavDrawer from './MobileNavDrawer';
 import { SpinnerArc } from './Loaders';
@@ -54,16 +54,22 @@ export default function Header({
         console.warn('API error during export:', e);
       }
 
+      const escapeCsvCell = (val) => {
+        const str = String(val ?? '');
+        const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+
       const headers = ['Tracking ID', 'Recipient Name', 'Recipient Phone', 'Route', 'Carrier', 'Parcel Value (INR)', 'Status', 'Date Created'];
       const rows = data.map(item => [
-        `"${item.shipmentId || ''}"`,
-        `"${item.receiverName || ''}"`,
-        `"${item.receiverPhone || ''}"`,
-        `"${item.city || ''}"`,
-        `"${item.carrierSlug || ''}"`,
-        item.amount || 0,
-        `"${item.status || ''}"`,
-        `"${new Date(item.createdAt || Date.now()).toLocaleString('en-IN')}"`
+        escapeCsvCell(item.shipmentId || ''),
+        escapeCsvCell(item.receiverName || ''),
+        escapeCsvCell(item.receiverPhone || ''),
+        escapeCsvCell(item.city || ''),
+        escapeCsvCell(item.carrierSlug || ''),
+        Number(item.amount) || 0,
+        escapeCsvCell(item.status || ''),
+        escapeCsvCell(new Date(item.createdAt || Date.now()).toLocaleString('en-IN'))
       ]);
 
       const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');

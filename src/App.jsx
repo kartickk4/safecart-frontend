@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy, startTransition } from 'react';
+import { useState, useEffect, Suspense, startTransition } from 'react';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
 // ⚡ PERFORMANCE: Heavy views lazy-loaded on demand with auto-retry on fresh deployments (<350KB initial bundle)
@@ -45,9 +45,9 @@ import AdBanner from './components/AdBanner';
 import BottomNav from './components/BottomNav';
 import { TopProgressBar, FullScreenLoader, PullToRefresh } from './components/Loaders';
 import { profileAPI, authAPI, notificationAPI, clearApiCache, rewardAPI, walletAPI, shipmentAPI } from './services/api';
-import { LayoutDashboard, Navigation, PlusCircle, CheckCircle2, User, Bell, ShieldCheck, Wallet, Truck, ShoppingBag, ArrowLeftRight, Crown, Sparkles } from 'lucide-react';
+import { CheckCircle2, Truck, ShoppingBag, Crown } from 'lucide-react';
 
-import { TAB_ROUTES, ROUTE_TABS, TAB_TITLES, getTabFromLocation } from './utils/routes';
+import { TAB_ROUTES, TAB_TITLES, getTabFromLocation } from './utils/routes';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -60,7 +60,7 @@ export default function App() {
         parsed.role = savedRole;
       }
       return parsed;
-    } catch (e) {
+    } catch (_e) {
       return null;
     }
   });
@@ -119,9 +119,12 @@ export default function App() {
   }, [loading]);
 
   useEffect(() => {
-    setIsNavigating(true);
-    const timer = setTimeout(() => setIsNavigating(false), 450);
-    return () => clearTimeout(timer);
+    const startTimer = setTimeout(() => setIsNavigating(true), 0);
+    const endTimer = setTimeout(() => setIsNavigating(false), 450);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(endTimer);
+    };
   }, [currentTab]);
 
   const handlePullRefresh = async () => {
@@ -175,7 +178,7 @@ export default function App() {
     let activeTab = currentTab;
     if (!token && !isPublic) {
       activeTab = 'login';
-      _setCurrentTab('login');
+      setTimeout(() => _setCurrentTab('login'), 0);
     }
 
     // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /login or /dashboard)
@@ -264,7 +267,8 @@ export default function App() {
     if (user) {
       refreshCounts();
     } else {
-      setNotifCount(0);
+      const timer = setTimeout(() => setNotifCount(0), 0);
+      return () => clearTimeout(timer);
     }
   }, [user, currentTab]);
 
@@ -412,7 +416,10 @@ export default function App() {
     if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
       fetch('https://safecart-backend-1.onrender.com/health', { mode: 'no-cors', cache: 'no-store' }).catch(() => { });
     }
-    checkAuth();
+    const timer = setTimeout(() => {
+      checkAuth();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleAuthSuccess = async (userData, newUserFlag) => {
@@ -1319,27 +1326,6 @@ export default function App() {
         subtitle={signOutStep || 'Clearing authentication tokens and active session...'}
         step="Secure Session Disposal"
       />
-      {false && (
-        <div className="fixed inset-0 z-50 bg-blue-950/25 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-300 select-none">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-slate-100 text-center space-y-6 animate-in zoom-in-95 duration-200">
-            <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-2xl bg-blue-500/20 animate-ping"></div>
-              <div className="w-16 h-16 rounded-2xl bg-[#1E56E3] text-white flex items-center justify-center font-bold shadow-lg shadow-blue-500/30">
-                <ShieldCheck className="w-8 h-8 animate-pulse" />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="text-xl font-extrabold text-slate-900">Signing Out Safely</h3>
-              <p className="text-xs text-slate-500 font-semibold animate-pulse">{signOutStep || 'Clearing session data...'}</p>
-            </div>
-
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-[#1E56E3] h-full rounded-full animate-pulse transition-all duration-500 w-full"></div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* WELCOME / ONBOARDING MODALS (Lazy loaded with Suspense) */}
       <Suspense fallback={null}>

@@ -1,6 +1,6 @@
 import { formatCarrierName } from '../utils/formatters';
-import React, { useState, useEffect } from 'react';
-import { Search, Navigation, Truck, MapPin, CheckCircle2, Clock, ShieldCheck, RefreshCw, ExternalLink, Lock, Send, Package, ArrowRight, Radio, Crown, Sparkles, Camera, AlertTriangle, Eye, RotateCcw, Tag, Copy, Check, XCircle, CreditCard, Image as ImageIcon, X, ZoomIn, Scale, Zap } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Navigation, Truck, CheckCircle2, Clock, RefreshCw, ExternalLink, Lock, Package, ArrowRight, Camera, AlertTriangle, Eye, RotateCcw, Tag, Copy, Check, XCircle, CreditCard, Image as ImageIcon, X, ZoomIn, Scale, Zap } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import { analyzeImageClarity } from '../utils/imageClarity';
@@ -182,12 +182,13 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
   // 10-Minute Parcel Photo Retake Window State & Timer
   const [photoUploadedAt, setPhotoUploadedAt] = useState(null);
   const [retakeSecondsLeft, setRetakeSecondsLeft] = useState(null);
+  const [renderNow] = useState(() => Date.now());
 
   useEffect(() => {
     const effectiveUploadTime = photoUploadedAt || (trackingResult?.parcelPhotoUploadedAt ? new Date(trackingResult.parcelPhotoUploadedAt) : null);
     if (!effectiveUploadTime) {
-      setRetakeSecondsLeft(null);
-      return;
+      const timer = setTimeout(() => setRetakeSecondsLeft(null), 0);
+      return () => clearTimeout(timer);
     }
 
     const calcRemaining = () => {
@@ -223,7 +224,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
       let res;
       try {
         res = await shipmentAPI.getShipmentById(idToQuery);
-      } catch (e1) {
+      } catch (_e1) {
         res = await shipmentAPI.getTrackingByAwb(idToQuery);
       }
 
@@ -316,8 +317,11 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
     if (selectedShipment?.shipmentId || selectedShipment?.awbCode) {
       const id = (selectedShipment.shipmentId || selectedShipment.awbCode).trim();
       if (id && id !== searchId) {
-        setSearchId(id);
-        fetchTrackingData(id, false);
+        const timer = setTimeout(() => {
+          setSearchId(id);
+          fetchTrackingData(id, false);
+        }, 0);
+        return () => clearTimeout(timer);
       }
     }
   }, [selectedShipment?.shipmentId, selectedShipment?.awbCode]);
@@ -514,7 +518,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
     const targetShipmentId = trackingResult?.shipmentId || searchId || '';
     try {
       await shipmentAPI.confirmDelivery(targetShipmentId.trim(), 'immediate');
-    } catch (e) {
+    } catch (_e) {
       try {
         await shipmentAPI.releaseEscrow(targetShipmentId.trim());
       } catch (e2) {
@@ -1250,7 +1254,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                         <div>
                           <p className="text-xs font-bold text-slate-900">{m.activity || m.status}</p>
                           <p className="text-[11px] text-slate-500">{m.location || 'Origin Hub'}</p>
-                          <span className="text-[10px] text-slate-400">{new Date(m.date || m.time || Date.now()).toLocaleString()}</span>
+                          <span className="text-[10px] text-slate-400">{new Date(m.date || m.time || renderNow).toLocaleString()}</span>
                         </div>
                       </div>
                     ))}
@@ -1957,7 +1961,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                     {Boolean(Number(trackingResult?.discountOfferedAmount) > 0 && trackingResult?.discountAccepted !== true && trackingResult?.discountAccepted !== false) && (
                       isSellerView ? (() => {
                         const offeredAt = trackingResult?.discountOfferedAt ? new Date(trackingResult.discountOfferedAt).getTime() : 0;
-                        const elapsedMs = offeredAt > 0 ? (Date.now() - offeredAt) : 0;
+                        const elapsedMs = offeredAt > 0 ? (renderNow - offeredAt) : 0;
                         const fifteenHoursMs = 15 * 60 * 60 * 1000;
                         const is15hPassed = offeredAt > 0 && elapsedMs >= fifteenHoursMs;
                         const remainingMs = Math.max(0, fifteenHoursMs - elapsedMs);
@@ -2296,7 +2300,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
               } else {
                 setReturnErr('Failed to upload photo. Please try again.');
               }
-            } catch (err) {
+            } catch (_err) {
               setReturnErr('Failed to upload photo.');
             } finally {
               setUploadingDefectPhoto(false);

@@ -1,5 +1,5 @@
 import { AnimatedBalance } from './AnimatedNumber';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   X, 
@@ -22,8 +22,6 @@ import { walletAPI } from '../services/api';
 import { validateAmount } from '../utils/validators';
 
 export default function RechargeModal({ isOpen, onClose, currentBalance = 0, initialAmount = null, onSuccess }) {
-  if (!isOpen) return null;
-
   const currentNum = Number(currentBalance) || 0;
   const isNegative = currentNum < 0;
   const absDue = Math.abs(currentNum);
@@ -38,6 +36,8 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successData, setSuccessData] = useState(null);
+
+  if (!isOpen) return null;
 
   const numAmount = parseFloat(amount) || 0;
 

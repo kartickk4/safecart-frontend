@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ShieldCheck, Sparkles, ExternalLink, X } from 'lucide-react';
 
 export default function AdBanner() {

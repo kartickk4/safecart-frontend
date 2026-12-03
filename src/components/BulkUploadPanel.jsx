@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import * as XLSX from 'xlsx';
 import {
   Upload, FileSpreadsheet, Download, CheckCircle2,
@@ -361,13 +361,28 @@ const BulkUploadPanel = ({ onUpload, onClose }) => {
   };
 
   /* ── Download booking report ─────────────────────────────────────────── */
-  const handleDownloadReport = () => {
+  const handleDownloadReport = async () => {
     const jid = confirmResult?.jobId || uploadResult?.jobId;
     if (!jid) return;
-    window.open(
-      `${getApiBase()}/api/v1/agent/bulk-report/${jid}?token=${getToken()}`,
-      '_blank'
-    );
+    try {
+      const res = await fetch(`${getApiBase()}/api/v1/agent/bulk-report/${encodeURIComponent(jid)}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        credentials: 'include'
+      });
+      if (!res.ok) throw new Error('Failed to download report');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `bulk-report-${jid}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Download failed: ' + (err.message || 'Could not download report'));
+    }
   };
 
   /* ── Filtered rows ───────────────────────────────────────────────────── */

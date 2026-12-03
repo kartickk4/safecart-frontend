@@ -9,7 +9,8 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
 
   React.useEffect(() => {
     if (initialTab) {
-      setActiveTab(initialTab);
+      const timer = setTimeout(() => setActiveTab(initialTab), 0);
+      return () => clearTimeout(timer);
     }
   }, [initialTab]);
 
@@ -451,6 +452,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               <ul className="list-disc pl-5 space-y-1 text-slate-600">
                 <li><strong>Integrated Logistics Carrier Networks:</strong> Delhivery, Blue Dart, DTDC, and Shadowfax receive shipping manifests solely to execute transit and doorstep parcel delivery.</li>
                 <li><strong>Payment Aggregators:</strong> PhonePe Payment Services Pvt. Ltd. (RBI regulated) to process online payments and instant bank settlements.</li>
+                <li><strong>Authentication Provider (Optional User-Initiated):</strong> Google LLC / Firebase Authentication, used strictly when you explicitly choose &ldquo;Continue with Google&rdquo; or SMS OTP verification to sign in.</li>
                 <li><strong>Public PII Redaction:</strong> On all public-facing tracking pages and SMS notifications, phone numbers are masked (e.g. <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-bold">+91 ******1234</span>) to protect consumer privacy against unauthorized scraping.</li>
               </ul>
             </div>
@@ -477,16 +479,16 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-2">
                 <h3 className="text-sm font-black text-slate-900">Data Retention Schedule</h3>
                 <ul className="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600">
-                  <li><strong>Account &amp; Profile Data:</strong> Retained while your account remains active, and erased within <strong>72 hours</strong> upon account deletion request.</li>
+                  <li><strong>Account &amp; Profile Data:</strong> Retained while your account remains active, and erased within <strong>72 hours</strong> upon account deletion request. For inactive accounts scheduled for erasure, a mandatory <strong>48-hour prior notice</strong> is sent before deletion (DPDP Rules, 2025 Rule 8).</li>
                   <li><strong>Invoices, GST &amp; Financial Ledger Records:</strong> Retained for up to <strong>8 years</strong> as mandated under Indian Income Tax &amp; GST laws.</li>
-                  <li><strong>Security &amp; Audit Logs:</strong> Retained for up to <strong>180 days</strong> for fraud prevention and statutory audits, then purged.</li>
+                  <li><strong>Security &amp; Audit Logs:</strong> Retained for a minimum of <strong>1 year (365 days)</strong> for fraud prevention, security monitoring, and statutory audits under DPDP Rules, 2025 Rule 6, then purged.</li>
                 </ul>
               </div>
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-2">
                 <h3 className="text-sm font-black text-slate-900">Data Breach Notification &amp; Cookies</h3>
                 <ul className="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600">
-                  <li><strong>Breach Protocol (Section 8(6)):</strong> In the event of any personal data breach, SecureKaro will notify both the <strong>Data Protection Board of India</strong> and affected users without undue delay.</li>
-                  <li><strong>Cookies &amp; Local Storage:</strong> We use strictly necessary <code className="font-mono bg-white px-1 rounded">httpOnly</code> session cookies and local storage for authentication and 2FA security. No third-party ad tracking pixels are used.</li>
+                  <li><strong>Breach Protocol (Section 8(6) &amp; Rule 7):</strong> In the event of any personal data breach, SecureKaro will notify the <strong>Data Protection Board of India within 72 hours</strong> of becoming aware and inform affected users without undue delay.</li>
+                  <li><strong>Cookies &amp; Local Storage:</strong> We use strictly necessary <code className="font-mono bg-white px-1 rounded">httpOnly</code> session cookies and local storage for authentication and 2FA security. No third-party ad tracking pixels are used. You can withdraw or change preferences anytime from your Profile privacy controls.</li>
                 </ul>
               </div>
             </div>

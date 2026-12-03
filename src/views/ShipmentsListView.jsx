@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Filter, Eye, ChevronLeft, ChevronRight, Download, Plus, Box, CheckCircle2, Clock, AlertTriangle, QrCode, Camera, RotateCcw } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
 import QrScannerModal from '../components/QrScannerModal';
 import { SkeletonLoader, BouncingBall } from '../components/Loaders';
-import { formatCarrierName, formatAwbCode } from '../utils/formatters';
+import { formatCarrierName } from '../utils/formatters';
 
 export default function ShipmentsListView({ onSelectShipment, openNewShipmentModal, user, currentRole, isSupplier, onRepeatShipment }) {
   const isMerchant = isSupplier !== undefined 
@@ -79,9 +79,33 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
     }
   };
 
-  useEffect(() => {
-    fetchShipments();
-  }, [userScope, isMerchant]); // re-fetch whenever user or role changes
+  const fetchShipments = async (silent = false, bypassCache = false) => {
+    const hasCache = localStorage.getItem(cacheKey) || sessionStorage.getItem(cacheKey);
+    if (!hasCache && !silent) {
+      setLoading(true);
+    } else {
+      setIsSyncing(true);
+    }
+    try {
+      const role = isMerchant ? 'Supplier' : 'Receiver';
+      const res = await shipmentAPI.getShipments(role, bypassCache ? { noCache: true } : {});
+      if (Array.isArray(res.data)) {
+        const cleanList = res.data.filter(s => !isDummyShipment(s));
+        setShipments(cleanList);
+        sessionStorage.setItem(cacheKey, JSON.stringify(cleanList));
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(cleanList));
+        } catch (_) {}
+      } else {
+        setShipments([]);
+      }
+    } catch (err) {
+      console.error('Error fetching shipments:', err);
+    } finally {
+      setLoading(false);
+      setIsSyncing(false);
+    }
+  };
 
   // Real-time synchronization when a shipment is created or refreshed anywhere in the app
   useEffect(() => {
@@ -143,33 +167,10 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
     };
   }, [cacheKey, isMerchant]);
 
-  const fetchShipments = async (silent = false, bypassCache = false) => {
-    const hasCache = localStorage.getItem(cacheKey) || sessionStorage.getItem(cacheKey);
-    if (!hasCache && !silent) {
-      setLoading(true);
-    } else {
-      setIsSyncing(true);
-    }
-    try {
-      const role = isMerchant ? 'Supplier' : 'Receiver';
-      const res = await shipmentAPI.getShipments(role, bypassCache ? { noCache: true } : {});
-      if (Array.isArray(res.data)) {
-        const cleanList = res.data.filter(s => !isDummyShipment(s));
-        setShipments(cleanList);
-        sessionStorage.setItem(cacheKey, JSON.stringify(cleanList));
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(cleanList));
-        } catch (_) {}
-      } else {
-        setShipments([]);
-      }
-    } catch (err) {
-      console.error('Error fetching shipments:', err);
-    } finally {
-      setLoading(false);
-      setIsSyncing(false);
-    }
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => fetchShipments(), 0);
+    return () => clearTimeout(timer);
+  }, [userScope, isMerchant]); // re-fetch whenever user or role changes
 
   const tabCounts = useMemo(() => {
     let held = 0, released = 0, returns = 0;

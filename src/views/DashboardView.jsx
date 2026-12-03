@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   ShieldCheck, Package, Clock, AlertTriangle, TrendingUp, IndianRupee, 
@@ -7,7 +7,7 @@ import {
   DollarSign, Activity, Calendar, Download, RefreshCw, ChevronDown, Check,
   Percent, ShieldAlert, Sparkles, Gift, ArrowRight, FileSpreadsheet, X, Calculator
 } from 'lucide-react';
-import { Line, Bar, Doughnut } from 'react-chartjs-2';
+import { Line, Doughnut } from 'react-chartjs-2';
 import TaxStatementModal from '../components/TaxStatementModal';
 import { formatCarrierName } from '../utils/formatters';
 import BulkUploadPanel from '../components/BulkUploadPanel';
@@ -116,14 +116,6 @@ export default function DashboardView({
   });
   const rowsPerPage = 6;
 
-  useEffect(() => {
-    // Purge any legacy un-namespaced cache that might mix up roles
-    try {
-      sessionStorage.removeItem('securekaro_dashboard_shipments');
-    } catch (_) {}
-    fetchData();
-  }, [activeRole]);
-
   const fetchData = async (forceBustCache = false) => {
     const roleKey = activeRole;
     if (forceBustCache) {
@@ -178,6 +170,15 @@ export default function DashboardView({
       setIsBackgroundSyncing(false);
     }
   };
+
+  useEffect(() => {
+    // Purge any legacy un-namespaced cache that might mix up roles
+    try {
+      sessionStorage.removeItem('securekaro_dashboard_shipments');
+    } catch (_) {}
+    const timer = setTimeout(() => fetchData(), 0);
+    return () => clearTimeout(timer);
+  }, [activeRole]);
 
   // ==========================================
   // HIGH-EFFICIENCY BUSINESS PERFORMANCE ENGINE
@@ -353,8 +354,8 @@ export default function DashboardView({
     // Calculate actual running cumulative or bucket points based on real shipments
     const hasData = (analytics.totalGrossRevenue || 0) > 0 || (analytics.totalOrders || 0) > 0;
 
-    let heldPoints = [];
-    let releasedPoints = [];
+    let heldPoints;
+    let releasedPoints;
 
     if (!hasData) {
       heldPoints = labels.map(() => 0);
@@ -627,9 +628,9 @@ export default function DashboardView({
 
             <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {pendingActionOrders.map((order) => {
-                let badgeText = 'Return Requested';
-                let badgeColor = 'bg-rose-100 text-rose-800 border-rose-200';
-                let actionPrompt = 'Review Request & Approve';
+                let badgeText;
+                let badgeColor;
+                let actionPrompt;
                 if (order.returnType === 'replacement') {
                   if (order.oldItemReceivedBySupplier && !order.replacementItemDispatched) {
                     badgeText = 'Old Item Received';

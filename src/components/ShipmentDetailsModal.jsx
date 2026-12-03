@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ShieldCheck, ShieldAlert, Gavel, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, Share2, CreditCard, XCircle, RotateCcw, Clock, Sparkles, Lock, MessageSquare, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, PackageCheck, Package } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { shipmentAPI, profileAPI, claimAPI, downloadShippingLabel } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
@@ -27,6 +27,7 @@ function toSafeImageUrl(rawUrl) {
 export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefresh, user, onRepeatShipment }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [renderNow] = useState(() => Date.now());
   const [actionLoading, setActionLoading] = useState(false);
   const [showCancelForm, setShowCancelForm] = useState(false);
   const [showUndeliveredForm, setShowUndeliveredForm] = useState(false);
@@ -49,16 +50,19 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
 
   useEffect(() => {
     if (user?.bankDetails) {
-      setRefundBankDetails(prev => ({
-        ...prev,
-        accountHolderName: user.bankDetails?.accountHolderName || user.fullName || prev.accountHolderName,
-        accountNumber: user.bankDetails?.accountNumber || prev.accountNumber,
-        confirmAccountNumber: user.bankDetails?.accountNumber || prev.confirmAccountNumber,
-        ifscCode: user.bankDetails?.ifscCode || prev.ifscCode,
-        bankName: user.bankDetails?.bankName || prev.bankName,
-        upiId: user.bankDetails?.upiId || prev.upiId,
-        payoutMethod: user.bankDetails?.upiId && !user.bankDetails?.accountNumber ? 'upi' : 'bank'
-      }));
+      const timer = setTimeout(() => {
+        setRefundBankDetails(prev => ({
+          ...prev,
+          accountHolderName: user.bankDetails?.accountHolderName || user.fullName || prev.accountHolderName,
+          accountNumber: user.bankDetails?.accountNumber || prev.accountNumber,
+          confirmAccountNumber: user.bankDetails?.accountNumber || prev.confirmAccountNumber,
+          ifscCode: user.bankDetails?.ifscCode || prev.ifscCode,
+          bankName: user.bankDetails?.bankName || prev.bankName,
+          upiId: user.bankDetails?.upiId || prev.upiId,
+          payoutMethod: user.bankDetails?.upiId && !user.bankDetails?.accountNumber ? 'upi' : 'bank'
+        }));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [user]);
 
@@ -165,34 +169,6 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
 
   const currentShipment = details?.shipment || shipment;
 
-  useEffect(() => {
-    if (shipment?.shipmentId && isOpen) {
-      fetchFullDetails();
-    } else if (!isOpen || !shipment) {
-      setDetails(null);
-    }
-  }, [shipment, isOpen]);
-
-  // Auto-fill courier details whenever shipment prop or fetched details change
-  // Runs on both: initial prop load AND after fetchFullDetails() completes
-  useEffect(() => {
-    const src = details?.shipment || shipment;
-    if (src) {
-      if (src.carrierSlug && src.carrierSlug !== 'add_later') {
-        setDispatchCarrierSlug(src.carrierSlug);
-      }
-      if (src.awbCode) {
-        setDispatchAwb(src.awbCode);
-      }
-      // Pre-fill photo URL only if supplier already uploaded one previously
-      if (src.parcelPhotoUrl) {
-        setDispatchPhotoUrl(src.parcelPhotoUrl);
-      }
-      setDispatchErr('');
-      setDispatchMsg('');
-    }
-  }, [details, shipment, showDispatchForm]);
-
   const fetchFullDetails = async () => {
     setLoading(true);
     try {
@@ -205,6 +181,40 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (shipment?.shipmentId && isOpen) {
+        fetchFullDetails();
+      } else if (!isOpen || !shipment) {
+        setDetails(null);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [shipment, isOpen]);
+
+  // Auto-fill courier details whenever shipment prop or fetched details change
+  // Runs on both: initial prop load AND after fetchFullDetails() completes
+  useEffect(() => {
+    const src = details?.shipment || shipment;
+    if (src) {
+      const timer = setTimeout(() => {
+        if (src.carrierSlug && src.carrierSlug !== 'add_later') {
+          setDispatchCarrierSlug(src.carrierSlug);
+        }
+        if (src.awbCode) {
+          setDispatchAwb(src.awbCode);
+        }
+        // Pre-fill photo URL only if supplier already uploaded one previously
+        if (src.parcelPhotoUrl) {
+          setDispatchPhotoUrl(src.parcelPhotoUrl);
+        }
+        setDispatchErr('');
+        setDispatchMsg('');
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [details, shipment, showDispatchForm]);
 
   // ── Standalone Parcel Photo Upload Handler ──────────────────────
   const [uploadingParcelPhoto, setUploadingParcelPhoto] = useState(false);
@@ -484,7 +494,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
     e.preventDefault();
     if (isReturnAlreadyApplied) {
       alert('A return request has already been applied for this shipment. Redirecting to return tracking...');
-      window.location.href = `/tracking?id=${encodeURIComponent(currentShipment.shipmentId || '')}&tab=return`;
+      window.location.assign(`/tracking?id=${encodeURIComponent(currentShipment.shipmentId || '')}&tab=return`);
       return;
     }
     if (!defectPhotoUrl.trim()) {
@@ -548,9 +558,6 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
         // Save to user profile directly
         try {
           await profileAPI.updateProfile({ bankDetails: bankPayload });
-          if (user) {
-            user.bankDetails = { ...(user.bankDetails || {}), ...bankPayload };
-          }
         } catch (profErr) {
           console.warn('Bank save notice:', profErr);
         }
@@ -947,7 +954,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
   const isPickedUp = isPhysicallyPickedUp;
 
   const discountOfferedAtTime = currentShipment?.discountOfferedAt ? new Date(currentShipment.discountOfferedAt).getTime() : 0;
-  const discountElapsedMs = discountOfferedAtTime > 0 ? (Date.now() - discountOfferedAtTime) : 0;
+  const discountElapsedMs = discountOfferedAtTime > 0 ? (renderNow - discountOfferedAtTime) : 0;
   const fifteenHoursMs = 15 * 60 * 60 * 1000;
   const isDiscount15hPassed = discountOfferedAtTime > 0 && discountElapsedMs >= fifteenHoursMs;
   const discountRemainingMs = Math.max(0, fifteenHoursMs - discountElapsedMs);
@@ -1499,7 +1506,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                           <span className="text-slate-400 font-semibold">Or sample:</span>
                           {(() => {
                             const uploadTime = currentShipment?.parcelPhotoUploadedAt ? new Date(currentShipment.parcelPhotoUploadedAt).getTime() : null;
-                            const isExpired = uploadTime ? (Date.now() - uploadTime > 10 * 60 * 1000) : false;
+                            const isExpired = uploadTime ? (renderNow - uploadTime > 10 * 60 * 1000) : false;
                             if (isExpired) return null;
                             return (
                               <>
@@ -1946,7 +1953,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                       </span>
                       {isSupplier && !isPickedUp && (() => {
                         const uploadTime = currentShipment?.parcelPhotoUploadedAt ? new Date(currentShipment.parcelPhotoUploadedAt).getTime() : null;
-                        const isExpired = uploadTime ? (Date.now() - uploadTime > 10 * 60 * 1000) : false;
+                        const isExpired = uploadTime ? (renderNow - uploadTime > 10 * 60 * 1000) : false;
                         if (isExpired) {
                           return (
                             <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
@@ -2032,7 +2039,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                                   } else {
                                     setPhotoUploadErr('Photo upload failed. Please try again.');
                                   }
-                                } catch (err) {
+                                } catch (_err) {
                                   setPhotoUploadErr('Photo upload failed. Please try again.');
                                 } finally {
                                   setUploadingParcelPhoto(false);
@@ -4130,7 +4137,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
               setDispatchErr('Photo upload failed. Please paste a direct image URL instead.');
               setPhotoUploadErr('Photo upload failed. Please paste a direct image URL instead.');
             }
-          } catch (err) {
+          } catch (_err) {
             setDispatchErr('Photo upload failed. Please try again.');
             setPhotoUploadErr('Photo upload failed. Please try again.');
           } finally {

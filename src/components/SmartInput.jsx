@@ -1,4 +1,4 @@
-import React, { useState, useId } from 'react';
+import { useState, useId } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 /**

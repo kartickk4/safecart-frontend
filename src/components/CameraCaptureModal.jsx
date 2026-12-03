@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Camera, X, RotateCcw, Check, AlertTriangle, RefreshCw, Upload, Zap, ZapOff } from 'lucide-react';
 
 export default function CameraCaptureModal({
@@ -100,19 +100,25 @@ export default function CameraCaptureModal({
   };
 
   useEffect(() => {
+    let timer;
     if (isOpen) {
-      setCapturedBlob(null);
-      setPreviewUrl(null);
-      startCamera(facingMode);
-    } else {
-      stopCamera();
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
+      timer = setTimeout(() => {
+        setCapturedBlob(null);
         setPreviewUrl(null);
-      }
+        startCamera(facingMode);
+      }, 0);
+    } else {
+      timer = setTimeout(() => {
+        stopCamera();
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          setPreviewUrl(null);
+        }
+      }, 0);
     }
 
     return () => {
+      if (timer) clearTimeout(timer);
       stopCamera();
     };
   }, [isOpen, facingMode]);

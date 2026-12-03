@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CheckCircle2, ShieldCheck, Box, Upload, ArrowRight, AlertTriangle,
   Lock, RotateCcw, Package, Clock, ShieldAlert, Sparkles, RefreshCw,
@@ -45,19 +45,23 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
     upiId: user?.bankDetails?.upiId || ''
   });
   const [isEditingRefundBank, setIsEditingRefundBank] = useState(false);
+  const [renderNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (user?.bankDetails) {
-      setRefundBankDetails(prev => ({
-        ...prev,
-        accountHolderName: user.bankDetails?.accountHolderName || user.fullName || prev.accountHolderName,
-        accountNumber: user.bankDetails?.accountNumber || prev.accountNumber,
-        confirmAccountNumber: user.bankDetails?.accountNumber || prev.confirmAccountNumber,
-        ifscCode: user.bankDetails?.ifscCode || prev.ifscCode,
-        bankName: user.bankDetails?.bankName || prev.bankName,
-        upiId: user.bankDetails?.upiId || prev.upiId,
-        payoutMethod: user.bankDetails?.upiId && !user.bankDetails?.accountNumber ? 'upi' : 'bank'
-      }));
+      const timer = setTimeout(() => {
+        setRefundBankDetails(prev => ({
+          ...prev,
+          accountHolderName: user.bankDetails?.accountHolderName || user.fullName || prev.accountHolderName,
+          accountNumber: user.bankDetails?.accountNumber || prev.accountNumber,
+          confirmAccountNumber: user.bankDetails?.accountNumber || prev.confirmAccountNumber,
+          ifscCode: user.bankDetails?.ifscCode || prev.ifscCode,
+          bankName: user.bankDetails?.bankName || prev.bankName,
+          upiId: user.bankDetails?.upiId || prev.upiId,
+          payoutMethod: user.bankDetails?.upiId && !user.bankDetails?.accountNumber ? 'upi' : 'bank'
+        }));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [user]);
 
@@ -68,10 +72,29 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
   const [successType, setSuccessType] = useState('confirm'); // 'confirm' | 'return'
   const [successMessage, setSuccessMessage] = useState('');
 
-  // ── Fetch user's incoming shipments on mount ──────────────────────────────
-  useEffect(() => {
-    fetchMyIncomingShipments();
-  }, []);
+  // ── Load specific shipment details when shipmentId changes ─────────────────
+  const loadShipmentDetails = async (id) => {
+    if (!id || !id.trim()) return;
+    setLoadingDetails(true);
+    setError('');
+    try {
+      const res = await shipmentAPI.getShipmentById(id.trim());
+      const ship = res.data?.shipment || res.data;
+      setSelectedShipmentData(ship);
+
+      if (ship?.returnAllowed === false) {
+        setConfirmChoice('confirm_and_close');
+        if (activeTab === 'return') {
+          setActiveTab('confirm');
+        }
+      }
+    } catch (err) {
+      console.warn('Could not load shipment details:', err);
+      setSelectedShipmentData(null);
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
 
   const fetchMyIncomingShipments = async () => {
     setLoadingShipments(true);
@@ -97,29 +120,11 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
     }
   };
 
-  // ── Load specific shipment details when shipmentId changes ─────────────────
-  const loadShipmentDetails = async (id) => {
-    if (!id || !id.trim()) return;
-    setLoadingDetails(true);
-    setError('');
-    try {
-      const res = await shipmentAPI.getShipmentById(id.trim());
-      const ship = res.data?.shipment || res.data;
-      setSelectedShipmentData(ship);
-
-      if (ship?.returnAllowed === false) {
-        setConfirmChoice('confirm_and_close');
-        if (activeTab === 'return') {
-          setActiveTab('confirm');
-        }
-      }
-    } catch (err) {
-      console.warn('Could not load shipment details:', err);
-      setSelectedShipmentData(null);
-    } finally {
-      setLoadingDetails(false);
-    }
-  };
+  // ── Fetch user's incoming shipments on mount ──────────────────────────────
+  useEffect(() => {
+    const timer = setTimeout(() => fetchMyIncomingShipments(), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleShipmentSelect = (id) => {
     setShipmentId(id);
@@ -289,9 +294,6 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
 
         try {
           await profileAPI.updateProfile({ bankDetails: bankPayload });
-          if (user) {
-            user.bankDetails = { ...(user.bankDetails || {}), ...bankPayload };
-          }
         } catch (profErr) {
           console.warn('Bank save notice:', profErr);
         }
@@ -670,7 +672,7 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                     <p className="text-xs text-slate-600 leading-relaxed">
                       {isReturnWindowClosed
                         ? 'The return window for this parcel is closed. Funds have been successfully released to the seller.'
-                        : `Your 24-hour buyer inspection window is open until ${new Date(selectedShipmentData?.returnWindowExpiresAt || Date.now()).toLocaleString('en-IN')}. Funds remain safely held under delivery protection. If satisfied with the parcel, you can close the return window early to release funds immediately.`}
+                        : `Your 24-hour buyer inspection window is open until ${new Date(selectedShipmentData?.returnWindowExpiresAt || renderNow).toLocaleString('en-IN')}. Funds remain safely held under delivery protection. If satisfied with the parcel, you can close the return window early to release funds immediately.`}
                     </p>
 
                     {!isReturnWindowClosed && (

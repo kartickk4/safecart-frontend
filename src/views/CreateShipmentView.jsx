@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   ShieldCheck, CheckCircle2, ArrowRight, Download, Copy, Printer, Package, 
@@ -8,12 +8,12 @@ import {
   Star, ChevronRight, ChevronDown, ChevronUp, Zap, Award, Clock, Search, SlidersHorizontal, TrendingDown, Plane, Layers,
   LayoutGrid, List, Scale
 } from 'lucide-react';
-import { shipmentAPI, profileAPI, agentAPI, downloadShippingLabel } from '../services/api';
+import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api';
 import RechargeModal from '../components/RechargeModal';
 import CarrierLogo from '../components/CarrierLogo';
 import PaymentCheckoutModal from '../components/PaymentCheckoutModal';
 import { getSafeCarrierRates } from '../utils/carrierRateFallback';
-import { formatCarrierName, formatAwbCode, formatPickupToken, dedupeQuotesByLowestBrand } from '../utils/formatters';
+import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
 import { addShipmentToCache } from '../utils/shipmentCache';
 
@@ -249,7 +249,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         if (isMounted && res.data) {
           setCodQuote(res.data);
         }
-      } catch (e) {
+      } catch (_e) {
         const isShadowfax = /shadowfax/i.test(carrierSlug || '');
         const delCharge = 40;
         const cCharge = isShadowfax ? 0 : 45;
@@ -331,10 +331,6 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
       setPhoneVerified(true);
       setPhoneSuccessMsg('Phone verified successfully! You can now book your shipment.');
       const updatedPhone = res.data?.phone || verifyPhone;
-      if (user) {
-        user.phone = updatedPhone;
-        user.isPhoneVerified = true;
-      }
       if (onUpdateUser) {
         onUpdateUser(res.data?.user || { ...user, phone: updatedPhone, isPhoneVerified: true });
       }
@@ -1134,7 +1130,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                         });
                         setPickupSavedNotice('✓ Saved to profile');
                         setTimeout(() => setPickupSavedNotice(''), 3000);
-                      } catch (err) {}
+                      } catch (_err) {}
                       setShowPickupForm(false);
                     }}
                     className="px-4 py-2 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl transition shadow-sm"

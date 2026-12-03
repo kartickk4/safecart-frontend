@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Calculator, Truck, MapPin, Package, ArrowRight, Sparkles, 
   CheckCircle2, AlertCircle, RefreshCw, ChevronDown, ChevronUp, 
   IndianRupee, ShieldCheck, Zap, Info, Clock, Star, RotateCcw, ArrowLeftRight, X
 } from 'lucide-react';
-import { agentAPI } from '../services/api';
 import CarrierLogo from './CarrierLogo';
-import { SkeletonLoader, ButtonLoader, PulsingBeacon, SpinnerArc, TextShimmer } from './Loaders';
+import { SkeletonLoader, ButtonLoader, SpinnerArc, TextShimmer } from './Loaders';
 import { getSafeCarrierRates, generateClientFallbackQuotes } from '../utils/carrierRateFallback';
-import { validatePincode, sanitizePincode, validateAmount } from '../utils/validators';
+import { validatePincode, sanitizePincode } from '../utils/validators';
 
 const POPULAR_DESTINATIONS = [
   { name: 'Delhi', pincode: '110001' },
@@ -149,7 +148,8 @@ export default function RateCalculatorWidget({
   // Initial calculation on mount if both pincodes present
   useEffect(() => {
     if (fromPincode && toPincode && fromPincode.length === 6 && toPincode.length === 6) {
-      handleCalculateRates();
+      const timer = setTimeout(() => handleCalculateRates(), 0);
+      return () => clearTimeout(timer);
     }
   }, []);
 

@@ -1,5 +1,5 @@
 import { AnimatedBalance } from './AnimatedNumber';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   ArrowLeft, 
@@ -39,8 +39,6 @@ export default function PaymentCheckoutModal({
   onUpdateUser,
   user
 }) {
-  if (!isOpen) return null;
-
   const payableAmount = parseFloat((Number(amount) || 0).toFixed(2));
   const currentWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
   const hasSufficientWallet = currentWallet >= payableAmount && payableAmount > 0;
@@ -51,6 +49,8 @@ export default function PaymentCheckoutModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [processingNote, setProcessingNote] = useState('');
+
+  if (!isOpen) return null;
 
   // Format short codes for origin/destination if available (e.g., KDH ➔ BLH or 700001 ➔ 560001)
   const formatRouteLabel = (label) => {

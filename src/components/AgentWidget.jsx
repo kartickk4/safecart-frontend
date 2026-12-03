@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import AgentChatBubble from './AgentChatBubble';
 import CarrierComparisonCard from './CarrierComparisonCard';
 import BulkUploadPanel from './BulkUploadPanel';
-import { Bot, RefreshCw, X, FileSpreadsheet, Send, Mic, MicOff, Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Package, MessageSquare, Zap, ArrowLeftRight, MoveVertical, EyeOff, Eye } from 'lucide-react';
+import { RefreshCw, X, FileSpreadsheet, Send, Mic, MicOff, Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Package, MessageSquare, Zap, ArrowLeftRight, MoveVertical, EyeOff } from 'lucide-react';
 import { useVoiceAgent } from '../utils/useVoiceAgent';
 
 const rawApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001';
@@ -91,7 +91,10 @@ const AgentWidget = ({ onNavigate }) => {
 
   // Sync live transcript → input box
   useEffect(() => {
-    if (isListening && liveTranscript) setInput(liveTranscript);
+    if (isListening && liveTranscript) {
+      const timer = setTimeout(() => setInput(liveTranscript), 0);
+      return () => clearTimeout(timer);
+    }
   }, [isListening, liveTranscript]);
 
   // Scroll to bottom on new messages
@@ -105,7 +108,10 @@ const AgentWidget = ({ onNavigate }) => {
 
   // Pulse the FAB every 4 seconds if not opened
   useEffect(() => {
-    if (isOpen) { setPulse(false); return; }
+    if (isOpen) {
+      const timer = setTimeout(() => setPulse(false), 0);
+      return () => clearTimeout(timer);
+    }
     const interval = setInterval(() => setPulse(p => !p), 4000);
     return () => clearInterval(interval);
   }, [isOpen]);
@@ -118,20 +124,6 @@ const AgentWidget = ({ onNavigate }) => {
     window.addEventListener('open-agent-widget', handleOpen);
     return () => window.removeEventListener('open-agent-widget', handleOpen);
   }, []);
-
-  // Auto-greet on first open
-  useEffect(() => {
-    if (isOpen && messages.length === 0 && !sessionId) {
-      sendMessage('', true);
-    }
-  }, [isOpen]);
-
-  // ESC key exits fullscreen
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && isFullscreen) setIsFullscreen(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isFullscreen]);
 
   const getToken = () => localStorage.getItem('securekaro_token') || localStorage.getItem('skToken') || localStorage.getItem('token') || '';
 
@@ -212,6 +204,21 @@ const AgentWidget = ({ onNavigate }) => {
       setIsLoading(false);
     }
   }, [sessionId, isLoading, isOpen]);
+
+  // Auto-greet on first open
+  useEffect(() => {
+    if (isOpen && messages.length === 0 && !sessionId) {
+      const timer = setTimeout(() => sendMessage('', true), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  // ESC key exits fullscreen
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && isFullscreen) setIsFullscreen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isFullscreen]);
 
   const handleCarrierSelect = (carrier) => {
     setSelectedCarrier(carrier);

@@ -1,6 +1,6 @@
 import { formatCarrierName } from '../utils/formatters';
-import React, { useState, useEffect } from 'react';
-import { CheckCircle2, XCircle, Camera, ShieldCheck, RefreshCw, ArrowRight, Sparkles, Truck, Package, MapPin } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { CheckCircle2, XCircle, Camera, ShieldCheck, RefreshCw, ArrowRight, Truck } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
 
 /**
@@ -15,12 +15,6 @@ export default function PhotoReviewResponseView({ shipmentId, action }) {
   const [shipment, setShipment] = useState(null);
   const [statusAdvanced, setStatusAdvanced] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-
-  useEffect(() => {
-    if (shipmentId && action) {
-      handlePhotoReviewAction();
-    }
-  }, [shipmentId, action]);
 
   const handlePhotoReviewAction = async () => {
     setStatus('loading');
@@ -47,6 +41,13 @@ export default function PhotoReviewResponseView({ shipmentId, action }) {
       setStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (shipmentId && action) {
+      const timer = setTimeout(() => handlePhotoReviewAction(), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [shipmentId, action]);
 
   const goToPayPage = () => {
     window.location.href = `/pay/${shipmentId}`;

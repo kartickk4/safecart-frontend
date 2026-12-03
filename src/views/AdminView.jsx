@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldCheck, ShieldAlert, Users, Package, RefreshCw, AlertTriangle,
@@ -183,62 +183,6 @@ export default function AdminView({ user, onBackToApp }) {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const loadTabContent = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (activeTab === 'overview') {
-        const res = await adminAPI.getAnalytics();
-        if (res.data?.success) setAnalytics(res.data);
-      } else if (activeTab === 'users') {
-        await fetchUsers(1);
-      } else if (activeTab === 'shipments') {
-        await fetchShipments(1);
-      } else if (activeTab === 'returns') {
-        await fetchReturns(1);
-      } else if (activeTab === 'disputes') {
-        await fetchDisputes();
-      } else if (activeTab === 'finance') {
-        const [finRes, anaRes, escRes, withRes] = await Promise.all([
-          adminAPI.getFinancialSummary(),
-          adminAPI.getAnalytics(),
-          adminAPI.getLiveEscrow(),
-          adminAPI.getWithdrawals()
-        ]);
-        if (finRes.data?.success) setFinancials(finRes.data);
-        if (anaRes.data?.success) setAnalytics(anaRes.data);
-        if (escRes.data?.success) {
-          setLiveEscrow(escRes.data.shipments || []);
-          setTotalLiveEscrowHeld(escRes.data.totalEscrowHeld || 0);
-        }
-        if (withRes.data?.success) setWithdrawals(withRes.data.withdrawals || []);
-      } else if (activeTab === 'system') {
-        const [cfgRes, jobRes] = await Promise.all([
-          adminAPI.getSystemConfig(),
-          adminAPI.getBulkJobs()
-        ]);
-        if (cfgRes.data?.success) {
-          setSystemConfig(cfgRes.data.config || {});
-          setSystemHealth(cfgRes.data.health || {});
-        }
-        if (jobRes.data?.success) setBulkJobs(jobRes.data.jobs || []);
-      } else if (activeTab === 'audit') {
-        await fetchAuditLogs(1);
-      }
-    } catch (err) {
-      if (err.response?.status === 403 && err.response?.data?.require2FA) {
-        try { sessionStorage.removeItem('securekaro_admin_2fa_token'); } catch (_) {}
-        setTwoFAEnabled(true);
-        setTwoFAVerified(false);
-        return;
-      }
-      console.error('Failed to load admin tab content:', err);
-      showToast(err.response?.data?.error || 'Failed to load data', 'error');
-    } finally {
-      setLoading(false);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
-
   useEffect(() => {
     let mounted = true;
     const check2FA = async () => {
@@ -259,12 +203,6 @@ export default function AdminView({ user, onBackToApp }) {
     check2FA();
     return () => { mounted = false; };
   }, [isAdmin]);
-
-  useEffect(() => {
-    if (isAdmin && !twoFAChecking && (!twoFAEnabled || twoFAVerified)) {
-      loadTabContent();
-    }
-  }, [activeTab, isAdmin, twoFAChecking, twoFAEnabled, twoFAVerified, loadTabContent]);
 
   // Auto-lock Admin 2FA session after 10 minutes of user inactivity
   useEffect(() => {
@@ -490,6 +428,69 @@ export default function AdminView({ user, onBackToApp }) {
       console.error('Error fetching audit logs:', err);
     }
   };
+
+  const loadTabContent = useCallback(async () => {
+    setLoading(true);
+    try {
+      if (activeTab === 'overview') {
+        const res = await adminAPI.getAnalytics();
+        if (res.data?.success) setAnalytics(res.data);
+      } else if (activeTab === 'users') {
+        await fetchUsers(1);
+      } else if (activeTab === 'shipments') {
+        await fetchShipments(1);
+      } else if (activeTab === 'returns') {
+        await fetchReturns(1);
+      } else if (activeTab === 'disputes') {
+        await fetchDisputes();
+      } else if (activeTab === 'finance') {
+        const [finRes, anaRes, escRes, withRes] = await Promise.all([
+          adminAPI.getFinancialSummary(),
+          adminAPI.getAnalytics(),
+          adminAPI.getLiveEscrow(),
+          adminAPI.getWithdrawals()
+        ]);
+        if (finRes.data?.success) setFinancials(finRes.data);
+        if (anaRes.data?.success) setAnalytics(anaRes.data);
+        if (escRes.data?.success) {
+          setLiveEscrow(escRes.data.shipments || []);
+          setTotalLiveEscrowHeld(escRes.data.totalEscrowHeld || 0);
+        }
+        if (withRes.data?.success) setWithdrawals(withRes.data.withdrawals || []);
+      } else if (activeTab === 'system') {
+        const [cfgRes, jobRes] = await Promise.all([
+          adminAPI.getSystemConfig(),
+          adminAPI.getBulkJobs()
+        ]);
+        if (cfgRes.data?.success) {
+          setSystemConfig(cfgRes.data.config || {});
+          setSystemHealth(cfgRes.data.health || {});
+        }
+        if (jobRes.data?.success) setBulkJobs(jobRes.data.jobs || []);
+      } else if (activeTab === 'audit') {
+        await fetchAuditLogs(1);
+      }
+    } catch (err) {
+      if (err.response?.status === 403 && err.response?.data?.require2FA) {
+        try { sessionStorage.removeItem('securekaro_admin_2fa_token'); } catch (_) {}
+        setTwoFAEnabled(true);
+        setTwoFAVerified(false);
+        return;
+      }
+      console.error('Failed to load admin tab content:', err);
+      showToast(err.response?.data?.error || 'Failed to load data', 'error');
+    } finally {
+      setLoading(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (isAdmin && !twoFAChecking && (!twoFAEnabled || twoFAVerified)) {
+      const timer = setTimeout(() => loadTabContent(), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [activeTab, isAdmin, twoFAChecking, twoFAEnabled, twoFAVerified, loadTabContent]);
 
   // ── Action Handlers ──────────────────────────────────────────────────────
   const handleOpenShipmentDetail = async (shipment) => {
@@ -783,7 +784,7 @@ export default function AdminView({ user, onBackToApp }) {
       await adminAPI.toggleUserVerification(u._id, { [field]: nextVal });
       showToast(`${field === 'isPhoneVerified' ? 'Phone' : 'Email'} verification updated`);
       fetchUsers(userPage);
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to update verification', 'error');
     }
   };
@@ -864,7 +865,7 @@ export default function AdminView({ user, onBackToApp }) {
         setUserTransactions(res.data.transactions || []);
         setIsUserTransactionsOpen(true);
       }
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to load user transactions', 'error');
     } finally {
       setActionLoading(false);
@@ -963,7 +964,7 @@ export default function AdminView({ user, onBackToApp }) {
       downloadAnchor.click();
       downloadAnchor.remove();
       showToast(`${type} exported successfully!`);
-    } catch (err) {
+    } catch (_err) {
       showToast('Failed to export data', 'error');
     }
   };

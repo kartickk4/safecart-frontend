@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Camera, Bot, Send, RotateCcw, Upload, X, Zap, Package, Truck, Printer, 
   CheckCircle2, Sparkles, FileSpreadsheet, Shield, ArrowRight,
@@ -11,7 +11,7 @@ import BulkUploadPanel from "../components/BulkUploadPanel";
 import CarrierLogo from "../components/CarrierLogo";
 import TextReveal from "../components/TextReveal";
 import { useVoiceAgent } from "../utils/useVoiceAgent";
-import { BouncingDots, TextShimmer, EqualizerBars, SpinnerArc } from "../components/Loaders";
+import { BouncingDots, TextShimmer, EqualizerBars } from "../components/Loaders";
 
 const getApiBase = () => {
   const envApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
@@ -573,7 +573,7 @@ export default function AIAgentView({ onBack }) {
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  }, []);
+  }, [setSelectedImage]);
 
   // Clipboard Paste Support (Ctrl+V / Cmd+V for WhatsApp Web & Screenshot clips)
   useEffect(() => {
@@ -615,7 +615,8 @@ export default function AIAgentView({ onBack }) {
 
   useEffect(() => {
     if (isListening && liveTranscript) {
-      setInput(liveTranscript);
+      const timer = setTimeout(() => setInput(liveTranscript), 0);
+      return () => clearTimeout(timer);
     }
   }, [isListening, liveTranscript]);
 
@@ -659,30 +660,6 @@ export default function AIAgentView({ onBack }) {
 
     return () => observer.disconnect();
   }, [messages, isLoading]);
-
-  useEffect(() => { 
-    if (!initRef.current) { 
-      initRef.current = true; 
-      sendMessage("", true, ""); 
-    } 
-  }, []);
-
-  // Restart chat fresh if the user suspended their phone/tab for >15 minutes
-  useEffect(() => {
-    let lastActive = Date.now();
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        const awayTimeMs = Date.now() - lastActive;
-        if (awayTimeMs > 15 * 60 * 1000) {
-          handleReset();
-        }
-      } else {
-        lastActive = Date.now();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, []);
 
   const getToken = () => localStorage.getItem("securekaro_token") || localStorage.getItem("skToken") || localStorage.getItem("token") || "";
 
@@ -745,7 +722,7 @@ export default function AIAgentView({ onBack }) {
         try {
           const d = await res.json();
           if (d.error) errMsg = d.error;
-        } catch (e2) {}
+        } catch (_e2) {}
         throw new Error(errMsg);
       }
 
@@ -830,6 +807,34 @@ export default function AIAgentView({ onBack }) {
 
     // Immediately start fresh conversation with 1 greeting message
     sendMessage("", true, "");
+  };
+
+  useEffect(() => { 
+    if (!initRef.current) { 
+      initRef.current = true; 
+      sendMessage("", true, ""); 
+    } 
+  }, [sendMessage]);
+
+  // Restart chat fresh if the user suspended their phone/tab for >15 minutes
+  useEffect(() => {
+    let lastActive = Date.now();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        const awayTimeMs = Date.now() - lastActive;
+        if (awayTimeMs > 15 * 60 * 1000) {
+          handleReset();
+        }
+      } else {
+        lastActive = Date.now();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
   };
 
   const handleQuickReply = useCallback((label) => {
@@ -1092,37 +1097,37 @@ export default function AIAgentView({ onBack }) {
                     title: "1-Click WhatsApp Order",
                     desc: "Paste customer WhatsApp address & details",
                     icon: Package,
-                    action: () => sendMessage("Rajesh Kumar, 9876543210, House 42 Green Park Extension, New Delhi 110016, 1 Denim Jacket, COD Rs 1800, 900g")
+                    prompt: "Rajesh Kumar, 9876543210, House 42 Green Park Extension, New Delhi 110016, 1 Denim Jacket, COD Rs 1800, 900g"
                   },
                   {
                     title: "Scan Address / Chit",
                     desc: "Upload photo or screenshot with Gemini Vision",
                     icon: Camera,
-                    action: () => fileInputRef.current?.click()
+                    isFilePicker: true
                   },
                   {
                     title: "Track Package",
                     desc: "Live milestones & delivery telemetry",
                     icon: Truck,
-                    action: () => sendMessage("Track my recent order")
+                    prompt: "Track my recent order"
                   },
                   {
                     title: "Wallet & Remittances",
                     desc: "Check available balance & COD on hold",
                     icon: Zap,
-                    action: () => sendMessage("What is my wallet balance?")
+                    prompt: "What is my wallet balance?"
                   },
                   {
                     title: "Replacement Guide",
                     desc: "4-step verified return & swap protocol",
                     icon: RotateCcw,
-                    action: () => sendMessage("How does replacement work?")
+                    prompt: "How does replacement work?"
                   },
                   {
                     title: "RTO Protection",
                     desc: "₹140 seller relief credit & anti-rejection rules",
                     icon: Shield,
-                    action: () => sendMessage("Explain RTO protection rules")
+                    prompt: "Explain RTO protection rules"
                   }
                 ].map((item, idx) => {
                   const ItemIcon = item.icon;
@@ -1130,7 +1135,7 @@ export default function AIAgentView({ onBack }) {
                     <button
                       key={idx}
                       type="button"
-                      onClick={item.action}
+                      onClick={() => (item.isFilePicker ? fileInputRef.current?.click() : sendMessage(item.prompt))}
                       className="p-3.5 rounded-2xl bg-white hover:bg-indigo-50/50 border border-slate-200/80 hover:border-indigo-300 text-left transition-all duration-150 shadow-xs hover:shadow-sm cursor-pointer group"
                     >
                       <div className="flex items-center gap-3">

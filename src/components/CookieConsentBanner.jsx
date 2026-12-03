@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Cookie, X, Check } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Cookie, X, Check } from 'lucide-react';
 
 const STORAGE_KEY = 'sk_cookie_consent_v1';
 
@@ -8,19 +8,38 @@ const STORAGE_KEY = 'sk_cookie_consent_v1';
  * Allows visitors to Accept All, Reject Non-Essential (Essential Only), or Manage preferences.
  */
 export default function CookieConsentBanner() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => {
+    try {
+      return !localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return false;
+    }
+  });
   const [managing, setManaging] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
-
-  useEffect(() => {
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        setVisible(true);
-      }
-    } catch (_) {
-      setVisible(false);
+      return saved ? Boolean(JSON.parse(saved)?.analytics) : false;
+    } catch {
+      return false;
     }
+  });
+
+  useEffect(() => {
+    const handleReopen = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setAnalyticsEnabled(Boolean(parsed?.analytics));
+        }
+      } catch (_) {}
+      setManaging(true);
+      setVisible(true);
+    };
+
+    window.addEventListener('sk-open-cookie-consent', handleReopen);
+    return () => window.removeEventListener('sk-open-cookie-consent', handleReopen);
   }, []);
 
   const savePreference = (mode, analytics) => {

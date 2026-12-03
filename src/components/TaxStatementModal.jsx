@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { 
   FileSpreadsheet, Download, Printer, X, CheckCircle, TrendingUp, 
   DollarSign, ShieldCheck, Percent, HelpCircle, Calendar, ArrowUpRight,
@@ -11,19 +11,20 @@ export default function TaxStatementModal({ isOpen, onClose, shipments = [] }) {
   const [downloading, setDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState('pnl'); // 'pnl' | 'tax' | 'rto'
   const [financialYear, setFinancialYear] = useState('2024-2025');
+  const [mountTime] = useState(() => Date.now());
 
   // Filter shipments by selected financial year (or All)
   const filteredShipments = useMemo(() => {
     if (financialYear === 'all') return shipments;
     return shipments.filter(s => {
-      const date = new Date(s.createdAt || Date.now());
+      const date = new Date(s.createdAt || mountTime);
       const year = date.getFullYear();
       const month = date.getMonth(); // 0-indexed (April is 3)
       // FY in India runs from April 1 to March 31
       const fy = month >= 3 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
       return fy === financialYear;
     });
-  }, [shipments, financialYear]);
+  }, [shipments, financialYear, mountTime]);
 
   // Financial calculations
   const stats = useMemo(() => {
@@ -125,6 +126,12 @@ export default function TaxStatementModal({ isOpen, onClose, shipments = [] }) {
         'RTO Return Status'
       ];
 
+      const escapeCsvCell = (val) => {
+        const str = String(val ?? '');
+        const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+
       const rows = filteredShipments.map(s => {
         const gross = Number(s.amount || 0);
         const gst = (gross * 0.18 / 1.18).toFixed(2);
@@ -134,24 +141,24 @@ export default function TaxStatementModal({ isOpen, onClose, shipments = [] }) {
         const dateStr = s.createdAt ? new Date(s.createdAt).toLocaleDateString('en-IN') : '';
 
         return [
-          `"${dateStr}"`,
-          `"${s.shipmentId || ''}"`,
-          `"${(s.receiverName || 'Buyer').replace(/"/g, '""')}"`,
-          `"${s.receiverPhone || ''}"`,
-          `"${(s.city || 'Domestic').replace(/"/g, '""')}"`,
-          `"${(s.description || 'Goods').replace(/"/g, '""')}"`,
-          `"${gross.toFixed(2)}"`,
-          `"${s.paymentMode || 'Prepaid'}"`,
-          `"${s.status || ''}"`,
-          `"${s.escrowStage || (s.status === 'Released' ? 'Released' : 'Held')}"`,
-          `"${(s.carrierSlug || 'Delhivery').toUpperCase()}"`,
-          `"${s.awbCode || ''}"`,
-          `"${fee}"`,
-          `"${gst}"`,
-          `"${taxable}"`,
-          `"${net}"`,
-          `"${s.rtoProtectionEnabled ? 'YES' : 'NO'}"`,
-          `"${s.returnStatus || 'None'}"`
+          escapeCsvCell(dateStr),
+          escapeCsvCell(s.shipmentId || ''),
+          escapeCsvCell(s.receiverName || 'Buyer'),
+          escapeCsvCell(s.receiverPhone || ''),
+          escapeCsvCell(s.city || 'Domestic'),
+          escapeCsvCell(s.description || 'Goods'),
+          escapeCsvCell(gross.toFixed(2)),
+          escapeCsvCell(s.paymentMode || 'Prepaid'),
+          escapeCsvCell(s.status || ''),
+          escapeCsvCell(s.escrowStage || (s.status === 'Released' ? 'Released' : 'Held')),
+          escapeCsvCell((s.carrierSlug || 'Delhivery').toUpperCase()),
+          escapeCsvCell(s.awbCode || ''),
+          escapeCsvCell(fee),
+          escapeCsvCell(gst),
+          escapeCsvCell(taxable),
+          escapeCsvCell(net),
+          escapeCsvCell(s.rtoProtectionEnabled ? 'YES' : 'NO'),
+          escapeCsvCell(s.returnStatus || 'None')
         ].join(',');
       });
 

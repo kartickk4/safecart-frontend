@@ -1,5 +1,3 @@
-import React from 'react';
-import { Truck } from 'lucide-react';
 
 /**
  * Authentic, official brand logos for Indian courier companies.

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ShieldCheck, CheckCircle2, ArrowRight, Lock, Boxes, Sparkles } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export default function WelcomeAnimationModal({ isOpen, user, isNewUser, onComplete }) {
   const [progress, setProgress] = useState(0);
@@ -7,9 +7,11 @@ export default function WelcomeAnimationModal({ isOpen, user, isNewUser, onCompl
 
   useEffect(() => {
     if (!isOpen) {
-      setProgress(0);
-      setStep(1);
-      return;
+      const resetTimer = setTimeout(() => {
+        setProgress(0);
+        setStep(1);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
 
     // Stage 1: Security & Session Check

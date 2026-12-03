@@ -1,5 +1,4 @@
-import React from 'react';
-import { Bot, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import TextReveal from './TextReveal';
 
 /**

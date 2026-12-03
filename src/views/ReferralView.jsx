@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -56,7 +56,8 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
   };
 
   useEffect(() => {
-    fetchStats();
+    const timer = setTimeout(() => fetchStats(), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const referralCode = stats?.referralCode || user?.referralCode || 'SK-GROWTH';
