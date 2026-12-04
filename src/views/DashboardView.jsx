@@ -82,6 +82,7 @@ export default function DashboardView({
   const [activeAnalysisTab, setActiveAnalysisTab] = useState('revenue');
 
   const [showActionModal, setShowActionModal] = useState(false);
+  const [kpiModalCategory, setKpiModalCategory] = useState(null); // null | 'Held' | 'Released' | 'Delivered'
 
   const pendingActionOrders = useMemo(() => {
     return shipments.filter(s => {
@@ -322,6 +323,36 @@ export default function DashboardView({
   const paginatedShipments = useMemo(() => {
     return filteredShipments.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
   }, [filteredShipments, currentPage]);
+
+  const kpiModalData = useMemo(() => {
+    if (!kpiModalCategory) return null;
+    const matchers = {
+      Held: {
+        title: 'Money on Hold',
+        subtitle: 'Shipments currently in hold — payment not yet settled to bank',
+        emptyText: 'No shipments currently on hold.',
+        items: shipments.filter(
+          s => s.status === 'Awaiting Payment' || s.status === 'Pending Pickup' || s.status === 'In Transit' || s.status === 'Out for Delivery'
+        )
+      },
+      Released: {
+        title: 'Paid in Bank',
+        subtitle: 'All orders whose payment has been settled to your bank',
+        emptyText: 'No settled payouts yet.',
+        items: shipments.filter(s => s.status === 'Released')
+      },
+      Delivered: {
+        title: 'Sign-off Pending',
+        subtitle: 'Delivered orders awaiting buyer confirmation sign-off',
+        emptyText: 'No orders pending sign-off.',
+        items: shipments.filter(s => s.status === 'Delivered')
+      }
+    };
+    const cfg = matchers[kpiModalCategory];
+    if (!cfg) return null;
+    const totalAmount = cfg.items.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+    return { ...cfg, totalAmount };
+  }, [kpiModalCategory, shipments]);
 
   // Trend line chart dynamic configuration
   const lineChartData = useMemo(() => {
@@ -706,47 +737,61 @@ export default function DashboardView({
 
       {/* 4 PRIMARY EXECUTIVE KPI CARDS (Asymmetric Cockpit Hierarchy) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-        {/* KPI 1: Primary Escrow Anchor */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-1">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
+        {/* KPI 1: Primary Hold Anchor */}
+        <button
+          type="button"
+          onClick={() => setKpiModalCategory('Held')}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-400 hover:bg-blue-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-1"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money on hold</span>
             <ShieldCheck className="w-4 h-4 text-[#1E56E3] shrink-0" />
           </div>
-          <div>
+          <div className="w-full">
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={60}>
                 <AnimatedBalance value={analytics.activePipelineHeld} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-[#1E56E3] font-semibold bg-blue-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
-                {analytics.activePipelineHeldCount} orders
-              </span>
-              <span className="hidden sm:inline">in transit</span>
+            <div className="flex items-center justify-between gap-1.5 mt-1.5 text-[11px] text-slate-500">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[#1E56E3] font-semibold bg-blue-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
+                  {analytics.activePipelineHeldCount} orders
+                </span>
+                <span className="hidden sm:inline">in transit</span>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </div>
           </div>
-        </div>
+        </button>
 
         {/* KPI 2: Realized / Payout Revenue */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-2">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Paid to bank</span>
+        <button
+          type="button"
+          onClick={() => setKpiModalCategory('Released')}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-emerald-300 hover:bg-emerald-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-2"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Paid in bank</span>
             <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
-          <div>
+          <div className="w-full">
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={120}>
                 <AnimatedBalance value={analytics.totalReleasedRevenue} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
-                {analytics.releasedCount} payouts
-              </span>
-              <span className="hidden sm:inline">settled</span>
+            <div className="flex items-center justify-between gap-1.5 mt-1.5 text-[11px] text-slate-500">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
+                  {analytics.releasedCount} payouts
+                </span>
+                <span className="hidden sm:inline">settled</span>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </div>
           </div>
-        </div>
+        </button>
 
         {/* KPI 3: Fulfillment Success Rate */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-3">
@@ -772,25 +817,32 @@ export default function DashboardView({
         </div>
 
         {/* KPI 4: Pending Buyer Confirmations */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-4">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
+        <button
+          type="button"
+          onClick={() => setKpiModalCategory('Delivered')}
+          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-amber-300 hover:bg-amber-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-4"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Sign-off pending</span>
             <Clock className="w-4 h-4 text-amber-600 shrink-0" />
           </div>
-          <div>
+          <div className="w-full">
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums truncate">
               <MaskRise clip delay={240}>
                 <AnimatedBalance value={analytics.pendingSignoffAmount} decimals={0} />
               </MaskRise>
             </h3>
-            <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 flex-wrap">
-              <span className="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
-                {analytics.pendingSignoffCount} parcels
-              </span>
-              <span className="hidden sm:inline">in review</span>
+            <div className="flex items-center justify-between gap-1.5 mt-1.5 text-[11px] text-slate-500">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded font-mono tabular-nums">
+                  {analytics.pendingSignoffCount} parcels
+                </span>
+                <span className="hidden sm:inline">in review</span>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* SECONDARY OPERATIONAL TELEMETRY STRIP (Unified Cockpit Bar) */}
@@ -1411,6 +1463,83 @@ export default function DashboardView({
           </div>
         </div>
       </div>
+
+      {/* KPI FILTERED SHIPMENTS MODAL */}
+      {kpiModalData && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[150] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setKpiModalCategory(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[85dvh] overflow-hidden shadow-2xl flex flex-col border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50/70">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900">{kpiModalData.title}</h3>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1E56E3] border border-blue-200/80 font-mono tabular-nums">
+                    {kpiModalData.items.length} orders · ₹{kpiModalData.totalAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{kpiModalData.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setKpiModalCategory(null)}
+                aria-label="Close modal"
+                className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 sm:p-3">
+              {kpiModalData.items.length > 0 ? (
+                kpiModalData.items.map((item) => (
+                  <button
+                    key={item._id || item.shipmentId}
+                    type="button"
+                    onClick={() => {
+                      setKpiModalCategory(null);
+                      onSelectShipment?.(item);
+                    }}
+                    className="w-full text-left px-3 py-3 rounded-xl hover:bg-slate-50 transition flex items-center justify-between gap-3 cursor-pointer"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-xs text-[#1E56E3]">{item.shipmentId}</span>
+                        {renderProtectionPill(item.status)}
+                      </div>
+                      <p className="text-xs font-semibold text-slate-800 truncate mt-1">
+                        {item.receiverName || 'Recipient'} {item.city ? `· ${item.city}` : ''}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {formatCarrierName(item.carrierSlug)}
+                        {item.awbCode ? ` · AWB: ${item.awbCode}` : ''}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 flex items-center gap-2">
+                      <span className="font-mono tabular-nums font-bold text-sm text-slate-900">
+                        ₹{(Number(item.amount) || 0).toLocaleString('en-IN')}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <div className="py-10 text-center">
+                  <Package className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                  <p className="text-xs font-semibold text-slate-600">{kpiModalData.emptyText}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* ONE-CLICK TAX, PROFIT/LOSS & RTO STATEMENT MODAL */}
       <TaxStatementModal
