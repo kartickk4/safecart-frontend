@@ -116,7 +116,7 @@ export default function CookieConsentBanner() {
           onClick={() => savePreference('essential_only', false)}
           className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
         >
-          Reject Non-Essential
+          Reject
         </button>
         {!managing ? (
           <button

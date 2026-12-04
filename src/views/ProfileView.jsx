@@ -822,16 +822,6 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                   Address Missing
                 </span>
               )}
-              {!isEditingAddress && addressData.street && (
-                <button
-                  type="button"
-                  onClick={() => setIsEditingAddress(true)}
-                  className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition flex items-center gap-1.5"
-                >
-                  <Edit3 className="w-3.5 h-3.5 text-slate-600" />
-                  <span>Edit Address</span>
-                </button>
-              )}
             </div>
           </div>
 
