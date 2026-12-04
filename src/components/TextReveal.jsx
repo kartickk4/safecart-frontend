@@ -290,7 +290,7 @@ export default function TextReveal({
           return (
             <div 
               key={line.lineIdx} 
-              className="font-bold tracking-tight text-[13.5px] sm:text-[14px] text-slate-900 mt-3 first:mt-0 mb-1 flex items-center gap-1.5 flex-wrap leading-snug"
+              className="font-bold tracking-tight text-[13.5px] sm:text-[14px] text-slate-900 mt-3 first:mt-0 mb-1 leading-snug"
             >
               {visibleTokens.map(renderToken)}
               {isStreamingOnThisLine && <Caret />}

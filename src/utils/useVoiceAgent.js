@@ -194,6 +194,7 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
   const finalTranscriptRef = useRef('');
   const hasEmittedFinalRef = useRef(false);
   const cancelledRef = useRef(false);
+  const activeSessionIdRef = useRef(0);
 
   useEffect(() => {
     onFinalTranscriptRef.current = onFinalTranscript;
@@ -271,162 +272,24 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
     setAudioLevel(0);
   }, []);
 
-  // Start real-time audio volume visualizer meter
-  const startAudioMeter = useCallback((stream) => {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
-      const audioCtx = new AudioCtx();
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.5;
-
-      const source = audioCtx.createMediaStreamSource(stream);
-      source.connect(analyser);
-
-      audioContextRef.current = audioCtx;
-      analyserRef.current = analyser;
-
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-
-      const updateLevel = () => {
-        if (!analyserRef.current) return;
-        analyserRef.current.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
-        }
-        const avg = sum / bufferLength;
-        const normalized = Math.min(100, Math.round((avg / 128) * 100));
-        setAudioLevel(normalized);
-        animFrameRef.current = requestAnimationFrame(updateLevel);
-      };
-
-      updateLevel();
-    } catch (e) {
-      console.warn('Audio meter initialization notice:', e);
-    }
-  }, []);
-
-  // Initialize Speech Recognition
+  // Cleanup Speech Recognition on unmount
   useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const isMobile = typeof navigator !== 'undefined' && 
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-      const recognition = new SpeechRecognition();
-      // On mobile browsers, continuous: true crashes or disconnects. Use false on mobile.
-      recognition.continuous = !isMobile;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.lang = 'en-IN';
-
-      recognition.onstart = () => {
-        finalTranscriptRef.current = '';
-        hasEmittedFinalRef.current = false;
-        cancelledRef.current = false;
-        setIsListening(true);
-        isListeningRef.current = true;
-        setMicError('');
-      };
-
-      recognition.onresult = (event) => {
-        if (cancelledRef.current) return;
-
-        let interimText = '';
-        let newFinalChunk = '';
-
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          const transcript = event.results[i][0]?.transcript || '';
-          if (event.results[i].isFinal) {
-            newFinalChunk += (newFinalChunk ? ' ' : '') + transcript.trim();
-          } else {
-            interimText += transcript;
-          }
-        }
-
-        if (newFinalChunk) {
-          finalTranscriptRef.current = [finalTranscriptRef.current, newFinalChunk]
-            .filter(Boolean)
-            .join(' ')
-            .trim();
-        }
-
-        const combined = [finalTranscriptRef.current, interimText.trim()]
-          .filter(Boolean)
-          .join(' ')
-          .trim();
-
-        if (combined) {
-          setLiveTranscript(combined);
-        }
-
-        if (silenceTimerRef.current) {
-          clearTimeout(silenceTimerRef.current);
-        }
-
-        if (newFinalChunk && !hasEmittedFinalRef.current) {
-          if (autoSend || isMobile) {
-            hasEmittedFinalRef.current = true;
-            onFinalTranscriptRef.current?.(combined || finalTranscriptRef.current);
-            try { recognition.stop(); } catch (_e) {}
-          }
-        } else if (interimText.trim()) {
-          // If paused for 2.2s after speaking, finalize cleanly once
-          silenceTimerRef.current = setTimeout(() => {
-            if (!cancelledRef.current && !hasEmittedFinalRef.current && combined) {
-              hasEmittedFinalRef.current = true;
-              onFinalTranscriptRef.current?.(combined);
-              try { recognition.stop(); } catch (_e) {}
-            }
-          }, 2200);
-        }
-      };
-
-      recognition.onerror = (event) => {
-        console.warn('Speech recognition notice:', event.error);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setMicError('Microphone permission was denied. Please allow microphone access in your browser settings.');
-        } else if (event.error === 'audio-capture') {
-          setMicError('No microphone detected. Please plug in a microphone or headset.');
-        } else if (event.error === 'network') {
-          setMicError('Speech recognition network error. Please check your internet connection.');
-        }
-        setIsListening(false);
-        isListeningRef.current = false;
-        releaseMicStream();
-      };
-
-      recognition.onend = () => {
-        if (silenceTimerRef.current) {
-          clearTimeout(silenceTimerRef.current);
-          silenceTimerRef.current = null;
-        }
-        if (!cancelledRef.current && !hasEmittedFinalRef.current && finalTranscriptRef.current) {
-          hasEmittedFinalRef.current = true;
-          onFinalTranscriptRef.current?.(finalTranscriptRef.current);
-        }
-        setIsListening(false);
-        isListeningRef.current = false;
-        releaseMicStream();
-      };
-
-      recognitionRef.current = recognition;
-    }
-
     return () => {
+      activeSessionIdRef.current += 1;
       if (recognitionRef.current) {
+        recognitionRef.current.onstart = null;
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.onend = null;
         try { recognitionRef.current.abort(); } catch (_e) {}
+        recognitionRef.current = null;
       }
       if (silenceTimerRef.current) {
         clearTimeout(silenceTimerRef.current);
       }
       releaseMicStream();
     };
-  }, [autoSend, releaseMicStream]);
+  }, [releaseMicStream]);
 
   // Persist voice response preference
   const toggleVoiceEnabled = useCallback(() => {
@@ -442,8 +305,8 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
     });
   }, [stopKeepAlive]);
 
-  // Start voice listening (avoid holding a concurrent getUserMedia stream so Android/iOS SpeechRecognition never loses mic focus)
-  const startListening = useCallback(async () => {
+  // Start voice listening with a fresh SpeechRecognition instance synchronously inside the tap gesture
+  const startListening = useCallback(() => {
     setMicError('');
     setLiveTranscript('');
     finalTranscriptRef.current = '';
@@ -457,30 +320,157 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
       setIsSpeaking(false);
     }
 
-    // Start Speech Recognition directly
-    if (!recognitionRef.current) {
-      setMicError('Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.');
+    const SpeechRecognition = typeof window !== 'undefined'
+      ? (window.SpeechRecognition || window.webkitSpeechRecognition)
+      : null;
+
+    if (!SpeechRecognition) {
+      setMicError('Voice input is not supported in this browser. Please open securekaro.in in Chrome, Edge, or Safari.');
       return;
     }
 
-    try {
-      recognitionRef.current.start();
-    } catch (_e) {
-      // If already running, abort and re-start cleanly
-      try {
-        recognitionRef.current.abort();
-        setTimeout(() => {
-          try { recognitionRef.current?.start(); } catch (_e2) {}
-        }, 200);
-      } catch (_e2) {}
+    // Detach and abort any prior instance so its late events cannot touch the new session
+    activeSessionIdRef.current += 1;
+    const sessionId = activeSessionIdRef.current;
+    if (recognitionRef.current) {
+      recognitionRef.current.onstart = null;
+      recognitionRef.current.onresult = null;
+      recognitionRef.current.onerror = null;
+      recognitionRef.current.onend = null;
+      try { recognitionRef.current.abort(); } catch (_e) {}
+      recognitionRef.current = null;
     }
-  }, [stopKeepAlive]);
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+
+    const isMobile = typeof navigator !== 'undefined' &&
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+    const recognition = new SpeechRecognition();
+    // On mobile browsers, continuous: true crashes or disconnects. Use false on mobile.
+    recognition.continuous = !isMobile;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.lang = 'en-IN';
+
+    recognition.onstart = () => {
+      if (activeSessionIdRef.current !== sessionId) return;
+      finalTranscriptRef.current = '';
+      hasEmittedFinalRef.current = false;
+      cancelledRef.current = false;
+      setIsListening(true);
+      isListeningRef.current = true;
+      setMicError('');
+    };
+
+    recognition.onresult = (event) => {
+      if (activeSessionIdRef.current !== sessionId || cancelledRef.current) return;
+
+      let interimText = '';
+      let newFinalChunk = '';
+
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        const transcript = event.results[i][0]?.transcript || '';
+        if (event.results[i].isFinal) {
+          newFinalChunk += (newFinalChunk ? ' ' : '') + transcript.trim();
+        } else {
+          interimText += transcript;
+        }
+      }
+
+      if (newFinalChunk) {
+        finalTranscriptRef.current = [finalTranscriptRef.current, newFinalChunk]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+      }
+
+      const combined = [finalTranscriptRef.current, interimText.trim()]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+      if (combined) {
+        setLiveTranscript(combined);
+      }
+
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+      }
+
+      if (newFinalChunk && !hasEmittedFinalRef.current) {
+        if (autoSend || isMobile) {
+          hasEmittedFinalRef.current = true;
+          onFinalTranscriptRef.current?.(combined || finalTranscriptRef.current);
+          try { recognition.stop(); } catch (_e) {}
+        }
+      } else if (interimText.trim()) {
+        // If paused for 2.2s after speaking, finalize cleanly once
+        silenceTimerRef.current = setTimeout(() => {
+          if (activeSessionIdRef.current === sessionId && !cancelledRef.current && !hasEmittedFinalRef.current && combined) {
+            hasEmittedFinalRef.current = true;
+            onFinalTranscriptRef.current?.(combined);
+            try { recognition.stop(); } catch (_e) {}
+          }
+        }, 2200);
+      }
+    };
+
+    recognition.onerror = (event) => {
+      if (activeSessionIdRef.current !== sessionId) return;
+      console.warn('Speech recognition notice:', event.error);
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setMicError('Microphone permission was denied. Please allow microphone access in your browser settings.');
+      } else if (event.error === 'audio-capture') {
+        setMicError('No microphone detected. Please plug in a microphone or headset.');
+      } else if (event.error === 'network') {
+        setMicError('Speech recognition network error. Please check your internet connection.');
+      } else if (event.error === 'no-speech') {
+        setMicError('No speech detected. Tap the mic and speak clearly right away.');
+      } else if (event.error === 'language-not-supported') {
+        setMicError('Speech recognition language (en-IN) is not supported on this browser.');
+      } else if (event.error !== 'aborted') {
+        setMicError(`Could not start voice input (${event.error || 'unknown error'}). Please try again.`);
+      }
+      setIsListening(false);
+      isListeningRef.current = false;
+      releaseMicStream();
+    };
+
+    recognition.onend = () => {
+      if (activeSessionIdRef.current !== sessionId) return;
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
+      if (!cancelledRef.current && !hasEmittedFinalRef.current && finalTranscriptRef.current) {
+        hasEmittedFinalRef.current = true;
+        onFinalTranscriptRef.current?.(finalTranscriptRef.current);
+      }
+      setIsListening(false);
+      isListeningRef.current = false;
+      releaseMicStream();
+    };
+
+    recognitionRef.current = recognition;
+
+    try {
+      recognition.start();
+    } catch (err) {
+      setMicError('Could not start microphone: ' + (err?.message || 'Please try again.'));
+      setIsListening(false);
+      isListeningRef.current = false;
+    }
+  }, [autoSend, stopKeepAlive, releaseMicStream]);
 
   // Stop voice listening cleanly
   const stopListening = useCallback((options = {}) => {
     const cancel = Boolean(options?.cancel);
     if (cancel) {
       cancelledRef.current = true;
+      activeSessionIdRef.current += 1;
       finalTranscriptRef.current = '';
       setLiveTranscript('');
     }
@@ -490,8 +480,16 @@ export function useVoiceAgent({ onFinalTranscript, autoSend = false } = {}) {
     }
     if (recognitionRef.current) {
       try {
-        if (cancel) recognitionRef.current.abort();
-        else recognitionRef.current.stop();
+        if (cancel) {
+          recognitionRef.current.onstart = null;
+          recognitionRef.current.onresult = null;
+          recognitionRef.current.onerror = null;
+          recognitionRef.current.onend = null;
+          recognitionRef.current.abort();
+          recognitionRef.current = null;
+        } else {
+          recognitionRef.current.stop();
+        }
       } catch (_e) {}
     }
     setIsListening(false);
