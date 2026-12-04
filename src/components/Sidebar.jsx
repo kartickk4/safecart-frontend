@@ -339,7 +339,7 @@ export default function Sidebar({
           {navItems.map((group, gIdx) => (
             <div key={gIdx} className="space-y-0.5">
               {!isCollapsed ? (
-                <p className="px-3 text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-1.5 mt-2">
+                <p className="px-3 text-[10px] font-bold text-slate-500 tracking-wider uppercase mb-1.5 mt-2">
                   {group.section}
                 </p>
               ) : (

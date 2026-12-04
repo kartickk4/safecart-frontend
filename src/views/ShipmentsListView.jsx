@@ -300,7 +300,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
               <p className="font-bold text-slate-600 text-sm">
                 {isMerchant ? 'No shipments found' : 'No orders or packages found'}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {isMerchant 
                   ? 'Create a shipment to start tracking parcels with delivery protection.' 
                   : 'Any parcel shipments dispatched to your mobile number will appear here.'}
@@ -418,7 +418,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                     <p className="font-bold text-slate-600 text-sm">
                       {isMerchant ? 'No shipments found' : 'No orders or packages found'}
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       {isMerchant 
                         ? 'Create a shipment to start tracking parcels with delivery protection.' 
                         : 'Any parcel shipments dispatched to your mobile number will appear here automatically.'}

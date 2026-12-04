@@ -1,4 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /sk-ops-console-9x
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
 
 Sitemap: https://securekaro.in/sitemap.xml

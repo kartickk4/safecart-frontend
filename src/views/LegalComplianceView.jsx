@@ -119,17 +119,17 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-700 font-medium">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Officer Designation</span>
+                    <span className="text-slate-500 block text-[10px] uppercase font-bold">Officer Designation</span>
                     <span className="font-bold text-slate-900 text-sm">Grievance Redressal Officer</span>
                     <span className="block text-slate-500 text-[11px]">Compliance & Customer Grievances</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Direct Compliance Email</span>
+                    <span className="text-slate-500 block text-[10px] uppercase font-bold">Direct Compliance Email</span>
                     <span className="font-mono font-bold text-[#1E56E3] text-xs">logistic@securekaro.in</span>
                     <span className="block text-slate-500 text-[11px]">Turnaround: within 24-48 business hours</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Operating Hours</span>
+                    <span className="text-slate-500 block text-[10px] uppercase font-bold">Operating Hours</span>
                     <span className="font-semibold text-slate-800 text-xs">Mon – Sat (9:00 AM – 7:00 PM IST)</span>
                     <span className="block text-slate-500 text-[11px]">Excluding National Holidays</span>
                   </div>
@@ -306,7 +306,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               <h3 className="text-base font-extrabold text-slate-900">B2C Courier Booking & Multi-Carrier Shipping</h3>
               <p className="text-xs text-slate-500 font-medium">Access real-time courier shipping rates, automated AWB generation, and door-to-door courier dispatch across 29,000+ Indian pincodes.</p>
               <div className="pt-2 border-t border-slate-200 flex items-baseline justify-between">
-                <span className="text-xs text-slate-400 font-bold uppercase">Courier Tariff</span>
+                <span className="text-xs text-slate-500 font-bold uppercase">Courier Tariff</span>
                 <span className="text-base font-black text-slate-900">From ₹45.00 INR / 500g</span>
               </div>
             </div>
@@ -319,8 +319,8 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               <h3 className="text-base font-extrabold text-slate-900">Parcel Delivery Protection & Sign-Off Suite</h3>
               <p className="text-xs text-slate-500 font-medium">Automated in-box QR verification, SMS OTP delivery sign-off, photo verification before dispatch, and dispute resolution tools.</p>
               <div className="pt-2 border-t border-slate-200 flex items-baseline justify-between">
-                <span className="text-xs text-slate-400 font-bold uppercase">Software Platform Fee</span>
-                <span className="text-lg font-black text-emerald-600">₹0 INR <span className="text-[10px] text-slate-400 font-normal">(Free for registered users)</span></span>
+                <span className="text-xs text-slate-500 font-bold uppercase">Software Platform Fee</span>
+                <span className="text-lg font-black text-emerald-600">₹0 INR <span className="text-[10px] text-slate-500 font-normal">(Free for registered users)</span></span>
               </div>
             </div>
           </div>
@@ -515,17 +515,17 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white p-4 rounded-xl border border-emerald-200">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Nodal Officer</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Nodal Officer</span>
                   <span className="font-extrabold text-slate-900">Grievance Redressal Officer</span>
                   <span className="block text-slate-500 text-[11px]">Data Privacy &amp; Compliance Desk</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Direct Redressal Email</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Direct Redressal Email</span>
                   <span className="font-mono font-bold text-[#1E56E3]">logistic@securekaro.in</span>
                   <span className="block text-slate-500 text-[11px]">Acknowledgment: within 48 hours</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Statutory Appellate Authority</span>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Statutory Appellate Authority</span>
                   <span className="font-bold text-slate-900">Data Protection Board of India</span>
                   <span className="block text-slate-500 text-[11px]">If unaddressed within 30 days</span>
                 </div>

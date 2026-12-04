@@ -848,7 +848,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                 Parcel Sign-Off
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">In-Box Genuine Verification</p>
+            <p className="text-[11px] text-slate-500">In-Box Genuine Verification</p>
           </div>
         </div>
 
@@ -952,7 +952,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                       className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 font-mono tracking-wider focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     You can enter your full 10-digit mobile number or simply the last 4 digits ({parcelInfo?.last4 || '••••'}).
                   </p>
                 </div>
@@ -1045,7 +1045,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                       className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-bold text-slate-900 font-mono tracking-widest text-center focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     A 6-digit verification code has been dispatched to your mobile number.
                   </p>
                 </div>
@@ -1681,7 +1681,7 @@ export default function PublicQrConfirmView({ qrToken }) {
       </main>
 
       {/* Footer Branding */}
-      <footer className="max-w-xl mx-auto w-full text-center mt-6 text-xs text-slate-400">
+      <footer className="max-w-xl mx-auto w-full text-center mt-6 text-xs text-slate-500">
         <p>Protected by SecureKaro Delivery Protection &amp; Smart-Path Milestone Logistics</p>
         <p className="text-[11px] mt-0.5">Need help? Log in to your SecureKaro account or contact support.</p>
       </footer>

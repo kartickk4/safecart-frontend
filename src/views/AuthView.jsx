@@ -50,6 +50,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
+  const [honeypot, setHoneypot] = useState('');
   // Read referral code from URL ?ref=SK-XXXXX automatically
   const [referralCode, setReferralCode] = useState(() => {
     try { return new URLSearchParams(window.location.search).get('ref') || ''; } catch { return ''; }
@@ -667,7 +668,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         const formattedPhone = phone.startsWith('+') ? phone : `+91${phone.replace(/\D/g, '')}`;
         window.confirmationResult = null;
         try {
-          const otpRes = await authAPI.sendOtp({ phone: formattedPhone, email, role: selectedRoleType || 'Supplier' });
+          const otpRes = await authAPI.sendOtp({ phone: formattedPhone, email, role: selectedRoleType || 'Supplier', _hp_field: honeypot });
           if (otpRes.data?.debugCode) {
             setSignUpDebugOtp(otpRes.data.debugCode);
           }
@@ -684,7 +685,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
       } else {
         const targetRole = localStorage.getItem('securekaro_active_role') || 'Supplier';
-        const res = await authAPI.login({ email, password, role: targetRole });
+        const res = await authAPI.login({ email, password, role: targetRole, _hp_field: honeypot });
         const { accessToken, user } = res.data;
         user.activeRole = targetRole;
         localStorage.setItem('securekaro_token', accessToken);
@@ -1038,6 +1039,16 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="_hp_field"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+            />
             {isSignUp && (
               <>
                 <div>
@@ -1315,7 +1326,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </a>
             <span>•</span>
             <a
-              href="/refund"
+              href="/refunds"
               onClick={(e) => { e.preventDefault(); setShowLegalModal('refunds'); }}
               className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
             >

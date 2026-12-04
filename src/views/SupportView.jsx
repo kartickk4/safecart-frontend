@@ -53,6 +53,8 @@ export default function SupportView() {
   const [ticketPriority, setTicketPriority] = useState('Normal');
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketMessage, setTicketMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -68,7 +70,21 @@ export default function SupportView() {
 
   const handleCreateTicket = (e) => {
     e.preventDefault();
-    if (!ticketSubject || !ticketMessage) return;
+    if (honeypot.trim()) {
+      setFormError('Invalid form submission.');
+      return;
+    }
+    const cleanSubject = ticketSubject.trim();
+    const cleanMessage = ticketMessage.trim();
+    if (cleanSubject.length < 3) {
+      setFormError('Please enter a subject of at least 3 characters.');
+      return;
+    }
+    if (cleanMessage.length < 10) {
+      setFormError('Please enter a detailed message of at least 10 characters.');
+      return;
+    }
+    setFormError('');
 
     setSubmitting(true);
     setTimeout(() => {
@@ -302,6 +318,22 @@ export default function SupportView() {
           </div>
 
           <form onSubmit={handleCreateTicket} className="space-y-4">
+            <input
+              type="text"
+              name="_hp_field"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+            />
+            {formError && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Issue Category</label>
               <select

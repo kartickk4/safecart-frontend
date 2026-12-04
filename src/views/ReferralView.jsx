@@ -322,7 +322,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
             </span>
             <span className="text-[10px] sm:text-xs font-semibold text-slate-500">accounts</span>
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Via your referral link</p>
+          <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Via your referral link</p>
         </div>
 
         {/* Stat 2: Delivered & Converted */}
@@ -341,7 +341,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
               Qualified ✓
             </span>
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Completed 1st delivery</p>
+          <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Completed 1st delivery</p>
         </div>
 
         {/* Stat 3: In Transit / Pending */}
@@ -358,7 +358,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
             </span>
             <span className="text-[10px] sm:text-xs font-semibold text-slate-500">pipeline</span>
           </div>
-          <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">₹{pendingReferrals * 40} pending</p>
+          <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">₹{pendingReferrals * 40} pending</p>
         </div>
 
         {/* Stat 4: Total Wallet Cash Earned */}
@@ -626,7 +626,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
       {/* ── FREQUENTLY ASKED QUESTIONS ── */}
       <div className="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
         <div>
-          <span className="text-xs font-black text-slate-400 uppercase tracking-wider block">SUPPORT & DETAILS</span>
+          <span className="text-xs font-black text-slate-500 uppercase tracking-wider block">SUPPORT & DETAILS</span>
           <h2 className="text-xl font-black text-slate-900 tracking-tight">Referral Program FAQ</h2>
         </div>
 
@@ -714,7 +714,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
                   {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
-              <p className="text-[10px] text-slate-400">Point phone camera to sign up with code pre-filled.</p>
+              <p className="text-[10px] text-slate-500">Point phone camera to sign up with code pre-filled.</p>
             </div>
 
             {/* Actions */}

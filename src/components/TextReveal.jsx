@@ -32,12 +32,26 @@ function parseMessageStructure(rawText) {
       };
     }
 
-    // Recognize headers: starts with standard logistics emoji or #
-    const isHeader = /^(?:🚨|⚡|⚠️|📊|💰|⚖️|🎁|🔒|📦|🔄|🛡️|🤝|👋|📍|🏆|🔍|💡|#{1,3}\s)/u.test(trimmed);
-    const isBullet = /^[•*-]\s+/.test(trimmed) || /^[0-9]+(?:️⃣|\.)\s*/u.test(trimmed);
+    const isDivider = /^(?:[-─━]{3,})$/.test(trimmed);
+    if (isDivider) {
+      return {
+        type: 'divider',
+        lineIdx,
+        tokens: [],
+        startIndex: globalCount,
+        endIndex: globalCount
+      };
+    }
+
+    // Recognize headers: starts with markdown # or standard logistics emoji, or standalone **Bold Title**
+    const isMarkdownHeader = /^#{1,3}\s+/.test(trimmed);
+    const isEmojiHeader = /^(?:🚨|⚡|⚠️|📊|💰|⚖️|🎁|🔒|📦|🔄|🛡️|🤝|👋|📍|🏆|🔍|💡)\s*/u.test(trimmed);
+    const isStandaloneBoldHeader = /^\*\*[^*]+\*\*:?$/.test(trimmed) && trimmed.length <= 64;
+    const isHeader = isMarkdownHeader || isEmojiHeader || isStandaloneBoldHeader;
+    const isBullet = !isHeader && (/^[•*-]\s+/.test(trimmed) || /^[0-9]+(?:️⃣|\.)\s*/u.test(trimmed));
     const isSubItem = /^\s*└/.test(lineText);
 
-    let contentToTokenize = lineText;
+    let contentToTokenize = isMarkdownHeader ? trimmed.replace(/^#{1,3}\s+/, '') : lineText;
     let bulletPrefix = null;
 
     if (isSubItem) {
@@ -123,21 +137,37 @@ export default function TextReveal({
   const [visibleCount, setVisibleCount] = useState(shouldAnimate ? 0 : totalTokens);
   const [isFinished, setIsFinished] = useState(!shouldAnimate);
   const timerRef = useRef(null);
+  const onProgressRef = useRef(onProgress);
+  const onCompleteRef = useRef(onComplete);
+  const completedTextRef = useRef(null);
+
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+  }, [onProgress]);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   // Click anywhere on text to instantly skip animation and reveal 100%
   const handleSkip = useCallback(() => {
     if (!isFinished) {
       if (timerRef.current) clearInterval(timerRef.current);
+      completedTextRef.current = text;
       setVisibleCount(totalTokens);
       setIsFinished(true);
-      if (typeof onProgress === 'function') onProgress();
-      if (typeof onComplete === 'function') onComplete();
+      if (typeof onProgressRef.current === 'function') onProgressRef.current();
+      if (typeof onCompleteRef.current === 'function') onCompleteRef.current();
     }
-  }, [isFinished, totalTokens, onProgress, onComplete]);
+  }, [isFinished, text, totalTokens]);
 
   useEffect(() => {
-    // If not animating, reveal all instantly (derived below)
-    if (!shouldAnimate) {
+    // If not animating or this exact text already finished revealing, keep it fully visible
+    if (!shouldAnimate || completedTextRef.current === text) {
+      if (completedTextRef.current === text) {
+        setVisibleCount(totalTokens);
+        setIsFinished(true);
+      }
       return;
     }
 
@@ -147,21 +177,22 @@ export default function TextReveal({
       setIsFinished(false);
     }, 0);
 
-    // Adaptive speed: If text is long (>60 tokens), reveal 2-3 tokens per step
-    const stepSize = totalTokens > 120 ? 3 : totalTokens > 60 ? 2 : 1;
-    const tickInterval = Math.max(12, speed);
+    // Adaptive speed: crisp, snappy reveal without dragging on longer replies
+    const stepSize = totalTokens > 100 ? 4 : totalTokens > 45 ? 2 : 1;
+    const tickInterval = Math.max(12, Math.min(speed, 14));
 
     timerRef.current = setInterval(() => {
       setVisibleCount((prev) => {
         const next = prev + stepSize;
-        if (typeof onProgress === 'function') {
-          onProgress();
+        if (typeof onProgressRef.current === 'function') {
+          onProgressRef.current();
         }
         if (next >= totalTokens) {
           clearInterval(timerRef.current);
+          completedTextRef.current = text;
           setIsFinished(true);
-          if (typeof onComplete === 'function') {
-            setTimeout(onComplete, 50);
+          if (typeof onCompleteRef.current === 'function') {
+            setTimeout(() => onCompleteRef.current?.(), 50);
           }
           return totalTokens;
         }
@@ -173,7 +204,7 @@ export default function TextReveal({
       clearTimeout(resetTimer);
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [text, shouldAnimate, totalTokens, speed, onProgress, onComplete]);
+  }, [text, shouldAnimate, totalTokens, speed]);
 
   const effectiveVisibleCount = shouldAnimate ? visibleCount : totalTokens;
   const effectiveIsFinished = shouldAnimate ? isFinished : true;
@@ -199,17 +230,19 @@ export default function TextReveal({
       return (
         <code 
           key={token.globalIndex} 
-          className="px-1.5 py-0.5 rounded-md bg-slate-100 text-indigo-700 font-mono text-xs text-reveal-token"
+          className="px-1.5 py-0.5 rounded-md bg-slate-100/90 border border-slate-200/70 text-slate-900 font-mono tabular-nums text-[12px] font-semibold text-reveal-token"
         >
           {token.content}
         </code>
       );
     }
 
+    const isNumericOrId = /^(?:₹[\d,]+(?:\.\d+)?|SPL-[A-Z0-9-]+)$/i.test(token.content);
+
     return (
       <span 
         key={token.globalIndex} 
-        className="text-reveal-token"
+        className={`text-reveal-token ${isNumericOrId ? 'font-mono tabular-nums font-semibold text-slate-900' : ''}`}
       >
         {token.content}
       </span>
@@ -243,6 +276,11 @@ export default function TextReveal({
           return <div key={line.lineIdx} className="h-1.5 sm:h-2" />;
         }
 
+        // Divider line
+        if (line.type === 'divider') {
+          return <hr key={line.lineIdx} className="my-2 border-slate-200/80" />;
+        }
+
         // Filter visible tokens on this line
         const visibleTokens = line.tokens.filter(t => t.globalIndex < effectiveVisibleCount);
         const isStreamingOnThisLine = shouldAnimate && !effectiveIsFinished && effectiveVisibleCount >= line.startIndex && effectiveVisibleCount <= line.endIndex;
@@ -252,7 +290,7 @@ export default function TextReveal({
           return (
             <div 
               key={line.lineIdx} 
-              className="font-extrabold text-[13.5px] sm:text-sm text-slate-900 mt-2.5 first:mt-0 mb-1 flex items-center gap-1.5 flex-wrap leading-snug"
+              className="font-bold tracking-tight text-[13.5px] sm:text-[14px] text-slate-900 mt-3 first:mt-0 mb-1 flex items-center gap-1.5 flex-wrap leading-snug"
             >
               {visibleTokens.map(renderToken)}
               {isStreamingOnThisLine && <Caret />}
@@ -263,11 +301,11 @@ export default function TextReveal({
         // Bullet line (hanging indent)
         if (line.type === 'bullet') {
           return (
-            <div key={line.lineIdx} className="flex items-start gap-2 py-0.5 ml-0.5 text-slate-800">
+            <div key={line.lineIdx} className="flex items-start gap-2.5 py-0.5 ml-0.5 text-slate-700">
               <span className="text-indigo-600 font-bold shrink-0 mt-0.5 select-none text-xs">
                 {line.bulletPrefix || '•'}
               </span>
-              <div className="flex-1 min-w-0 leading-relaxed">
+              <div className="flex-1 min-w-0 leading-[1.65]">
                 {visibleTokens.map(renderToken)}
                 {isStreamingOnThisLine && <Caret />}
               </div>
@@ -293,7 +331,7 @@ export default function TextReveal({
 
         // Regular paragraph line
         return (
-          <p key={line.lineIdx} className="leading-relaxed text-slate-700">
+          <p key={line.lineIdx} className="leading-[1.65] text-slate-700">
             {visibleTokens.map(renderToken)}
             {isStreamingOnThisLine && <Caret />}
           </p>

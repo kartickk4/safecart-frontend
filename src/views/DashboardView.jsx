@@ -24,7 +24,7 @@ import {
   Legend,
   Filler
 } from 'chart.js';
-import { shipmentAPI, notificationAPI } from '../services/api';
+import { shipmentAPI, notificationAPI, clearApiCache } from '../services/api';
 import { MetricCardSkeleton, ShipmentRowSkeleton } from '../components/SkeletonLoader';
 import { SpinnerArc, EqualizerBars, TextShimmer } from '../components/Loaders';
 import MaskRise from '../components/MaskRise';
@@ -120,9 +120,9 @@ export default function DashboardView({
     const roleKey = activeRole;
     if (forceBustCache) {
       setLoading(true);
+      clearApiCache('/shipments');
       try {
         localStorage.removeItem('securekaro_dashboard_shipments_' + roleKey);
-        sessionStorage.removeItem('securekaro_dashboard_shipments_' + roleKey);
       } catch (_) {}
     } else {
       const hasCache = localStorage.getItem('securekaro_dashboard_shipments_' + roleKey);
@@ -134,23 +134,29 @@ export default function DashboardView({
     }
 
     try {
-      const [shipRes, notifRes, quotaRes] = await Promise.allSettled([
-        shipmentAPI.getShipments(roleKey),
+      // Phase 1: Critical dashboard shipments with lightweight projection (view=dashboard)
+      const shipRes = await shipmentAPI.getShipments({ role: roleKey, view: 'dashboard' });
+      if (Array.isArray(shipRes?.data)) {
+        setShipments(shipRes.data);
+        try {
+          localStorage.setItem('securekaro_dashboard_shipments_' + roleKey, JSON.stringify(shipRes.data));
+        } catch (_) {}
+      }
+    } catch (err) {
+      console.warn('Dashboard shipments fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+
+    // Phase 2: Secondary dashboard widgets (audit stream & gateway quota) after critical shipments settle
+    try {
+      const [notifRes, quotaRes] = await Promise.allSettled([
         notificationAPI.getNotifications(),
         shipmentAPI.getGatewayFeeStatus()
       ]);
 
-      if (shipRes.status === 'fulfilled' && Array.isArray(shipRes.value.data)) {
-        setShipments(shipRes.value.data);
-        try {
-          sessionStorage.setItem('securekaro_dashboard_shipments_' + roleKey, JSON.stringify(shipRes.value.data));
-          localStorage.setItem('securekaro_dashboard_shipments_' + roleKey, JSON.stringify(shipRes.value.data));
-        } catch (_) {}
-      }
-
-      if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value.data)) {
+      if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.data)) {
         setActivities(notifRes.value.data);
-        sessionStorage.setItem('securekaro_dashboard_activities', JSON.stringify(notifRes.value.data));
         try {
           localStorage.setItem('securekaro_dashboard_activities', JSON.stringify(notifRes.value.data));
         } catch (_) {}
@@ -158,15 +164,13 @@ export default function DashboardView({
 
       if (quotaRes.status === 'fulfilled' && quotaRes.value?.data) {
         setGatewayStatus(quotaRes.value.data);
-        sessionStorage.setItem('securekaro_dashboard_gateway', JSON.stringify(quotaRes.value.data));
         try {
           localStorage.setItem('securekaro_dashboard_gateway', JSON.stringify(quotaRes.value.data));
         } catch (_) {}
       }
     } catch (err) {
-      console.warn('Dashboard fetch error:', err);
+      console.warn('Dashboard secondary fetch error:', err);
     } finally {
-      setLoading(false);
       setIsBackgroundSyncing(false);
     }
   };
@@ -1049,14 +1053,14 @@ export default function DashboardView({
           <div>
             <div className="flex items-center justify-between mb-1">
               <h3 className="font-extrabold text-slate-900 text-base">Orders Status Breakdown</h3>
-              <span className="text-xs font-bold text-slate-400">{analytics.totalOrders} total</span>
+              <span className="text-xs font-bold text-slate-500">{analytics.totalOrders} total</span>
             </div>
             <p className="text-xs text-slate-500 mb-4">Current stage of all your booked parcels</p>
 
             <div className="h-56 relative flex items-center justify-center">
               <Doughnut data={statusDoughnutData} options={statusDoughnutOptions} />
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Settled</span>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Settled</span>
                 <span className="text-xl font-black text-emerald-600">
                   {analytics.totalOrders > 0 ? Math.round((analytics.releasedCount / analytics.totalOrders) * 100) : 100}%
                 </span>
@@ -1140,7 +1144,7 @@ export default function DashboardView({
                   <div className="space-y-1.5 text-xs text-slate-500 mb-3">
                     <div className="flex justify-between font-medium">
                       <span>Shipments Dispatched:</span>
-                      <span className="font-extrabold text-slate-900">{c.count} <span className="text-[10px] text-slate-400 font-semibold">({c.usageShare}% of total)</span></span>
+                      <span className="font-extrabold text-slate-900">{c.count} <span className="text-[10px] text-slate-500 font-semibold">({c.usageShare}% of total)</span></span>
                     </div>
                     <div className="flex justify-between font-medium">
                       <span>Active In Transit:</span>
@@ -1161,7 +1165,7 @@ export default function DashboardView({
 
                 {/* Progress bar representing share of supplier's business */}
                 <div className="pt-2 border-t border-slate-200/60 mt-1">
-                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-1">
                     <span>Usage Share</span>
                     <span className="text-slate-700">{c.usageShare}%</span>
                   </div>
@@ -1276,7 +1280,7 @@ export default function DashboardView({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                  <tr className="border-b border-slate-100 text-[10px] font-black uppercase text-slate-500 tracking-wider">
                     <th className="py-2.5 px-3">Tracking ID</th>
                     <th className="py-2.5 px-3">Buyer / Recipient</th>
                     <th className="py-2.5 px-3">Route</th>

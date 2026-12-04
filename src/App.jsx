@@ -45,9 +45,94 @@ import AdBanner from './components/AdBanner';
 import BottomNav from './components/BottomNav';
 import { TopProgressBar, FullScreenLoader, PullToRefresh } from './components/Loaders';
 import { profileAPI, authAPI, notificationAPI, clearApiCache, rewardAPI, walletAPI, shipmentAPI } from './services/api';
-import { CheckCircle2, Truck, ShoppingBag, Crown } from 'lucide-react';
+import { CheckCircle2, Truck, ShoppingBag, Crown, Home, PackageSearch, ArrowLeft, ShieldAlert } from 'lucide-react';
 
-import { TAB_ROUTES, TAB_TITLES, getTabFromLocation } from './utils/routes';
+import { TAB_ROUTES, TAB_TITLES, TAB_DESCRIPTIONS, getTabFromLocation } from './utils/routes';
+
+const DEFAULT_META_TITLE = 'SecureKaro — Logistics Aggregator & Shipping Software';
+const DEFAULT_META_DESC = 'SecureKaro is a trusted B2C courier booking, shipping aggregator, and parcel delivery verification platform.';
+
+function syncSeoMeta(tab) {
+  if (typeof document === 'undefined') return;
+  const title = TAB_TITLES[tab] || DEFAULT_META_TITLE;
+  const description = TAB_DESCRIPTIONS[tab] || DEFAULT_META_DESC;
+  const route = tab === 'not-found'
+    ? (typeof window !== 'undefined' ? window.location.pathname : '/404')
+    : (TAB_ROUTES[tab] || '/');
+  const canonicalUrl = `https://securekaro.in${route === '/' ? '/' : route}`;
+
+  document.title = title;
+
+  const setMeta = (selector, attr, key, content) => {
+    let el = document.querySelector(selector);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', content);
+  };
+
+  setMeta('meta[name="description"]', 'name', 'description', description);
+  setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+  setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', canonicalUrl);
+}
+
+function NotFoundScreen({ onGoHome, onTrackParcel, isAuthenticated = false }) {
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
+      <div className="max-w-lg w-full bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-10 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#1E56E3] border border-blue-100 flex items-center justify-center mx-auto mb-5 shadow-xs">
+          <ShieldAlert className="w-8 h-8" aria-hidden="true" />
+        </div>
+        <p className="text-xs font-black uppercase tracking-widest text-[#1E56E3] mb-2">
+          Error 404
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-3">
+          Page Not Found
+        </h1>
+        <p className="text-sm text-slate-600 leading-relaxed mb-8">
+          The page or shipment route you are looking for doesn&apos;t exist or may have been moved.
+          You can return to {isAuthenticated ? 'your dashboard' : 'the home page'} or track a parcel directly.
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-sm font-bold shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Home className="w-4 h-4" aria-hidden="true" />
+            <span>{isAuthenticated ? 'Go to Dashboard' : 'Go Home'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onTrackParcel}
+            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <PackageSearch className="w-4 h-4" aria-hidden="true" />
+            <span>Track Parcel</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#1E56E3] transition cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Go back to previous page</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -131,7 +216,7 @@ export default function App() {
     try {
       await refreshCounts();
       if (user) {
-        await prefetchWalletInBackground(user);
+        await prefetchWalletInBackground(user, { immediate: true });
       }
       window.dispatchEvent(new CustomEvent('refresh-view-data'));
     } catch (_) { }
@@ -147,22 +232,31 @@ export default function App() {
     });
 
     if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('securekaro_last_tab', targetTab);
-      } catch (_) { }
-
-      const targetRoute = TAB_ROUTES[targetTab] || `/${targetTab}`;
-      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-
-      if (options.replace) {
-        window.history.replaceState({ tab: targetTab }, '', targetRoute);
-      } else if (currentPath !== targetRoute) {
-        window.history.pushState({ tab: targetTab }, '', targetRoute);
+      if (targetTab !== 'not-found') {
+        try {
+          localStorage.setItem('securekaro_last_tab', targetTab);
+        } catch (_) { }
       }
 
-      document.title = TAB_TITLES[targetTab] || 'SecureKaro — Logistics Aggregator & Shipping Software';
+      if (targetTab !== 'not-found') {
+        const targetRoute = TAB_ROUTES[targetTab] || `/${targetTab}`;
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+        if (options.replace) {
+          window.history.replaceState({ tab: targetTab }, '', targetRoute);
+        } else if (currentPath !== targetRoute) {
+          window.history.pushState({ tab: targetTab }, '', targetRoute);
+        }
+      }
+
+      syncSeoMeta(targetTab);
     }
   };
+
+  // Keep document title, meta description, OG tags, and canonical link synced on tab change
+  useEffect(() => {
+    syncSeoMeta(currentTab);
+  }, [currentTab]);
 
   // Synchronize initial document.title, history URL, and handle browser Back/Forward (popstate)
   useEffect(() => {
@@ -172,7 +266,7 @@ export default function App() {
     const token = localStorage.getItem('securekaro_token');
     const isPublic = [
       'login', 'register', 'support', 'roi-calculator', 'rate-calculator', 'track', 'delivery-confirm',
-      'legal', 'contact', 'terms', 'privacy', 'shipping', 'refunds', 'services'
+      'legal', 'contact', 'terms', 'privacy', 'shipping', 'refunds', 'services', 'not-found'
     ].includes(currentTab);
 
     let activeTab = currentTab;
@@ -181,22 +275,25 @@ export default function App() {
       setTimeout(() => _setCurrentTab('login'), 0);
     }
 
-    // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /login or /dashboard)
-    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    const targetRoute = TAB_ROUTES[activeTab] || `/${activeTab}`;
-    if (currentPath === '/' || currentPath !== targetRoute) {
-      window.history.replaceState({ tab: activeTab }, '', targetRoute);
+    // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /login or /dashboard),
+    // but never overwrite an unknown URL when showing the 404 page
+    if (activeTab !== 'not-found') {
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const targetRoute = TAB_ROUTES[activeTab] || `/${activeTab}`;
+      if (currentPath === '/' || currentPath !== targetRoute) {
+        window.history.replaceState({ tab: activeTab }, '', targetRoute);
+      }
     }
 
-    // Set initial title based on initial route
-    document.title = TAB_TITLES[activeTab] || 'SecureKaro — Logistics Aggregator & Shipping Software';
+    // Set initial SEO metadata based on initial route
+    syncSeoMeta(activeTab);
 
     const handlePopState = () => {
       const tab = getTabFromLocation();
       startTransition(() => {
         _setCurrentTab(tab);
       });
-      document.title = TAB_TITLES[tab] || 'SecureKaro — Logistics Aggregator & Shipping Software';
+      syncSeoMeta(tab);
     };
 
     const handleNavigateTab = (e) => {
@@ -263,14 +360,21 @@ export default function App() {
     }
   };
 
+  const userId = user?._id || user?.id || null;
+  const userActiveRole = user?.activeRole || user?.role || null;
+
   useEffect(() => {
-    if (user) {
-      refreshCounts();
+    if (userId) {
+      // Defer unread-count badge fetch slightly so it does not compete with critical auth/shipments on mount
+      const timer = setTimeout(() => {
+        refreshCounts();
+      }, 350);
+      return () => clearTimeout(timer);
     } else {
       const timer = setTimeout(() => setNotifCount(0), 0);
       return () => clearTimeout(timer);
     }
-  }, [user, currentTab]);
+  }, [userId, userActiveRole, currentTab]);
 
   useEffect(() => {
     if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent')) {
@@ -278,86 +382,105 @@ export default function App() {
     }
   }, [user, currentTab, isSupplier]);
 
-  // Automatically prefetch wallet balance in background on load / login
-  const prefetchWalletInBackground = async (activeUser) => {
+  // Automatically prefetch wallet balance in background on load / login without saturating slow mobile connections
+  const prefetchWalletInBackground = async (activeUser, { immediate = false } = {}) => {
     if (!localStorage.getItem('securekaro_token')) return;
-    try {
-      const isSupp = (activeUser?.role === 'Supplier' || activeUser?.activeRole === 'Supplier');
-      // Fire wallet balance, ledger transactions, and shipments in background without blocking main UI
-      const [walletRes, rewardRes, txRes, shipRes, quotaRes] = await Promise.allSettled([
-        walletAPI.getBalance(),
-        rewardAPI.getRewardWallet(),
-        walletAPI.getTransactions({ limit: 50 }),
-        shipmentAPI.getShipments(isSupp ? 'Supplier' : 'Receiver'),
-        isSupp ? shipmentAPI.getGatewayFeeStatus() : Promise.resolve()
-      ]);
 
-      if (shipRes.status === 'fulfilled' && Array.isArray(shipRes.value?.data)) {
-        try {
-          const roleKey = isSupp ? 'Supplier' : 'Receiver';
-          localStorage.setItem('securekaro_dashboard_shipments_' + roleKey, JSON.stringify(shipRes.value.data));
-          sessionStorage.setItem('securekaro_dashboard_shipments', JSON.stringify(shipRes.value.data));
-        } catch (_) { }
-      }
+    const runPrefetch = async () => {
+      if (!localStorage.getItem('securekaro_token')) return;
+      try {
+        const isSupp = (activeUser?.role === 'Supplier' || activeUser?.activeRole === 'Supplier');
+        // Phase 1: Critical wallet balance first
+        const walletRes = await walletAPI.getBalance().catch(() => null);
 
-      if (quotaRes.status === 'fulfilled' && quotaRes.value?.data) {
-        try {
-          localStorage.setItem('securekaro_dashboard_gateway', JSON.stringify(quotaRes.value.data));
-          sessionStorage.setItem('securekaro_dashboard_gateway', JSON.stringify(quotaRes.value.data));
-        } catch (_) { }
-      }
-
-      let updatedBalances = {};
-      if (walletRes.status === 'fulfilled' && walletRes.value?.data) {
-        const wData = walletRes.value.data;
-        if (isSupp) {
-          if (wData.sellerWallet?.balance !== undefined) updatedBalances.walletBalance = wData.sellerWallet.balance;
-          else if (wData.walletBalance !== undefined) updatedBalances.walletBalance = wData.walletBalance;
-          if (wData.totalWalletBalance !== undefined) updatedBalances.totalWalletBalance = wData.totalWalletBalance;
-          if (wData.withdrawableBalance !== undefined) updatedBalances.withdrawableBalance = wData.withdrawableBalance;
-          if (wData.securityReserve !== undefined) updatedBalances.securityReserve = wData.securityReserve;
-          if (wData.activeShipmentsCount !== undefined) updatedBalances.activeShipmentsCount = wData.activeShipmentsCount;
-          if (wData.cashbackBalance !== undefined) updatedBalances.cashbackBalance = wData.cashbackBalance;
-        } else {
-          // Buyer: strictly use buyerWallet numbers (walletBalance + cashbackBalance)
-          const buyerBal = wData.buyerWallet?.withdrawableBalance !== undefined
-            ? Number(wData.buyerWallet.withdrawableBalance)
-            : parseFloat(((Number(wData.walletBalance) || 0) + (Number(wData.cashbackBalance) || 0)).toFixed(2));
-          updatedBalances.walletBalance = wData.buyerWallet?.walletBalance !== undefined
-            ? Number(wData.buyerWallet.walletBalance)
-            : (Number(wData.walletBalance) || 0);
-          updatedBalances.totalWalletBalance = buyerBal;
-          updatedBalances.withdrawableBalance = buyerBal;
-          updatedBalances.securityReserve = 0;
-          updatedBalances.activeShipmentsCount = 0;
-          updatedBalances.cashbackBalance = wData.buyerWallet?.cashbackBalance !== undefined
-            ? Number(wData.buyerWallet.cashbackBalance)
-            : (Number(wData.cashbackBalance) || 0);
+        let updatedBalances = {};
+        if (walletRes?.data) {
+          const wData = walletRes.data;
+          if (isSupp) {
+            if (wData.sellerWallet?.balance !== undefined) updatedBalances.walletBalance = wData.sellerWallet.balance;
+            else if (wData.walletBalance !== undefined) updatedBalances.walletBalance = wData.walletBalance;
+            if (wData.totalWalletBalance !== undefined) updatedBalances.totalWalletBalance = wData.totalWalletBalance;
+            if (wData.withdrawableBalance !== undefined) updatedBalances.withdrawableBalance = wData.withdrawableBalance;
+            if (wData.securityReserve !== undefined) updatedBalances.securityReserve = wData.securityReserve;
+            if (wData.activeShipmentsCount !== undefined) updatedBalances.activeShipmentsCount = wData.activeShipmentsCount;
+            if (wData.cashbackBalance !== undefined) updatedBalances.cashbackBalance = wData.cashbackBalance;
+          } else {
+            // Buyer: strictly use buyerWallet numbers (walletBalance + cashbackBalance)
+            const buyerBal = wData.buyerWallet?.withdrawableBalance !== undefined
+              ? Number(wData.buyerWallet.withdrawableBalance)
+              : parseFloat(((Number(wData.walletBalance) || 0) + (Number(wData.cashbackBalance) || 0)).toFixed(2));
+            updatedBalances.walletBalance = wData.buyerWallet?.walletBalance !== undefined
+              ? Number(wData.buyerWallet.walletBalance)
+              : (Number(wData.walletBalance) || 0);
+            updatedBalances.totalWalletBalance = buyerBal;
+            updatedBalances.withdrawableBalance = buyerBal;
+            updatedBalances.securityReserve = 0;
+            updatedBalances.activeShipmentsCount = 0;
+            updatedBalances.cashbackBalance = wData.buyerWallet?.cashbackBalance !== undefined
+              ? Number(wData.buyerWallet.cashbackBalance)
+              : (Number(wData.cashbackBalance) || 0);
+          }
         }
-      }
 
-      if (rewardRes.status === 'fulfilled' && rewardRes.value?.data) {
-        const rData = rewardRes.value.data;
-        if (rData.pendingConfirmationBalance !== undefined) {
-          updatedBalances.pendingConfirmationBalance = rData.pendingConfirmationBalance;
-        }
-        if (isSupp && updatedBalances.totalWalletBalance === undefined && rData.totalWalletBalance !== undefined) {
-          updatedBalances.totalWalletBalance = rData.totalWalletBalance;
-        }
-      }
+        // Phase 2: Defer non-critical background prefetches (reward wallet, wallet transactions, gateway fee status)
+        // Skip duplicating dashboard shipments/gateway fetches when DashboardView is already active
+        const isOnDashboard = localStorage.getItem('securekaro_last_tab') === 'dashboard';
+        const [rewardRes, , shipRes, quotaRes] = await Promise.allSettled([
+          rewardAPI.getRewardWallet(),
+          walletAPI.getTransactions({ limit: 50 }),
+          isOnDashboard ? Promise.resolve(null) : shipmentAPI.getShipments({ role: isSupp ? 'Supplier' : 'Receiver', view: 'dashboard' }),
+          (isSupp && !isOnDashboard) ? shipmentAPI.getGatewayFeeStatus() : Promise.resolve(null)
+        ]);
 
-      if (Object.keys(updatedBalances).length > 0) {
-        setUser(prev => {
-          if (!prev) return prev;
-          const merged = { ...prev, ...updatedBalances };
+        if (shipRes.status === 'fulfilled' && Array.isArray(shipRes.value?.data)) {
           try {
-            localStorage.setItem('securekaro_user', JSON.stringify(merged));
+            const roleKey = isSupp ? 'Supplier' : 'Receiver';
+            localStorage.setItem('securekaro_dashboard_shipments_' + roleKey, JSON.stringify(shipRes.value.data));
           } catch (_) { }
-          return merged;
-        });
+        }
+
+        if (quotaRes.status === 'fulfilled' && quotaRes.value?.data) {
+          try {
+            localStorage.setItem('securekaro_dashboard_gateway', JSON.stringify(quotaRes.value.data));
+          } catch (_) { }
+        }
+
+        if (rewardRes.status === 'fulfilled' && rewardRes.value?.data) {
+          const rData = rewardRes.value.data;
+          if (rData.pendingConfirmationBalance !== undefined) {
+            updatedBalances.pendingConfirmationBalance = rData.pendingConfirmationBalance;
+          }
+          if (isSupp && updatedBalances.totalWalletBalance === undefined && rData.totalWalletBalance !== undefined) {
+            updatedBalances.totalWalletBalance = rData.totalWalletBalance;
+          }
+        }
+
+        if (Object.keys(updatedBalances).length > 0) {
+          setUser(prev => {
+            if (!prev) return prev;
+            const merged = { ...prev, ...updatedBalances };
+            try {
+              localStorage.setItem('securekaro_user', JSON.stringify(merged));
+            } catch (_) { }
+            return merged;
+          });
+        }
+      } catch (err) {
+        console.warn('Background wallet prefetch notice:', err);
       }
-    } catch (err) {
-      console.warn('Background wallet prefetch notice:', err);
+    };
+
+    if (immediate) {
+      return runPrefetch();
+    }
+
+    // Defer background prefetches until after critical auth/shipments load
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => {
+        setTimeout(runPrefetch, 800);
+      }, { timeout: 2000 });
+    } else {
+      setTimeout(runPrefetch, 1200);
     }
   };
 
@@ -412,8 +535,8 @@ export default function App() {
   };
 
   useEffect(() => {
-    // Silent backend pre-warming ping on initial mount to wake up Render container if sleeping
-    if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost')) {
+    // Silent backend pre-warming ping on initial mount only when logged out (logged-in users already hit /profile immediately)
+    if (typeof window !== 'undefined' && !window.location.hostname.includes('localhost') && !localStorage.getItem('securekaro_token')) {
       fetch('https://safecart-backend-1.onrender.com/health', { mode: 'no-cors', cache: 'no-store' }).catch(() => { });
     }
     const timer = setTimeout(() => {
@@ -771,8 +894,8 @@ export default function App() {
 
   const isLegalTab = ['legal', 'contact', 'terms', 'privacy', 'shipping', 'refunds', 'services'].includes(currentTab);
 
-  // Allow unauthenticated visitors to view standalone public pages (legal, support, roi-calculator)
-  if (!user && (isLegalTab || currentTab === 'support' || currentTab === 'roi-calculator' || currentTab === 'rate-calculator')) {
+  // Allow unauthenticated visitors to view standalone public pages (legal, support, roi-calculator, not-found)
+  if (!user && (isLegalTab || currentTab === 'support' || currentTab === 'roi-calculator' || currentTab === 'rate-calculator' || currentTab === 'not-found')) {
     return (
       <div className="min-h-screen bg-[#F7F9FC] flex flex-col text-slate-800">
         <header className="bg-white border-b border-slate-200/80 px-4 md:px-8 py-3.5 sticky top-0 z-30 shadow-xs flex items-center justify-between">
@@ -789,7 +912,7 @@ export default function App() {
             />
             <div>
               <span className="font-black text-slate-900 text-base tracking-tight block">SecureKaro</span>
-              <span className="text-[10px] text-slate-400 font-semibold block -mt-0.5">Logistics & Shipping Platform</span>
+              <span className="text-[10px] text-slate-500 font-semibold block -mt-0.5">Logistics & Shipping Platform</span>
             </div>
           </button>
 
@@ -852,6 +975,13 @@ export default function App() {
                   }}
                 />
               )}
+              {currentTab === 'not-found' && (
+                <NotFoundScreen
+                  onGoHome={() => setCurrentTab('login')}
+                  onTrackParcel={() => setCurrentTab('track')}
+                  isAuthenticated={false}
+                />
+              )}
             </Suspense>
           </PullToRefresh>
         </main>
@@ -872,7 +1002,7 @@ export default function App() {
 
               <a href="/shipping" onClick={(e) => { e.preventDefault(); setCurrentTab('shipping'); }} className="hover:text-[#1E56E3]">Shipping Policy</a>
 
-              <a href="/refund" onClick={(e) => { e.preventDefault(); setCurrentTab('refunds'); }} className="hover:text-[#1E56E3]">Refund Policy</a>
+              <a href="/refunds" onClick={(e) => { e.preventDefault(); setCurrentTab('refunds'); }} className="hover:text-[#1E56E3]">Refund Policy</a>
 
               <a href="/contact" onClick={(e) => { e.preventDefault(); setCurrentTab('contact'); }} className="hover:text-[#1E56E3]">Contact &amp; Grievance</a>
             </div>
@@ -1181,6 +1311,14 @@ export default function App() {
                       user={user}
                       isSupplier={isSupplier}
                       onSelectShipment={(shipment) => setSelectedShipment(shipment)}
+                    />
+                  )}
+
+                  {currentTab === 'not-found' && (
+                    <NotFoundScreen
+                      onGoHome={() => setCurrentTab(isSupplier ? 'dashboard' : 'shipments-list')}
+                      onTrackParcel={() => setCurrentTab('track')}
+                      isAuthenticated={true}
                     />
                   )}
                 </div>

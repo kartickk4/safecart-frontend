@@ -262,7 +262,7 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
               <Bell className="w-6 h-6" />
             </div>
             <p className="text-sm font-bold text-slate-700">No Notifications Available</p>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
               You're all caught up! Real-time alerts for shipments, order updates, and return orders will appear here.
             </p>
             <button
@@ -334,7 +334,7 @@ export default function NotificationsView({ onSelectShipment, onNotificationsCha
                     <div className="flex-1 min-w-0">
                       <h3 className="text-xs sm:text-sm font-bold text-slate-900 break-words line-clamp-2">{n.title}</h3>
                       <p className="text-xs text-slate-500 mt-0.5 break-words line-clamp-3 leading-relaxed">{n.desc}</p>
-                      <span className="text-[10px] text-slate-400 font-medium mt-1 block">{n.time}</span>
+                      <span className="text-[10px] text-slate-500 font-medium mt-1 block">{n.time}</span>
                     </div>
                   </div>
 

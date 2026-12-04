@@ -14,6 +14,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
   const [phone, setPhone] = useState(initialPhone);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [trackingData, setTrackingData] = useState(null);
   const [activeTab, setActiveTab] = useState('timeline'); // 'timeline' | 'map' | 'photo' | 'order'
   const [copiedId, setCopiedId] = useState(false);
@@ -132,6 +133,10 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
+    if (honeypot.trim()) {
+      setError('Invalid form submission.');
+      return;
+    }
     executeTrack(trackingId, phone);
   };
 
@@ -244,6 +249,16 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
             </div>
 
             <form onSubmit={handleFormSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+              <input
+                type="text"
+                name="_hp_field"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+              />
               <div className="sm:col-span-5 relative">
                 <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
                   Shipment ID / AWB Number *
@@ -253,6 +268,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
                   <input
                     type="text"
                     required
+                    aria-invalid={Boolean(error)}
                     value={trackingId}
                     onChange={(e) => setTrackingId(e.target.value)}
                     placeholder="e.g. SPL-9418-L or DLV123456"
@@ -299,7 +315,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
             </form>
 
             {error && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2.5 animate-fadeIn">
+              <div role="alert" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2.5 animate-fadeIn">
                 <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p className="font-bold">Tracking Verification Notice</p>

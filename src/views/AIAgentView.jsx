@@ -639,6 +639,10 @@ export default function AIAgentView({ onBack }) {
     }
   }, []);
 
+  const handleRevealComplete = useCallback(() => {
+    scrollToBottom("smooth");
+  }, [scrollToBottom]);
+
   useEffect(() => { 
     scrollToBottom("smooth");
   }, [messages, scrollToBottom]);
@@ -1169,7 +1173,7 @@ export default function AIAgentView({ onBack }) {
               selectedCarrierSlug={selectedCarrier?.slug}
               onRetry={handleReset}
               onProgress={idx === messages.length - 1 ? handleScrollOnProgress : undefined}
-              onComplete={idx === messages.length - 1 ? () => scrollToBottom("smooth") : undefined}
+              onComplete={idx === messages.length - 1 ? handleRevealComplete : undefined}
             />
           ))}
 
@@ -1261,7 +1265,10 @@ export default function AIAgentView({ onBack }) {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={stopListening}
+                  onClick={() => {
+                    stopListening({ cancel: true });
+                    setInput('');
+                  }}
                   className="px-3 py-1 rounded-full text-xs font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer"
                 >
                   Cancel
@@ -1269,8 +1276,9 @@ export default function AIAgentView({ onBack }) {
                 <button
                   type="button"
                   onClick={() => {
-                    stopListening();
-                    if (input.trim()) sendMessage(input);
+                    const spoken = (liveTranscript || input).trim();
+                    stopListening({ cancel: true });
+                    if (spoken) sendMessage(spoken);
                   }}
                   className="px-3.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white shadow-xs hover:bg-rose-700 transition cursor-pointer"
                 >

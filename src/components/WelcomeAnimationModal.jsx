@@ -121,7 +121,7 @@ export default function WelcomeAnimationModal({ isOpen, user, isNewUser, onCompl
               style={{ width: `${progress}%` }}
             ></div>
           </div>
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 px-0.5">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 px-0.5">
             <span>
               {step === 1 && 'Authenticating tokens...'}
               {step === 2 && 'Syncing courier services...'}
