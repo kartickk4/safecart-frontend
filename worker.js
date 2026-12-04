@@ -14,36 +14,6 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
-
-    const isPreviewHost = url.hostname.endsWith('.pages.dev') || url.hostname.endsWith('.workers.dev');
-    if (isPreviewHost && env?.PREVIEW_PASSWORD) {
-      const authHeader = request.headers.get('Authorization') || '';
-      const expectedUser = env.PREVIEW_USER || 'preview';
-      let authorized = false;
-      if (authHeader.startsWith('Basic ')) {
-        try {
-          const decoded = atob(authHeader.slice(6).trim());
-          const sepIdx = decoded.indexOf(':');
-          if (sepIdx !== -1) {
-            const user = decoded.slice(0, sepIdx);
-            const pass = decoded.slice(sepIdx + 1);
-            authorized = user === expectedUser && pass === env.PREVIEW_PASSWORD;
-          }
-        } catch {
-          authorized = false;
-        }
-      }
-      if (!authorized) {
-        return new Response('Preview environment authentication required.', {
-          status: 401,
-          headers: {
-            'WWW-Authenticate': 'Basic realm="SecureKaro Preview"',
-            'X-Robots-Tag': 'noindex, nofollow',
-            'Cache-Control': 'no-store'
-          }
-        });
-      }
-    }
     if (url.pathname.startsWith('/__/auth/')) {
       const targetUrl = `https://securekaro-f19f2.firebaseapp.com${url.pathname}${url.search}`;
       const headers = new Headers(request.headers);
@@ -59,9 +29,6 @@ export default {
     const resp = new Response(assetResponse.body, assetResponse);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
       if (!resp.headers.has(k)) resp.headers.set(k, v);
-    }
-    if (isPreviewHost) {
-      resp.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
     return resp;
   }

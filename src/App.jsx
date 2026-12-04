@@ -48,14 +48,6 @@ import { profileAPI, authAPI, notificationAPI, clearApiCache, rewardAPI, walletA
 import { CheckCircle2, Truck, ShoppingBag, Crown } from 'lucide-react';
 
 import { TAB_ROUTES, TAB_TITLES, getTabFromLocation } from './utils/routes';
-import { Capacitor } from '@capacitor/core';
-
-const isNativeApp =
-  typeof window !== 'undefined' &&
-  (Capacitor.isNativePlatform() ||
-    Boolean(window.Capacitor?.isNativePlatform?.()) ||
-    window.location.protocol === 'capacitor:' ||
-    (window.location.origin === 'https://localhost' && (!window.location.port || window.location.port === '')));
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -969,7 +961,7 @@ export default function App() {
           </div>
 
           {currentTab !== 'ai-agent' && (
-            <main className={`flex-1 ${isNativeApp ? 'pb-28 md:pb-12' : 'pb-12'} overflow-y-auto overflow-x-hidden w-full min-w-0`}>
+            <main className="flex-1 pb-28 md:pb-12 overflow-y-auto overflow-x-hidden w-full min-w-0">
               <PullToRefresh onRefresh={handlePullRefresh}>
                 {/* TOP AD BANNER (Shown for suppliers on portal views; scrolls cleanly with content) */}
                 {isSupplier && currentTab !== 'create-shipment' && currentTab !== 'delivery-confirm' && currentTab !== 'admin' && (
@@ -1270,17 +1262,15 @@ export default function App() {
         </div>
       )}
 
-      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (Native Capacitor App Only) */}
-      {isNativeApp && (
-        <BottomNav
-          currentTab={currentTab}
-          setCurrentTab={setCurrentTab}
-          isSupplier={isSupplier}
-          user={user}
-          notifCount={notifCount}
-          isNewUser={isNewUser}
-        />
-      )}
+      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (SWIPE-UP EDITABLE WITH CUSTOM SLOTS & ONBOARDING GUIDE) */}
+      <BottomNav
+        currentTab={currentTab}
+        setCurrentTab={setCurrentTab}
+        isSupplier={isSupplier}
+        user={user}
+        notifCount={notifCount}
+        isNewUser={isNewUser}
+      />
 
       {/* ROLE SWITCH & PRO TOAST NOTIFICATION (Small, Minimal, Light Slate Theme) */}
       {roleNotification && (
