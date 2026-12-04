@@ -709,7 +709,7 @@ export default function DashboardView({
         {/* KPI 1: Primary Escrow Anchor */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-1">
           <div className="flex items-center justify-between gap-2 mb-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money in escrow</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money on hold</span>
             <ShieldCheck className="w-4 h-4 text-[#1E56E3] shrink-0" />
           </div>
           <div>
