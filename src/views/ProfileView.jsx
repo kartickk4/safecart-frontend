@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, UserCheck } from 'lucide-react';
 
 import { profileAPI, authAPI } from '../services/api';
+import KycVerificationModal from '../components/KycVerificationModal';
 
 export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateUser, onSignOut }) {
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
@@ -82,6 +83,41 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   });
   const [nomineeSaving, setNomineeSaving] = useState(false);
   const [nomineeStatus, setNomineeStatus] = useState('');
+
+  // ── Instant Identity & Address KYC Verification State ──
+  const [showKycModal, setShowKycModal] = useState(false);
+  const [kycLoading, setKycLoading] = useState(false);
+  const [kycInfo, setKycInfo] = useState({
+    kycStatus: user?.kycStatus || 'unverified',
+    kycTier: user?.kycTier || 'none',
+    kycVerifiedName: user?.kycVerifiedName || '',
+    kycPanMasked: user?.kycPanMasked || '',
+    kycAadhaarLast4: user?.kycAadhaarLast4 || '',
+    kycQrSignatureVerified: Boolean(user?.kycQrSignatureVerified),
+    kycVerifiedAt: user?.kycVerifiedAt || null,
+    kycReviewReason: user?.kycReviewReason || ''
+  });
+
+  useEffect(() => {
+    let active = true;
+    const loadKycStatus = async () => {
+      setKycLoading(true);
+      try {
+        const res = await profileAPI.getKycStatus();
+        if (active && res?.data) {
+          setKycInfo((prev) => ({ ...prev, ...res.data }));
+        }
+      } catch (_) {
+        // Non-blocking: fall back to user prop values
+      } finally {
+        if (active) setKycLoading(false);
+      }
+    };
+    loadKycStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleExportData = async () => {
     setExportLoading(true);
@@ -586,6 +622,104 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
           <span>{msg}</span>
         </div>
       )}
+
+      {/* Prominent Instant Identity & Address KYC Verification Card */}
+      <div
+        className={`p-5 sm:p-6 rounded-2xl sm:rounded-3xl border shadow-sm transition-colors ${
+          kycInfo.kycStatus === 'verified'
+            ? 'bg-emerald-50/40 border-emerald-200/90'
+            : kycInfo.kycStatus === 'rejected'
+            ? 'bg-rose-50/40 border-rose-200/90'
+            : kycInfo.kycStatus === 'pending_review'
+            ? 'bg-amber-50/40 border-amber-200/90'
+            : 'bg-white border-slate-200/90'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                kycInfo.kycStatus === 'verified'
+                  ? 'bg-emerald-600 text-white'
+                  : kycInfo.kycStatus === 'rejected'
+                  ? 'bg-rose-600 text-white'
+                  : kycInfo.kycStatus === 'pending_review'
+                  ? 'bg-amber-500 text-white'
+                  : 'bg-[#1E56E3] text-white'
+              }`}
+            >
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                  Identity &amp; Address Verification
+                </h2>
+                {kycLoading ? (
+                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                    Checking...
+                  </span>
+                ) : kycInfo.kycStatus === 'verified' ? (
+                  <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>Verified</span>
+                  </span>
+                ) : kycInfo.kycStatus === 'rejected' ? (
+                  <span className="text-[10px] font-extrabold text-rose-800 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" />
+                    <span>Action Needed</span>
+                  </span>
+                ) : kycInfo.kycStatus === 'pending_review' ? (
+                  <span className="text-[10px] font-extrabold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    Pending Review
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-extrabold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                    Unverified
+                  </span>
+                )}
+              </div>
+
+              {kycInfo.kycStatus === 'verified' ? (
+                <div className="space-y-1">
+                  <p className="text-xs text-slate-700 font-medium">
+                    Verified as <strong className="text-slate-900">{kycInfo.kycVerifiedName || fullName}</strong>
+                    {kycInfo.kycPanMasked && (
+                      <span className="font-mono text-slate-600"> · PAN {kycInfo.kycPanMasked}</span>
+                    )}
+                    {kycInfo.kycAadhaarLast4 && (
+                      <span className="font-mono text-slate-600"> · Aadhaar XXXX-{kycInfo.kycAadhaarLast4}</span>
+                    )}
+                  </p>
+                  {kycInfo.kycQrSignatureVerified && (
+                    <p className="text-[11px] font-bold text-emerald-700">
+                      ✓ UIDAI Secure QR cryptographic signature verified
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {kycInfo.kycReviewReason
+                    ? kycInfo.kycReviewReason
+                    : 'Verify your PAN, Aadhaar Secure QR, live selfie, and pickup pincode in 60 seconds to unlock instant payouts.'}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {kycInfo.kycStatus !== 'verified' && (
+            <button
+              type="button"
+              onClick={() => setShowKycModal(true)}
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-[0.97]"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>{kycInfo.kycStatus === 'rejected' ? 'Retry Verification (60s)' : 'Verify Identity (60s)'}</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       <form onSubmit={handleInitiateSave} className="space-y-5 md:space-y-8">
         {/* Personal Details */}
@@ -1653,6 +1787,34 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
           </div>
         </div>,
         document.body
+      )}
+
+      {showKycModal && (
+        <KycVerificationModal
+          isOpen={showKycModal}
+          onClose={() => setShowKycModal(false)}
+          user={user}
+          initialAddress={addressData}
+          onVerified={(data) => {
+            setKycInfo((prev) => ({ ...prev, ...data }));
+            if (data?.pickupAddress) {
+              setAddressData((prev) => ({ ...prev, ...data.pickupAddress }));
+            }
+            if (onUpdateUser && data) {
+              onUpdateUser({
+                ...user,
+                kycStatus: data.kycStatus || user?.kycStatus,
+                kycTier: data.kycTier || user?.kycTier,
+                kycVerifiedName: data.kycVerifiedName || user?.kycVerifiedName,
+                kycPanMasked: data.kycPanMasked || user?.kycPanMasked,
+                kycAadhaarLast4: data.kycAadhaarLast4 || user?.kycAadhaarLast4,
+                kycQrSignatureVerified: Boolean(data.kycQrSignatureVerified),
+                kycVerifiedAt: data.kycVerifiedAt || user?.kycVerifiedAt,
+                kycReviewReason: data.kycReviewReason || ''
+              });
+            }
+          }}
+        />
       )}
     </div>
   );

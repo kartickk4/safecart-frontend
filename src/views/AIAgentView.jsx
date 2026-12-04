@@ -1129,7 +1129,7 @@ export default function AIAgentView({ onBack }) {
                   },
                   {
                     title: "RTO Protection",
-                    desc: "₹140 seller relief credit & anti-rejection rules",
+                    desc: "₹40 seller relief credit & anti-rejection rules",
                     icon: Shield,
                     prompt: "Explain RTO protection rules"
                   }
