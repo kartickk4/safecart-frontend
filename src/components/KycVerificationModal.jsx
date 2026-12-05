@@ -67,6 +67,8 @@ export default function KycVerificationModal({
   const [aadhaarNumber, setAadhaarNumber] = useState('');
   const [aadhaarFrontDataUri, setAadhaarFrontDataUri] = useState('');
   const [aadhaarBackDataUri, setAadhaarBackDataUri] = useState('');
+  const [aadhaarPrecheck, setAadhaarPrecheck] = useState(null);
+  const [aadhaarChecking, setAadhaarChecking] = useState(false);
 
   // Step 3: Selfie & Pickup Address
   const [selfieDataUri, setSelfieDataUri] = useState('');
@@ -115,6 +117,70 @@ export default function KycVerificationModal({
     setCameraTarget('pan');
   };
 
+  const runAadhaarPrecheck = async ({ mode, qrRaw, frontUri, backUri, numOverride }) => {
+    setError('');
+    setAadhaarChecking(true);
+    setAadhaarPrecheck(null);
+    try {
+      const cleanedAadhaar = (numOverride !== undefined ? numOverride : aadhaarNumber)
+        .replace(/\D/g, '')
+        .slice(0, 12);
+      const payload =
+        mode === 'qr'
+          ? {
+              aadhaarQrRaw: qrRaw,
+              ...(cleanedAadhaar.length === 12 ? { aadhaarNumber: cleanedAadhaar } : {})
+            }
+          : {
+              ...(cleanedAadhaar.length === 12 ? { aadhaarNumber: cleanedAadhaar } : {}),
+              aadhaarFrontImage: frontUri,
+              aadhaarBackImage: backUri
+            };
+
+      const res = await profileAPI.precheckAadhaar(payload);
+      const data = res?.data || {};
+      if (data.success && data.readable) {
+        setAadhaarPrecheck({
+          status: 'passed',
+          mode,
+          qrSignatureVerified: Boolean(data.qrSignatureVerified),
+          extractedAadhaarMasked: data.extractedAadhaarMasked || '',
+          extractedName: data.extractedName || '',
+          extractedDob: data.extractedDob || '',
+          extractedGender: data.extractedGender || '',
+          extractedAddress: data.extractedAddress || '',
+          instruction: data.instruction || ''
+        });
+        return true;
+      }
+
+      const instruction =
+        data.instruction ||
+        (mode === 'qr'
+          ? 'Could not verify Aadhaar Secure QR code. Please re-scan clearly or use Card Photos.'
+          : 'Aadhaar card photos could not be verified. Please retake clear, glare-free front and back photos.');
+      if (mode === 'qr') setAadhaarQrRaw('');
+      setAadhaarPrecheck({ status: 'failed', mode, instruction });
+      setError(instruction);
+      return false;
+    } catch (err) {
+      const instruction =
+        err.response?.data?.instruction ||
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        (mode === 'qr'
+          ? 'Could not verify Aadhaar Secure QR code. Please re-scan or use Card Photos.'
+          : 'Could not verify Aadhaar card photos. Please retake in clear lighting.');
+      if (mode === 'qr') setAadhaarQrRaw('');
+      setAadhaarPrecheck({ status: 'failed', mode, instruction });
+      setError(instruction);
+      return false;
+    } finally {
+      setAadhaarChecking(false);
+    }
+  };
+
   const handleImageSelected = async (target, file) => {
     if (!file) return;
     setError('');
@@ -135,6 +201,8 @@ export default function KycVerificationModal({
               status: 'passed',
               extractedPanMasked: data.extractedPanMasked || '',
               extractedName: data.extractedName || '',
+              registryFullName: data.registryFullName || '',
+              panRegistryVerified: data.panRegistryVerified === true,
               instruction: data.instruction || ''
             });
           } else {
@@ -158,16 +226,35 @@ export default function KycVerificationModal({
         } finally {
           setPanChecking(false);
         }
-      } else if (target === 'aadhaarFront') setAadhaarFrontDataUri(dataUri);
-      else if (target === 'aadhaarBack') setAadhaarBackDataUri(dataUri);
-      else if (target === 'selfie') setSelfieDataUri(dataUri);
+      } else if (target === 'aadhaarFront') {
+        setAadhaarFrontDataUri(dataUri);
+        setAadhaarPrecheck(null);
+        if (aadhaarBackDataUri) {
+          await runAadhaarPrecheck({
+            mode: 'photo',
+            frontUri: dataUri,
+            backUri: aadhaarBackDataUri
+          });
+        }
+      } else if (target === 'aadhaarBack') {
+        setAadhaarBackDataUri(dataUri);
+        setAadhaarPrecheck(null);
+        if (aadhaarFrontDataUri) {
+          await runAadhaarPrecheck({
+            mode: 'photo',
+            frontUri: aadhaarFrontDataUri,
+            backUri: dataUri
+          });
+        }
+      } else if (target === 'selfie') setSelfieDataUri(dataUri);
     } catch (err) {
       setPanChecking(false);
+      setAadhaarChecking(false);
       setError(err.message || 'Could not process image. Please try again.');
     }
   };
 
-  const handleQrSuccess = (parsed) => {
+  const handleQrSuccess = async (parsed) => {
     const raw = (parsed?.rawText || parsed?.token || '').trim();
     if (!raw || raw.length < 20) {
       setError('Scanned QR does not look like an Aadhaar Secure QR code. Please scan the large QR on your e-Aadhaar or PVC card, or use Card Photos.');
@@ -175,9 +262,10 @@ export default function KycVerificationModal({
     }
     setError('');
     setAadhaarQrRaw(raw);
+    await runAadhaarPrecheck({ mode: 'qr', qrRaw: raw });
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     setError('');
     if (step === 1) {
       if (panChecking) {
@@ -196,15 +284,38 @@ export default function KycVerificationModal({
       }
       setStep(2);
     } else if (step === 2) {
+      if (aadhaarChecking) {
+        return;
+      }
       if (aadhaarMode === 'qr') {
         if (!aadhaarQrRaw) {
           setError('Please scan your Aadhaar Secure QR code, or switch to Card Photos for older cards.');
           return;
         }
+        if (aadhaarPrecheck?.status !== 'passed' || aadhaarPrecheck?.mode !== 'qr') {
+          const ok = await runAadhaarPrecheck({ mode: 'qr', qrRaw: aadhaarQrRaw });
+          if (!ok) return;
+        }
       } else {
         if (!aadhaarFrontDataUri || !aadhaarBackDataUri) {
           setError('Please capture both front and back photos of your Aadhaar card.');
           return;
+        }
+        if (aadhaarPrecheck?.status !== 'passed' || aadhaarPrecheck?.mode !== 'photo') {
+          if (!aadhaarPrecheck || aadhaarPrecheck.mode !== 'photo') {
+            const ok = await runAadhaarPrecheck({
+              mode: 'photo',
+              frontUri: aadhaarFrontDataUri,
+              backUri: aadhaarBackDataUri
+            });
+            if (!ok) return;
+          } else {
+            setError(
+              aadhaarPrecheck.instruction ||
+                'Aadhaar card photos could not be verified. Please retake clear front and back photos.'
+            );
+            return;
+          }
         }
       }
       setStep(3);
@@ -298,6 +409,69 @@ export default function KycVerificationModal({
   };
 
   const camConfig = getCameraConfig();
+
+  const renderAadhaarDetailsCard = () => (
+    <div className="rounded-xl bg-white border border-emerald-200/80 p-3 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Verified Aadhaar Details</span>
+        </span>
+        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+          {aadhaarPrecheck.qrSignatureVerified
+            ? 'QR Signature Verified'
+            : aadhaarPrecheck.mode === 'qr'
+            ? 'QR Decoded'
+            : 'Card OCR Verified'}
+        </span>
+      </div>
+
+      <div className="space-y-1.5 text-xs border-t border-slate-100 pt-2">
+        {aadhaarPrecheck.extractedAadhaarMasked && (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500 font-medium">Aadhaar Number</span>
+            <span className="font-mono font-bold text-slate-900 tabular-nums">
+              {aadhaarPrecheck.extractedAadhaarMasked}
+            </span>
+          </div>
+        )}
+        {aadhaarPrecheck.extractedName && (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500 font-medium shrink-0">Name</span>
+            <span className="font-bold text-slate-900 text-right truncate">
+              {aadhaarPrecheck.extractedName}
+            </span>
+          </div>
+        )}
+        {aadhaarPrecheck.extractedDob && (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500 font-medium">Date of Birth</span>
+            <span className="font-semibold text-slate-900 tabular-nums">
+              {aadhaarPrecheck.extractedDob}
+            </span>
+          </div>
+        )}
+        {aadhaarPrecheck.extractedGender && (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-slate-500 font-medium">Gender</span>
+            <span className="font-semibold text-slate-900">{aadhaarPrecheck.extractedGender}</span>
+          </div>
+        )}
+        {aadhaarPrecheck.extractedAddress && (
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-slate-500 font-medium shrink-0">Address</span>
+            <span className="font-medium text-slate-800 text-right leading-snug">
+              {aadhaarPrecheck.extractedAddress}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <p className="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 border border-emerald-100 rounded-lg px-2.5 py-2 leading-relaxed">
+        Please confirm your Aadhaar details above are correct, then click <strong>Continue to Selfie &amp; Address</strong> below.
+      </p>
+    </div>
+  );
 
   const stepsMeta = [
     { id: 1, label: 'PAN Card' },
@@ -456,29 +630,58 @@ export default function KycVerificationModal({
                     </div>
                   </div>
                 ) : panImageDataUri && panPrecheck?.status === 'passed' ? (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3 space-y-3">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3.5 space-y-3">
                     <div className="relative aspect-16/10 rounded-xl overflow-hidden bg-slate-900">
                       <img src={panImageDataUri} alt="Captured PAN card" className="w-full h-full object-contain" />
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>PAN photo verified &amp; ready</span>
+
+                    <div className="rounded-xl bg-white border border-emerald-200/80 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Verified PAN Details</span>
                         </span>
-                        {(panPrecheck.extractedPanMasked || panPrecheck.extractedName) && (
-                          <p className="text-[11px] text-emerald-700/80 truncate mt-0.5">
-                            {[panPrecheck.extractedPanMasked, panPrecheck.extractedName].filter(Boolean).join(' · ')}
-                          </p>
+                        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+                          {panPrecheck.panRegistryVerified ? 'Income Tax / NSDL Verified' : 'OCR Matched'}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs border-t border-slate-100 pt-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-slate-500 font-medium">PAN Number</span>
+                          <span className="font-mono font-bold text-slate-900 tabular-nums">
+                            {panPrecheck.extractedPanMasked || `${panNormalized.slice(0, 2)}XXXXXX${panNormalized.slice(-2)}`}
+                          </span>
+                        </div>
+                        {(panPrecheck.registryFullName || panPrecheck.extractedName) && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-slate-500 font-medium shrink-0">Name on PAN</span>
+                            <span className="font-bold text-slate-900 text-right truncate">
+                              {panPrecheck.registryFullName || panPrecheck.extractedName}
+                            </span>
+                          </div>
+                        )}
+                        {panPrecheck.panRegistryVerified && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-slate-500 font-medium">NSDL / Income Tax</span>
+                            <span className="font-bold text-emerald-700">Verified</span>
+                          </div>
                         )}
                       </div>
+
+                      <p className="text-[11px] font-semibold text-emerald-800 bg-emerald-50/70 border border-emerald-100 rounded-lg px-2.5 py-2 leading-relaxed">
+                        Please confirm your PAN details above are correct, then click <strong>Continue to Aadhaar</strong> below.
+                      </p>
+                    </div>
+
+                    <div className="flex justify-end">
                       <button
                         type="button"
                         onClick={openPanCamera}
                         className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition shrink-0"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Retake</span>
+                        <span>Retake PAN Photo</span>
                       </button>
                     </div>
                   </div>
@@ -559,39 +762,55 @@ export default function KycVerificationModal({
                     </p>
                   </div>
 
-                  {aadhaarQrRaw ? (
-                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-emerald-900">Aadhaar Secure QR Captured</p>
-                          <p className="text-[11px] text-emerald-700 font-mono truncate">
-                            Signed payload · {aadhaarQrRaw.length} chars ready
-                          </p>
-                        </div>
+                  {aadhaarChecking ? (
+                    <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5 flex items-center justify-center gap-3">
+                      <RefreshCw className="w-5 h-5 text-[#1E56E3] animate-spin shrink-0" />
+                      <div>
+                        <p className="text-xs font-extrabold text-slate-900">Verifying Aadhaar Secure QR...</p>
+                        <p className="text-[11px] text-slate-500">Checking UIDAI cryptographic signature &amp; decoding details</p>
                       </div>
+                    </div>
+                  ) : aadhaarQrRaw && aadhaarPrecheck?.status === 'passed' && aadhaarPrecheck?.mode === 'qr' ? (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3.5 space-y-3">
+                      {renderAadhaarDetailsCard()}
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setShowQrScanner(true)}
+                          className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition shrink-0"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Re-scan QR</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {aadhaarPrecheck?.status === 'failed' && aadhaarPrecheck?.mode === 'qr' && aadhaarPrecheck.instruction && (
+                        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
+                          <p className="font-extrabold">Re-scan Required</p>
+                          <p className="text-[11px] leading-relaxed">{aadhaarPrecheck.instruction}</p>
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={() => setShowQrScanner(true)}
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-100/50 transition cursor-pointer shrink-0 active:scale-95"
+                        className="w-full min-h-[120px] p-5 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/40 hover:bg-blue-50 hover:border-[#1E56E3] transition flex flex-col items-center justify-center gap-2.5 cursor-pointer active:scale-[0.99]"
                       >
-                        Re-scan
+                        <div className="w-12 h-12 rounded-2xl bg-[#1E56E3] text-white flex items-center justify-center shadow-sm shadow-blue-600/20">
+                          <QrCode className="w-6 h-6" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs font-extrabold text-slate-900">
+                            {aadhaarPrecheck?.status === 'failed' && aadhaarPrecheck?.mode === 'qr'
+                              ? 'Re-scan Aadhaar Secure QR Code'
+                              : 'Scan Aadhaar Secure QR Code'}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">Snap a photo of the QR or upload e-Aadhaar QR image</p>
+                        </div>
                       </button>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowQrScanner(true)}
-                      className="w-full min-h-[120px] p-5 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/40 hover:bg-blue-50 hover:border-[#1E56E3] transition flex flex-col items-center justify-center gap-2.5 cursor-pointer active:scale-[0.99]"
-                    >
-                      <div className="w-12 h-12 rounded-2xl bg-[#1E56E3] text-white flex items-center justify-center shadow-sm shadow-blue-600/20">
-                        <QrCode className="w-6 h-6" />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-xs font-extrabold text-slate-900">Scan Aadhaar Secure QR Code</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Snap a photo of the QR or upload e-Aadhaar QR image</p>
-                      </div>
-                    </button>
                   )}
                 </div>
               ) : (
@@ -610,7 +829,10 @@ export default function KycVerificationModal({
                       maxLength={12}
                       placeholder="12 digits (e.g. 234567890123)"
                       value={aadhaarNumber}
-                      onChange={(e) => setAadhaarNumber(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                      onChange={(e) => {
+                        setAadhaarNumber(e.target.value.replace(/\D/g, '').slice(0, 12));
+                        if (aadhaarPrecheck?.mode === 'photo') setAadhaarPrecheck(null);
+                      }}
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold tracking-wider text-slate-900 focus:bg-white focus:border-[#1E56E3] focus:outline-none"
                     />
                   </div>
@@ -677,6 +899,39 @@ export default function KycVerificationModal({
                       )}
                     </div>
                   </div>
+
+                  {aadhaarChecking ? (
+                    <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 flex items-center justify-center gap-3">
+                      <RefreshCw className="w-5 h-5 text-[#1E56E3] animate-spin shrink-0" />
+                      <div>
+                        <p className="text-xs font-extrabold text-slate-900">Verifying Aadhaar Card Photos...</p>
+                        <p className="text-[11px] text-slate-500">Extracting and validating Aadhaar details</p>
+                      </div>
+                    </div>
+                  ) : aadhaarFrontDataUri && aadhaarBackDataUri && aadhaarPrecheck?.status === 'passed' && aadhaarPrecheck?.mode === 'photo' ? (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3.5 space-y-2.5">
+                      {renderAadhaarDetailsCard()}
+                    </div>
+                  ) : aadhaarPrecheck?.status === 'failed' && aadhaarPrecheck?.mode === 'photo' && aadhaarPrecheck.instruction ? (
+                    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
+                      <p className="font-extrabold">Retake Required</p>
+                      <p className="text-[11px] leading-relaxed">{aadhaarPrecheck.instruction}</p>
+                    </div>
+                  ) : aadhaarFrontDataUri && aadhaarBackDataUri ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAadhaarPrecheck({
+                          mode: 'photo',
+                          frontUri: aadhaarFrontDataUri,
+                          backUri: aadhaarBackDataUri
+                        })
+                      }
+                      className="w-full min-h-[44px] rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-[#1E56E3] hover:bg-blue-100/70 transition cursor-pointer"
+                    >
+                      Verify Aadhaar Card Details
+                    </button>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -899,10 +1154,11 @@ export default function KycVerificationModal({
               </button>
               <button
                 type="button"
+                disabled={aadhaarChecking}
                 onClick={handleNextStep}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer active:scale-[0.97]"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.97]"
               >
-                <span>Continue to Selfie</span>
+                <span>{aadhaarChecking ? 'Verifying Aadhaar...' : 'Continue to Selfie & Address'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </>
