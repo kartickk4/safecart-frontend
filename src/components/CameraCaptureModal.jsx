@@ -123,16 +123,16 @@ function analyzeCardFrame(ctx, w, h) {
   }
   const stdDev = Math.sqrt(varSum / total);
 
-  // Laplacian sharpness & border-strip edge framing
+  // Laplacian sharpness & directional border-strip rectangular card framing
   let lapSum = 0;
   let lapCount = 0;
   const bx = Math.max(2, Math.floor(w * 0.08));
   const by = Math.max(2, Math.floor(h * 0.08));
 
-  let topEdge = 0, topN = 0;
-  let botEdge = 0, botN = 0;
-  let leftEdge = 0, leftN = 0;
-  let rightEdge = 0, rightN = 0;
+  let topDy = 0, topDx = 0, topN = 0;
+  let botDy = 0, botDx = 0, botN = 0;
+  let leftDx = 0, leftDy = 0, leftN = 0;
+  let rightDx = 0, rightDy = 0, rightN = 0;
 
   for (let y = 1; y < h - 1; y += 1) {
     const row = y * w;
@@ -142,27 +142,28 @@ function analyzeCardFrame(ctx, w, h) {
       lapSum += lap;
       lapCount += 1;
 
-      const grad = Math.abs(gray[idx + 1] - gray[idx - 1]) + Math.abs(gray[idx + w] - gray[idx - w]);
-      if (y <= by) { topEdge += grad; topN += 1; }
-      if (y >= h - 1 - by) { botEdge += grad; botN += 1; }
-      if (x <= bx) { leftEdge += grad; leftN += 1; }
-      if (x >= w - 1 - bx) { rightEdge += grad; rightN += 1; }
+      const dx = Math.abs(gray[idx + 1] - gray[idx - 1]);
+      const dy = Math.abs(gray[idx + w] - gray[idx - w]);
+      if (y <= by) { topDy += dy; topDx += dx; topN += 1; }
+      if (y >= h - 1 - by) { botDy += dy; botDx += dx; botN += 1; }
+      if (x <= bx) { leftDx += dx; leftDy += dy; leftN += 1; }
+      if (x >= w - 1 - bx) { rightDx += dx; rightDy += dy; rightN += 1; }
     }
   }
 
   const lapMean = lapCount > 0 ? lapSum / lapCount : 0;
-  const edgeThreshold = 7;
-  const edgesDetected = [
-    topN > 0 && topEdge / topN > edgeThreshold,
-    botN > 0 && botEdge / botN > edgeThreshold,
-    leftN > 0 && leftEdge / leftN > edgeThreshold,
-    rightN > 0 && rightEdge / rightN > edgeThreshold
-  ].filter(Boolean).length;
+  const edgeMin = 8.5;
+  const dirRatio = 1.1;
+  const hasTop = topN > 0 && (topDy / topN) > edgeMin && (topDy / Math.max(1, topDx)) > dirRatio;
+  const hasBottom = botN > 0 && (botDy / botN) > edgeMin && (botDy / Math.max(1, botDx)) > dirRatio;
+  const hasLeft = leftN > 0 && (leftDx / leftN) > edgeMin && (leftDx / Math.max(1, leftDy)) > dirRatio;
+  const hasRight = rightN > 0 && (rightDx / rightN) > edgeMin && (rightDx / Math.max(1, rightDy)) > dirRatio;
+  const edgesDetected = [hasTop, hasBottom, hasLeft, hasRight].filter(Boolean).length;
 
   if (avgLum < 55) return 'dark';
   if (glareRatio > 0.08 || avgLum > 225) return 'glare';
-  if (stdDev < 18 || edgesDetected < 3) return 'align';
-  if (lapMean < 6.0) return 'blurry';
+  if (stdDev < 18 || edgesDetected < 4) return 'align';
+  if (lapMean < 7.5) return 'blurry';
   return 'ready';
 }
 
