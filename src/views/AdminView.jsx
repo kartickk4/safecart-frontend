@@ -174,7 +174,7 @@ export default function AdminView({ user, onBackToApp }) {
   const [pendingKycReviews, setPendingKycReviews] = useState([]);
   const [selectedKycReview, setSelectedKycReview] = useState(null);
   const [isKycReviewModalOpen, setIsKycReviewModalOpen] = useState(false);
-  const [kycDocUrls, setKycDocUrls] = useState({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+  const [kycDocUrls, setKycDocUrls] = useState({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
   const [kycDocLoading, setKycDocLoading] = useState(false);
   const [kycDocError, setKycDocError] = useState('');
   const [kycRejectReason, setKycRejectReason] = useState('');
@@ -2944,14 +2944,14 @@ export default function AdminView({ user, onBackToApp }) {
                                 Object.values(kycDocUrls).forEach((u) => {
                                   if (u) URL.revokeObjectURL(u);
                                 });
-                                setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                                setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
                                 setSelectedKycReview(item);
                                 setKycRejectReason('');
                                 setKycDocError('');
                                 setIsKycReviewModalOpen(true);
                                 setKycDocLoading(true);
                                 try {
-                                  const fields = ['panDocKey', 'businessDocKey', 'bankDocKey'].filter(
+                                  const fields = ['panDocKey', 'businessDocKey', 'bankDocKey', 'selfieDocKey'].filter(
                                     (f) => Boolean(item.kycFullDocs?.[f])
                                   );
                                   const results = await Promise.all(
@@ -2960,7 +2960,7 @@ export default function AdminView({ user, onBackToApp }) {
                                       return [f, URL.createObjectURL(res.data)];
                                     })
                                   );
-                                  const nextUrls = { panDocKey: null, businessDocKey: null, bankDocKey: null };
+                                  const nextUrls = { panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null };
                                   results.forEach(([f, url]) => {
                                     nextUrls[f] = url;
                                   });
@@ -4348,7 +4348,7 @@ export default function AdminView({ user, onBackToApp }) {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { key: 'panDocKey', label: '1. PAN Card Photo' },
                   {
@@ -4360,6 +4360,7 @@ export default function AdminView({ user, onBackToApp }) {
                       : '2. Business Proof',
                   },
                   { key: 'bankDocKey', label: '3. Bank Passbook / Cheque' },
+                  { key: 'selfieDocKey', label: '4. Live Face Selfie' },
                 ].map(({ key, label }) => {
                   const imgUrl = kycDocUrls[key];
                   return (

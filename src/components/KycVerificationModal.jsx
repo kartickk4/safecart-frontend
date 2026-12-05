@@ -93,9 +93,10 @@ export default function KycVerificationModal({
   const [businessDocType, setBusinessDocType] = useState('udyam');
   const [businessDocImage, setBusinessDocImage] = useState('');
   const [bankDocImage, setBankDocImage] = useState('');
+  const [fullSelfieImage, setFullSelfieImage] = useState('');
 
   // Sub-modals & UI states
-  const [cameraTarget, setCameraTarget] = useState(null); // null | 'pan' | 'aadhaarFront' | 'aadhaarBack' | 'selfie' | 'fullPan' | 'fullBusiness' | 'fullBank'
+  const [cameraTarget, setCameraTarget] = useState(null); // null | 'pan' | 'aadhaarFront' | 'aadhaarBack' | 'selfie' | 'fullPan' | 'fullBusiness' | 'fullBank' | 'fullSelfie'
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(() =>
@@ -271,6 +272,8 @@ export default function KycVerificationModal({
         setBusinessDocImage(dataUri);
       } else if (target === 'fullBank') {
         setBankDocImage(dataUri);
+      } else if (target === 'fullSelfie') {
+        setFullSelfieImage(dataUri);
       }
     } catch (err) {
       setPanChecking(false);
@@ -428,6 +431,10 @@ export default function KycVerificationModal({
       setError('Please capture or upload your Bank Passbook front page or Cancelled Cheque.');
       return;
     }
+    if (!fullSelfieImage) {
+      setError('Please capture a live face selfie to complete Normal KYC.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -438,7 +445,8 @@ export default function KycVerificationModal({
         panDocImage,
         businessDocType,
         businessDocImage,
-        bankDocImage
+        bankDocImage,
+        selfieDocImage: fullSelfieImage
       });
       const data = res.data || {};
       const merged = {
@@ -497,6 +505,11 @@ export default function KycVerificationModal({
         return {
           title: 'Capture Bank Passbook / Cheque',
           subtitle: 'Ensure account holder name, account number, and IFSC are clear'
+        };
+      case 'fullSelfie':
+        return {
+          title: 'Capture Live Face Selfie',
+          subtitle: 'Center your face clearly in good lighting for identity matching'
         };
       default:
         return { title: 'Take Photo', subtitle: 'Position clearly in frame' };
@@ -830,7 +843,7 @@ export default function KycVerificationModal({
                     <span className="font-extrabold text-slate-900">What We Store: </span>
                     <span>
                       Masked PAN, Aadhaar last-4 digits &amp; cryptographic hashes only —{' '}
-                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence &amp; Bank Passbook photos are stored only for Normal KYC admin review.
+                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence, Bank Passbook &amp; Live Selfie photos are stored only for Normal KYC admin review.
                     </span>
                   </div>
                   <div>
@@ -1333,6 +1346,58 @@ export default function KycVerificationModal({
                 onClear: () => setBankDocImage(''),
                 icon: Landmark
               })}
+
+              {/* 4. Live Face Selfie (strict live camera only) */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2">
+                    <UserCheck className="w-4 h-4 text-[#1E56E3] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900">4. Live Face Selfie (Required)</p>
+                      <p className="text-[11px] text-slate-500">
+                        Live camera selfie so Admin can match your face with your PAN card
+                      </p>
+                    </div>
+                  </div>
+                  {fullSelfieImage && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                </div>
+
+                {fullSelfieImage ? (
+                  <div className="space-y-2">
+                    <img
+                      src={fullSelfieImage}
+                      alt="Live face selfie preview"
+                      className="w-full h-32 object-cover rounded-xl bg-slate-900 border border-slate-200"
+                    />
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFullSelfieImage('')}
+                        className="min-h-[36px] px-3 py-1 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCameraTarget('fullSelfie')}
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Retake Selfie</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCameraTarget('fullSelfie')}
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Capture Live Selfie</span>
+                  </button>
+                )}
+              </div>
             </form>
           )}
 
@@ -1682,8 +1747,8 @@ export default function KycVerificationModal({
         title={camConfig.title}
         subtitle={camConfig.subtitle}
         strictLiveOnly={!isDocSlotTarget(cameraTarget)}
-        guideMode={cameraTarget === 'selfie' ? 'selfie' : 'card'}
-        defaultFacingMode={cameraTarget === 'selfie' ? 'user' : 'environment'}
+        guideMode={cameraTarget === 'selfie' || cameraTarget === 'fullSelfie' ? 'selfie' : 'card'}
+        defaultFacingMode={cameraTarget === 'selfie' || cameraTarget === 'fullSelfie' ? 'user' : 'environment'}
       />
     </div>
   );
