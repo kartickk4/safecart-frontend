@@ -52,6 +52,13 @@ import { TAB_ROUTES, TAB_TITLES, TAB_DESCRIPTIONS, getTabFromLocation } from './
 const DEFAULT_META_TITLE = 'SecureKaro — Logistics Aggregator & Shipping Software';
 const DEFAULT_META_DESC = 'SecureKaro is a trusted B2C courier booking, shipping aggregator, and parcel delivery verification platform.';
 
+const isUnverifiedGoogleSignupUser = (u) => {
+  if (!u || typeof u !== 'object') return false;
+  if (u.requiresPhoneVerification === true) return true;
+  if (u.googleId && (!u.phone || u.isPhoneVerified !== true)) return true;
+  return false;
+};
+
 function syncSeoMeta(tab) {
   if (typeof document === 'undefined') return;
   const title = TAB_TITLES[tab] || DEFAULT_META_TITLE;
@@ -139,6 +146,11 @@ export default function App() {
     try {
       const cached = localStorage.getItem('securekaro_user');
       const parsed = cached ? JSON.parse(cached) : null;
+      if (parsed && isUnverifiedGoogleSignupUser(parsed)) {
+        localStorage.removeItem('securekaro_user');
+        localStorage.removeItem('securekaro_token');
+        return null;
+      }
       const savedRole = localStorage.getItem('securekaro_active_role');
       if (parsed && savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
         parsed.activeRole = savedRole;
@@ -497,13 +509,32 @@ export default function App() {
 
     try {
       // 8-second timeout guard to prevent freezing if Render backend is sleeping
-      const res = await Promise.race([
-        profileAPI.getProfile(),
+      const [meRes, res] = await Promise.race([
+        Promise.all([
+          authAPI.getMe().catch((e) => {
+            if (e?.response?.status === 401 || e?.response?.status === 403) throw e;
+            return null;
+          }),
+          profileAPI.getProfile()
+        ]),
         new Promise((_, reject) => setTimeout(() => reject(new Error('AUTH_TIMEOUT')), 8000))
       ]);
 
-      const savedRole = localStorage.getItem('securekaro_active_role');
+      const meUser = meRes?.data?.user || meRes?.data;
       const loadedUser = res.data;
+      if (isUnverifiedGoogleSignupUser(meUser) || isUnverifiedGoogleSignupUser(loadedUser)) {
+        try { await authAPI.logout(); } catch (_) { }
+        clearAgentSessionData();
+        localStorage.removeItem('securekaro_token');
+        localStorage.removeItem('securekaro_user');
+        clearApiCache();
+        setServerVerifiedAdmin(false);
+        setUser(null);
+        setCurrentTab('login', { replace: true });
+        return;
+      }
+
+      const savedRole = localStorage.getItem('securekaro_active_role');
       if (savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
         loadedUser.activeRole = savedRole;
         loadedUser.role = savedRole;
@@ -522,9 +553,13 @@ export default function App() {
       setServerVerifiedAdmin(false);
       // Only clear credentials if explicitly rejected as 401/403 Unauthorized
       if (err.response?.status === 401 || err.response?.status === 403) {
+        if (err.response?.data?.requiresPhoneVerification) {
+          authAPI.logout().catch(() => { });
+        }
         clearAgentSessionData();
         localStorage.removeItem('securekaro_token');
         localStorage.removeItem('securekaro_user');
+        clearApiCache();
         setUser(null);
         setCurrentTab('login', { replace: true });
       }
@@ -546,6 +581,16 @@ export default function App() {
   }, []);
 
   const handleAuthSuccess = async (userData, newUserFlag) => {
+    if (isUnverifiedGoogleSignupUser(userData)) {
+      authAPI.logout().catch(() => { });
+      clearAgentSessionData();
+      localStorage.removeItem('securekaro_token');
+      localStorage.removeItem('securekaro_user');
+      clearApiCache();
+      setUser(null);
+      setCurrentTab('login', { replace: true });
+      return;
+    }
     clearAgentSessionData();
     try {
       const prevUserRaw = localStorage.getItem('securekaro_user');
@@ -1012,8 +1057,8 @@ export default function App() {
     );
   }
 
-  // Render Authentication View if no active session
-  if (!user) {
+  // Render Authentication View if no active session or if Google phone verification is still pending
+  if (!user || isUnverifiedGoogleSignupUser(user)) {
     return (
       <AuthView
         initialMode={currentTab === 'register' ? 'register' : 'login'}

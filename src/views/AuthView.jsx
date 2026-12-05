@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare } from 'lucide-react';
-import { authAPI, profileAPI } from '../services/api';
+import { authAPI, profileAPI, clearApiCache } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
 import { validateEmail, validatePincode, sanitizePincode } from '../utils/validators';
 const LegalComplianceView = React.lazy(() => import('./LegalComplianceView'));
@@ -328,6 +328,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         fullName: googleUser.displayName || googleUser.email.split('@')[0],
         avatarUrl: googleUser.photoURL || '',
         googleId: googleUser.uid,
+        isSignUp: Boolean(isSignUp),
         referralCode: referralCode || undefined,
         agreedToDpdpConsent: Boolean(agreedToDpdpConsent),
         is18Plus: Boolean(agreedToDpdpConsent),
@@ -352,7 +353,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
       if (wakeTimer) clearTimeout(wakeTimer);
 
-      const { accessToken, user, isNewUser } = res.data;
+      const { accessToken, user, isNewUser, requiresPhoneVerification } = res.data;
       if (accessToken) {
         localStorage.setItem('securekaro_token', accessToken);
       }
@@ -362,8 +363,15 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       setGoogleLoading(false);
       setGoogleLoadingMsg('');
 
-      // If user is newly created or missing phone number, prompt for SMS OTP Phone Verification
-      if (isNewUser || !user.phone) {
+      const needsPhoneVerification = Boolean(
+        requiresPhoneVerification ||
+        user?.requiresPhoneVerification ||
+        !user?.phone ||
+        user?.isPhoneVerified !== true
+      );
+
+      // If user is newly created or missing verified phone number, prompt for SMS OTP Phone Verification
+      if (needsPhoneVerification) {
         setGoogleProfileData({
           fullName: user.fullName || googleUser.displayName || googleUser.email.split('@')[0],
           phone: user.phone || ''
@@ -378,7 +386,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       }
     } catch (err) {
       console.error('Google Sign-In Error:', err);
-      if (err.response?.data?.requiresDpdpConsent) {
+      if (err.response?.data?.requiresDpdpConsent && isSignUp) {
         setIsSignUp(true);
       }
       setError(err.response?.data?.error || err.message || 'Google Sign-In failed. Please try again.');
@@ -462,6 +470,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
     try {
       // 1. Verify SMS OTP Code
+      let verifyUser = null;
       if (window.googleConfirmationResult) {
         try {
           await window.googleConfirmationResult.confirm(code);
@@ -472,7 +481,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         }
       } else {
         try {
-          await authAPI.verifyOtp({ phone: formattedPhone, code, purpose: 'verification' });
+          const verifyRes = await authAPI.verifyOtp({ phone: formattedPhone, code, purpose: 'verification' });
+          if (verifyRes.data?.accessToken) {
+            localStorage.setItem('securekaro_token', verifyRes.data.accessToken);
+          }
+          verifyUser = verifyRes.data?.user || null;
         } catch (vErr) {
 
           setGoogleProfileErr(vErr.response?.data?.error || 'Invalid or expired SMS verification code.');
@@ -493,7 +506,12 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         localStorage.setItem('securekaro_token', res.data.accessToken);
       }
 
-      const updatedUser = res.data;
+      const updatedUser = {
+        ...(verifyUser || {}),
+        ...(res.data || {}),
+        isPhoneVerified: true,
+        requiresPhoneVerification: false
+      };
       updatedUser.activeRole = updatedUser.role || 'User';
 
       setShowGoogleFirstTimeModal(false);
@@ -504,6 +522,23 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
     } finally {
       setGoogleProfileLoading(false);
     }
+  };
+
+  const handleCancelGooglePhoneVerification = async () => {
+    setShowGoogleFirstTimeModal(false);
+    setGoogleStep(1);
+    setGoogleOtpCode('');
+    setGoogleProfileErr('');
+    setGoogleResendMsg('');
+    setGoogleDebugOtp('');
+    setPendingUser(null);
+    try {
+      await authAPI.logout();
+    } catch (_) { }
+    localStorage.removeItem('securekaro_token');
+    localStorage.removeItem('securekaro_user');
+    clearApiCache();
+    setError('Phone verification is required to complete Google signup. Please sign in again and verify your mobile number.');
   };
 
   const setupRecaptcha = () => {
@@ -2031,18 +2066,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-100 space-y-6 relative">
             <button
               type="button"
-              onClick={() => {
-                setShowGoogleFirstTimeModal(false);
-                if (pendingUser) {
-                  if (!pendingUser.role || pendingUser.role === 'User') {
-                    triggerRoleModal(pendingUser, isSignUp);
-                  } else {
-                    onAuthSuccess(pendingUser, isSignUp);
-                  }
-                }
-              }}
+              onClick={handleCancelGooglePhoneVerification}
               className="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              title="Close and continue"
+              title="Cancel and return to sign in"
+              aria-label="Cancel phone verification"
             >
               <X className="w-5 h-5" />
             </button>
@@ -2208,19 +2235,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             <div className="text-center pt-2">
               <button
                 type="button"
-                onClick={() => {
-                  setShowGoogleFirstTimeModal(false);
-                  if (pendingUser) {
-                    if (!pendingUser.role || pendingUser.role === 'User') {
-                      triggerRoleModal(pendingUser, isSignUp);
-                    } else {
-                      onAuthSuccess(pendingUser, isSignUp);
-                    }
-                  }
-                }}
-                className="text-xs text-slate-400 hover:text-[#1E56E3] font-semibold transition cursor-pointer"
+                onClick={handleCancelGooglePhoneVerification}
+                className="text-xs text-slate-500 hover:text-rose-600 font-semibold transition cursor-pointer"
               >
-                Skip for now &amp; continue to dashboard →
+                ← Back to Sign In (Cancel Verification)
               </button>
             </div>
           </div>

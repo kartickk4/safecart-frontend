@@ -265,6 +265,8 @@ export const authAPI = {
   resetPassword: (email, code, newPassword, role) => api.post('/auth/reset-password', typeof email === 'object' ? { ...email, role: email.role || role || 'Receiver' } : { email, code, newPassword, role: role || 'Receiver' }),
   googleLogin: (data, config = {}) => api.post('/auth/google', data, { timeout: 90000, ...config }),
   googleAuth: (data, config = {}) => api.post('/auth/google', data, { timeout: 90000, ...config }),
+  getMe: () => api.get('/auth/me'),
+  logout: () => api.post('/auth/logout'),
   switchRole: (targetRole) => { clearApiCache(); return api.post('/auth/switch-role', { targetRole }); },
 };
 
