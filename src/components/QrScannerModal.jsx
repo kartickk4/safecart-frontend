@@ -6,7 +6,8 @@ import {
   RefreshCw, Image, ArrowRight, Smartphone, FileText
 } from 'lucide-react';
 
-export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
+export default function QrScannerModal({ isOpen, onClose, onScanSuccess, mode = 'delivery' }) {
+  const isKyc = mode === 'kyc';
   const [activeTab, setActiveTab] = useState('file'); // 'file' | 'manual'
   const [manualCode, setManualCode] = useState('');
   const [manualError, setManualError] = useState('');
@@ -204,13 +205,15 @@ export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
             </div>
             <div className="min-w-0">
               <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Verify In-Box QR Code</span>
+                <span>{isKyc ? 'Scan Aadhaar QR Code' : 'Verify In-Box QR Code'}</span>
                 <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
-                  Receiver Sign-Off
+                  {isKyc ? 'UIDAI Secure QR' : 'Receiver Sign-Off'}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 font-medium truncate">
-                Verify parcel inside the box to confirm delivery
+                {isKyc
+                  ? 'Scan the large QR code on your e-Aadhaar or PVC card'
+                  : 'Verify parcel inside the box to confirm delivery'}
               </p>
             </div>
           </div>
@@ -225,32 +228,34 @@ export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
         </div>
 
         {/* Tab Selection */}
-        <div className="flex border-b border-slate-100 bg-slate-50/80 p-1.5 gap-1 text-xs font-bold text-slate-600 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('file')}
-            className={`flex-1 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'file'
-                ? 'bg-white text-[#1E56E3] shadow-xs font-black'
-                : 'hover:text-slate-900'
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5" />
-            <span>Snap Photo</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('manual')}
-            className={`flex-1 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'manual'
-                ? 'bg-white text-[#1E56E3] shadow-xs font-black'
-                : 'hover:text-slate-900'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Manual Code</span>
-          </button>
-        </div>
+        {!isKyc && (
+          <div className="flex border-b border-slate-100 bg-slate-50/80 p-1.5 gap-1 text-xs font-bold text-slate-600 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('file')}
+              className={`flex-1 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeTab === 'file'
+                  ? 'bg-white text-[#1E56E3] shadow-xs font-black'
+                  : 'hover:text-slate-900'
+              }`}
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Snap Photo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('manual')}
+              className={`flex-1 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeTab === 'manual'
+                  ? 'bg-white text-[#1E56E3] shadow-xs font-black'
+                  : 'hover:text-slate-900'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Manual Code</span>
+            </button>
+          </div>
+        )}
 
         {/* Modal Body */}
         <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
@@ -281,7 +286,9 @@ export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
                       <span>📸 Snap Photo with Phone Camera</span>
                     </p>
                     <p className="text-[11px] text-slate-500 mt-1 max-w-xs mx-auto">
-                      Opens your phone's native camera immediately to snap the QR code slip inside your parcel.
+                      {isKyc
+                        ? 'Opens your phone camera to snap the large QR code on your Aadhaar card.'
+                        : "Opens your phone's native camera immediately to snap the QR code slip inside your parcel."}
                     </p>
                   </div>
                   <span className="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -329,7 +336,10 @@ export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
               )}
 
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-medium">
-                💡 <strong>Tip:</strong> If the QR code is printed on the in-box slip, snapping a quick photo with your phone camera works instantly.
+                💡 <strong>Tip:</strong>{' '}
+                {isKyc
+                  ? 'Point your camera squarely at the large QR code on your e-Aadhaar PDF, printout, or PVC card in good lighting.'
+                  : 'If the QR code is printed on the in-box slip, snapping a quick photo with your phone camera works instantly.'}
               </div>
             </div>
           )}
@@ -379,9 +389,11 @@ export default function QrScannerModal({ isOpen, onClose, onScanSuccess }) {
         <div className="p-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-semibold px-5 shrink-0">
           <span className="flex items-center gap-1.5 text-emerald-600 font-bold">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Delivery 100% Protected</span>
+            <span>{isKyc ? 'UIDAI Offline Verification' : 'Delivery 100% Protected'}</span>
           </span>
-          <span className="text-slate-400">SecureKaro Tamper-Evident QR</span>
+          <span className="text-slate-400">
+            {isKyc ? 'SecureKaro Identity KYC' : 'SecureKaro Tamper-Evident QR'}
+          </span>
         </div>
       </div>
     </div>

@@ -976,6 +976,7 @@ export default function KycVerificationModal({
         isOpen={showQrScanner}
         onClose={() => setShowQrScanner(false)}
         onScanSuccess={handleQrSuccess}
+        mode="kyc"
       />
     </div>
   );
