@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   ShieldCheck, X, Camera, CheckCircle2, AlertCircle,
   ArrowRight, ArrowLeft, RefreshCw, CreditCard, UserCheck,
-  MapPin, Lock, RotateCcw
+  MapPin, Lock, RotateCcw, Building2, Landmark, Upload,
+  Clock, FileText, Banknote
 } from 'lucide-react';
 import { profileAPI } from '../services/api';
 import CameraCaptureModal from './CameraCaptureModal';
@@ -50,9 +51,19 @@ export default function KycVerificationModal({
   onClose,
   user,
   initialAddress,
+  initialTier,
   onVerified
 }) {
-  const [step, setStep] = useState(1); // 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Result
+  const isInstantVerified = user?.kycStatus === 'verified' || user?.kycTier === 'instant' || user?.kycTier === 'full';
+  const isFullPending = user?.kycFullStatus === 'pending_review';
+  const isFullApproved = user?.kycTier === 'full' || user?.kycFullStatus === 'approved';
+
+  const [step, setStep] = useState(() => (isFullPending || isFullApproved ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Normal KYC Docs, 5: Result
+  const [selectedTier, setSelectedTier] = useState(() => {
+    if (initialTier === 'full' || initialTier === 'instant') return initialTier;
+    return isInstantVerified ? 'full' : 'instant';
+  });
+  const [dpdpConsent, setDpdpConsent] = useState(false);
 
   // Step 1: PAN
   const [panNumber, setPanNumber] = useState('');
@@ -77,11 +88,30 @@ export default function KycVerificationModal({
     landmark: initialAddress?.landmark || user?.pickupAddress?.landmark || ''
   }));
 
+  // Step 4: Normal KYC Documents (for COD unlock)
+  const [panDocImage, setPanDocImage] = useState('');
+  const [businessDocType, setBusinessDocType] = useState('udyam');
+  const [businessDocImage, setBusinessDocImage] = useState('');
+  const [bankDocImage, setBankDocImage] = useState('');
+
   // Sub-modals & UI states
-  const [cameraTarget, setCameraTarget] = useState(null); // null | 'pan' | 'aadhaarFront' | 'aadhaarBack' | 'selfie'
+  const [cameraTarget, setCameraTarget] = useState(null); // null | 'pan' | 'aadhaarFront' | 'aadhaarBack' | 'selfie' | 'fullPan' | 'fullBusiness' | 'fullBank'
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [resultData, setResultData] = useState(null);
+  const [resultData, setResultData] = useState(() =>
+    isFullPending || isFullApproved
+      ? {
+          kycStatus: user?.kycStatus || 'verified',
+          kycTier: user?.kycTier || 'instant',
+          kycFullStatus: user?.kycFullStatus || 'none',
+          kycFullSubmittedAt: user?.kycFullSubmittedAt || null,
+          kycFullReviewReason: user?.kycFullReviewReason || '',
+          kycVerifiedName: user?.kycVerifiedName || '',
+          kycPanMasked: user?.kycPanMasked || '',
+          kycAadhaarLast4: user?.kycAadhaarLast4 || ''
+        }
+      : null
+  );
 
   if (!isOpen) return null;
 
@@ -233,7 +263,15 @@ export default function KycVerificationModal({
             backUri: dataUri
           });
         }
-      } else if (target === 'selfie') setSelfieDataUri(dataUri);
+      } else if (target === 'selfie') {
+        setSelfieDataUri(dataUri);
+      } else if (target === 'fullPan') {
+        setPanDocImage(dataUri);
+      } else if (target === 'fullBusiness') {
+        setBusinessDocImage(dataUri);
+      } else if (target === 'fullBank') {
+        setBankDocImage(dataUri);
+      }
     } catch (err) {
       setPanChecking(false);
       setAadhaarChecking(false);
@@ -290,6 +328,19 @@ export default function KycVerificationModal({
     }
   };
 
+  const handleBeginKyc = () => {
+    setError('');
+    if (!dpdpConsent) {
+      setError('Please tick the DPDP data processing consent checkbox before continuing.');
+      return;
+    }
+    if (selectedTier === 'full' && isInstantVerified) {
+      setStep(4);
+      return;
+    }
+    setStep(1);
+  };
+
   const handleSubmitKyc = async (e) => {
     e.preventDefault();
     setError('');
@@ -311,6 +362,9 @@ export default function KycVerificationModal({
     try {
       const cleanedAadhaar = aadhaarNumber.replace(/\D/g, '').slice(0, 12);
       const payload = {
+        agreedToKycDpdpConsent: true,
+        kycDpdpConsentVersion: '2026-12-01',
+        kycDpdpConsentScope: selectedTier === 'full' ? 'instant_and_full_kyc' : 'instant_kyc',
         panNumber: panNormalized,
         panImage: panImageDataUri,
         ...(cleanedAadhaar.length === 12 ? { aadhaarNumber: cleanedAadhaar } : {}),
@@ -329,9 +383,16 @@ export default function KycVerificationModal({
       const res = await profileAPI.verifyKyc(payload);
       const data = res.data || {};
       setResultData(data);
-      setStep(4);
       if (onVerified) {
         onVerified(data);
+      }
+      if (selectedTier === 'full' && data.kycStatus === 'verified') {
+        if (panImageDataUri && !panDocImage) {
+          setPanDocImage(panImageDataUri);
+        }
+        setStep(4);
+      } else {
+        setStep(5);
       }
     } catch (err) {
       const serverMsg =
@@ -345,9 +406,69 @@ export default function KycVerificationModal({
     }
   };
 
+  const handleSubmitFullKyc = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!dpdpConsent) {
+      setError('DPDP consent is required to submit Normal KYC documents.');
+      return;
+    }
+    if (!panDocImage) {
+      setError('Please capture or upload a clear photo of your PAN card.');
+      return;
+    }
+    if (!businessDocImage) {
+      setError(
+        `Please capture or upload your ${businessDocType === 'udyam' ? 'Udyam Registration Certificate' : 'Trade Licence'}.`
+      );
+      return;
+    }
+    if (!bankDocImage) {
+      setError('Please capture or upload your Bank Passbook front page or Cancelled Cheque.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await profileAPI.submitFullKyc({
+        agreedToKycDpdpConsent: true,
+        kycDpdpConsentVersion: '2026-12-01',
+        kycDpdpConsentScope: 'full_kyc_cod',
+        panDocImage,
+        businessDocType,
+        businessDocImage,
+        bankDocImage
+      });
+      const data = res.data || {};
+      const merged = {
+        ...resultData,
+        ...data,
+        kycStatus: data.kycStatus || user?.kycStatus || 'verified',
+        kycTier: data.kycTier || user?.kycTier || 'instant',
+        kycFullStatus: data.kycFullStatus || 'pending_review'
+      };
+      setResultData(merged);
+      setStep(5);
+      if (onVerified) {
+        onVerified(merged);
+      }
+    } catch (err) {
+      const serverMsg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        'Normal KYC submission failed. Please check your documents and try again.';
+      setError(serverMsg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const getCameraConfig = () => {
     switch (cameraTarget) {
       case 'pan':
+      case 'fullPan':
         return {
           title: 'Capture PAN Card',
           subtitle: 'Place PAN card flat in good lighting with text clearly readable'
@@ -366,6 +487,16 @@ export default function KycVerificationModal({
         return {
           title: 'Take Live Selfie',
           subtitle: 'Look straight at the camera in even lighting (no sunglasses)'
+        };
+      case 'fullBusiness':
+        return {
+          title: businessDocType === 'udyam' ? 'Capture Udyam Certificate' : 'Capture Trade Licence',
+          subtitle: 'Ensure registration number, business name, and seal are legible'
+        };
+      case 'fullBank':
+        return {
+          title: 'Capture Bank Passbook / Cheque',
+          subtitle: 'Ensure account holder name, account number, and IFSC are clear'
         };
       default:
         return { title: 'Take Photo', subtitle: 'Position clearly in frame' };
@@ -437,11 +568,100 @@ export default function KycVerificationModal({
     </div>
   );
 
-  const stepsMeta = [
-    { id: 1, label: 'PAN Card' },
-    { id: 2, label: 'Aadhaar' },
-    { id: 3, label: 'Selfie & Address' }
-  ];
+  const stepsMeta =
+    selectedTier === 'full'
+      ? isInstantVerified
+        ? [{ id: 4, label: 'Business & Bank Docs' }]
+        : [
+            { id: 1, label: 'PAN Card' },
+            { id: 2, label: 'Aadhaar' },
+            { id: 3, label: 'Selfie & Address' },
+            { id: 4, label: 'Business & Bank' }
+          ]
+      : [
+          { id: 1, label: 'PAN Card' },
+          { id: 2, label: 'Aadhaar' },
+          { id: 3, label: 'Selfie & Address' }
+        ];
+
+  const isDocSlotTarget = (target) =>
+    target === 'fullPan' || target === 'fullBusiness' || target === 'fullBank';
+
+  const renderDocUploadSlot = ({
+    label,
+    hint,
+    imageUri,
+    target,
+    onClear,
+    icon: IconComponent
+  }) => (
+    <div className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+            <IconComponent className="w-3.5 h-3.5 text-[#1E56E3] shrink-0" />
+            <span>{label}</span>
+          </p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{hint}</p>
+        </div>
+        {imageUri && (
+          <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+            Ready
+          </span>
+        )}
+      </div>
+
+      {imageUri ? (
+        <div className="space-y-2">
+          <div className="relative h-32 rounded-xl overflow-hidden bg-slate-900 border border-emerald-200">
+            <img src={imageUri} alt={label} className="w-full h-full object-contain" />
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClear}
+              className="min-h-[36px] px-3 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Remove
+            </button>
+            <button
+              type="button"
+              onClick={() => setCameraTarget(target)}
+              className="min-h-[36px] px-3 py-1 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Replace Photo</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setCameraTarget(target)}
+            className="min-h-[44px] px-3 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>Take Photo</span>
+          </button>
+          <label className="min-h-[44px] px-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95">
+            <Upload className="w-3.5 h-3.5" />
+            <span>Upload Image</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) handleImageSelected(target, file);
+              }}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
 
   const modalNode = (
     <div
@@ -463,10 +683,18 @@ export default function KycVerificationModal({
             </div>
             <div className="min-w-0">
               <h2 id="kyc-modal-title" className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
-                Instant Identity Verification
+                {step === 0
+                  ? 'KYC Verification & Data Disclosure'
+                  : selectedTier === 'full'
+                  ? 'Normal KYC Verification (COD + Prepaid)'
+                  : 'Instant KYC Verification (Prepaid Only)'}
               </h2>
               <p className="text-[11px] text-slate-500 font-medium truncate">
-                PAN + Aadhaar + Live Selfie · Completes in ~60s
+                {step === 0
+                  ? 'Choose your verification tier · DPDP Act compliant'
+                  : selectedTier === 'full'
+                  ? 'Business & bank review · Up to 24h Admin approval'
+                  : 'PAN + Aadhaar + Live Selfie · Completes in ~60s'}
               </p>
             </div>
           </div>
@@ -481,8 +709,8 @@ export default function KycVerificationModal({
           </button>
         </div>
 
-        {/* 3-Step Progress Bar */}
-        {step <= 3 && (
+        {/* Multi-Step Progress Bar */}
+        {step >= 1 && step <= 4 && (
           <div className="px-5 py-3 bg-white border-b border-slate-100 shrink-0">
             <div className="flex items-center justify-between gap-2">
               {stepsMeta.map((s, idx) => {
@@ -500,7 +728,7 @@ export default function KycVerificationModal({
                             : 'bg-slate-100 text-slate-500'
                         }`}
                       >
-                        {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : s.id}
+                        {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
                       </span>
                       <span
                         className={`text-[11px] font-bold truncate ${
@@ -529,6 +757,118 @@ export default function KycVerificationModal({
             >
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span className="leading-relaxed">{error}</span>
+            </div>
+          )}
+
+          {/* STEP 0: PRE-VERIFICATION DISCLOSURE & TIER SELECTION */}
+          {step === 0 && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-slate-900">1. Choose Your KYC Tier</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Tier 1: Instant KYC */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTier('instant')}
+                    className={`p-3.5 rounded-2xl border-2 text-left transition cursor-pointer space-y-2 ${
+                      selectedTier === 'instant'
+                        ? 'border-[#1E56E3] bg-blue-50/50 ring-2 ring-blue-500/15'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-slate-900">1. Instant KYC</span>
+                      {isInstantVerified ? (
+                        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          Completed ✓
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-extrabold text-[#1E56E3] bg-blue-100/80 px-2 py-0.5 rounded-full">
+                          ~60s
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] font-bold text-slate-700">Prepaid Orders Only</p>
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      <strong>Required Docs:</strong> PAN Card (live photo), 12-digit Aadhaar + Front/Back photos, Live Selfie &amp; Pickup Address.
+                    </p>
+                  </button>
+
+                  {/* Tier 2: Normal KYC */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTier('full')}
+                    className={`p-3.5 rounded-2xl border-2 text-left transition cursor-pointer space-y-2 ${
+                      selectedTier === 'full'
+                        ? 'border-[#1E56E3] bg-blue-50/50 ring-2 ring-blue-500/15'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-slate-900">2. Normal KYC</span>
+                      <span className="text-[10px] font-extrabold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
+                        Up to 24h
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-bold text-emerald-700">COD + Prepaid Unlocked</p>
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      <strong>Required Docs:</strong> {isInstantVerified ? 'Instant KYC verified ✓ + ' : 'Instant KYC + '}PAN Card photo, Udyam / Trade Licence photo &amp; Bank Passbook / Cancelled Cheque.
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              {/* DPDP Pre-Verification Data Disclosure */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5 text-[11px] text-slate-700">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                  <Lock className="w-3.5 h-3.5 text-[#1E56E3] shrink-0" />
+                  <span>Data Privacy &amp; DPDP Disclosure</span>
+                </div>
+
+                <div className="space-y-2 leading-relaxed">
+                  <div>
+                    <span className="font-extrabold text-slate-900">What We Store: </span>
+                    <span>
+                      Masked PAN, Aadhaar last-4 digits &amp; cryptographic hashes only —{' '}
+                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence &amp; Bank Passbook photos are stored only for Normal KYC admin review.
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-slate-900">How It Is Stored: </span>
+                    <span>
+                      Encrypted in transit over HTTPS, hashed &amp; masked in our database, and stored in private Admin-only Cloudflare R2 (never public URLs).
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-slate-900">Retention Period: </span>
+                    <span>
+                      Normal KYC review photos are deleted immediately upon Admin Approve/Reject (within 24h–30d). Your verification record is kept while your account is active or until DPDP deletion.
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-slate-900">Whom We Share With: </span>
+                    <span>
+                      Deepvue AI (PAN check), AI OCR (in-memory only), courier partners (pickup address), and SecureKaro Admins (Normal KYC document review).
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Explicit DPDP Consent Checkbox */}
+              <label className="flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 transition">
+                <input
+                  type="checkbox"
+                  checked={dpdpConsent}
+                  onChange={(e) => {
+                    setDpdpConsent(e.target.checked);
+                    if (error) setError('');
+                  }}
+                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-[#1E56E3] shrink-0 cursor-pointer"
+                />
+                <span className="text-[11px] font-semibold text-slate-800 leading-relaxed">
+                  I consent to SecureKaro processing and verifying my KYC details as described above under the Digital Personal Data Protection (DPDP) Act.
+                </span>
+              </label>
             </div>
           )}
 
@@ -917,73 +1257,256 @@ export default function KycVerificationModal({
             </form>
           )}
 
-          {/* STEP 4: RESULT */}
-          {step === 4 && resultData && (
-            <div className="py-4 text-center space-y-4">
-              <div
-                className={`w-16 h-16 rounded-3xl mx-auto flex items-center justify-center ${
-                  resultData.kycStatus === 'verified'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : resultData.kycStatus === 'rejected'
-                    ? 'bg-rose-100 text-rose-700'
-                    : 'bg-amber-100 text-amber-700'
-                }`}
-              >
-                {resultData.kycStatus === 'verified' ? (
-                  <CheckCircle2 className="w-8 h-8" />
-                ) : (
-                  <AlertCircle className="w-8 h-8" />
-                )}
+          {/* STEP 4: NORMAL KYC UPLOAD (PAN, UDYAM / TRADE LICENCE, BANK PASSBOOK / CHEQUE) */}
+          {step === 4 && (
+            <form id="kyc-step4-form" onSubmit={handleSubmitFullKyc} className="space-y-4">
+              <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-[#1E56E3] shrink-0 mt-0.5" />
+                <div className="text-[11px] text-slate-700 leading-relaxed">
+                  <p className="font-extrabold text-slate-900">Normal KYC · Up to 24h Admin Review</p>
+                  <p>
+                    Upload clear photos of your original PAN card, business proof, and bank proof to unlock{' '}
+                    <strong>Cash on Delivery (COD)</strong>. Photos are stored in private Admin-only R2 and deleted automatically after review.
+                  </p>
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <h3 className="text-base font-extrabold text-slate-900">
-                  {resultData.kycStatus === 'verified'
-                    ? 'Identity & Address Verified'
-                    : resultData.kycStatus === 'rejected'
-                    ? 'Verification Declined'
-                    : 'Submitted for Quick Review'}
-                </h3>
-                <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-                  {resultData.kycStatus === 'verified'
-                    ? 'Your PAN, Aadhaar, selfie, and pickup address are verified. Full payouts and courier dispatches are unlocked.'
-                    : resultData.kycReviewReason || 'Our compliance team will review your submission shortly.'}
-                </p>
+              {renderDocUploadSlot({
+                label: '1. PAN Card Photo',
+                hint: 'Clear photo of your original PAN card (not a photocopy)',
+                imageUri: panDocImage,
+                target: 'fullPan',
+                onClear: () => setPanDocImage(''),
+                icon: CreditCard
+              })}
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5 text-[#1E56E3]" />
+                    <span>2. Business Proof Type</span>
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBusinessDocType('udyam')}
+                    className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                      businessDocType === 'udyam'
+                        ? 'bg-blue-50 border-[#1E56E3] text-[#1E56E3]'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    Udyam Registration
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBusinessDocType('trade_licence')}
+                    className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                      businessDocType === 'trade_licence'
+                        ? 'bg-blue-50 border-[#1E56E3] text-[#1E56E3]'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    Trade Licence
+                  </button>
+                </div>
+
+                {renderDocUploadSlot({
+                  label: businessDocType === 'udyam' ? 'Udyam Registration Photo' : 'Trade Licence Photo',
+                  hint:
+                    businessDocType === 'udyam'
+                      ? 'Certificate showing Udyam number & enterprise name'
+                      : 'Valid municipal Trade Licence / Shop & Establishment certificate',
+                  imageUri: businessDocImage,
+                  target: 'fullBusiness',
+                  onClear: () => setBusinessDocImage(''),
+                  icon: FileText
+                })}
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs">
-                {resultData.kycVerifiedName && (
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Verified Name</span>
-                    <span className="font-bold text-slate-900">{resultData.kycVerifiedName}</span>
-                  </div>
-                )}
-                {resultData.kycPanMasked && (
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">PAN</span>
-                    <span className="font-mono font-bold text-slate-900">{resultData.kycPanMasked}</span>
-                  </div>
-                )}
-                {resultData.kycAadhaarLast4 && (
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Aadhaar</span>
-                    <span className="font-mono font-bold text-slate-900">XXXX-XXXX-{resultData.kycAadhaarLast4}</span>
-                  </div>
-                )}
-                {resultData.kycQrSignatureVerified && (
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">UIDAI QR Signature</span>
-                    <span className="font-bold text-emerald-700">Cryptographically Verified</span>
-                  </div>
-                )}
-              </div>
-            </div>
+              {renderDocUploadSlot({
+                label: '3. Bank Passbook / Cancelled Cheque',
+                hint: 'Front page of Bank Passbook or Cancelled Cheque showing name, account no. & IFSC',
+                imageUri: bankDocImage,
+                target: 'fullBank',
+                onClear: () => setBankDocImage(''),
+                icon: Landmark
+              })}
+            </form>
           )}
+
+          {/* STEP 5: RESULT & TWO-TIER STATUS */}
+          {step === 5 && resultData && (() => {
+            const prepaidUnlocked =
+              resultData.kycStatus === 'verified' ||
+              resultData.kycTier === 'instant' ||
+              resultData.kycTier === 'full';
+            const fullStatus = resultData.kycFullStatus || 'none';
+            const codUnlocked = resultData.kycTier === 'full' || fullStatus === 'approved';
+            const codPending = fullStatus === 'pending_review';
+            const codRejected = fullStatus === 'rejected';
+
+            return (
+              <div className="py-3 text-center space-y-4">
+                <div
+                  className={`w-16 h-16 rounded-3xl mx-auto flex items-center justify-center ${
+                    codPending
+                      ? 'bg-amber-100 text-amber-700'
+                      : prepaidUnlocked || codUnlocked
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : resultData.kycStatus === 'rejected' || codRejected
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-amber-100 text-amber-700'
+                  }`}
+                >
+                  {codPending ? (
+                    <Clock className="w-8 h-8" />
+                  ) : prepaidUnlocked || codUnlocked ? (
+                    <CheckCircle2 className="w-8 h-8" />
+                  ) : (
+                    <AlertCircle className="w-8 h-8" />
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    {codUnlocked
+                      ? 'Normal KYC Approved · COD + Prepaid Unlocked'
+                      : codPending
+                      ? 'Normal KYC Submitted · 24h Admin Review'
+                      : codRejected
+                      ? 'Normal KYC Declined'
+                      : resultData.kycStatus === 'verified'
+                      ? 'Instant KYC Verified · Prepaid Unlocked'
+                      : resultData.kycStatus === 'rejected'
+                      ? 'Verification Declined'
+                      : 'Submitted for Quick Review'}
+                  </h3>
+                  <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                    {codUnlocked
+                      ? 'Both Prepaid and Cash on Delivery (COD) shipments are now unlocked for your account.'
+                      : codPending
+                      ? 'Prepaid shipments are active now. Our team is reviewing your PAN, business proof, and bank proof (up to 24 hours) to unlock COD. Review photos are deleted automatically once reviewed.'
+                      : codRejected
+                      ? resultData.kycFullReviewReason || 'Please resubmit clear photos of your original documents.'
+                      : resultData.kycStatus === 'verified'
+                      ? 'Your PAN, Aadhaar, selfie, and pickup address are verified. Prepaid orders are unlocked.'
+                      : resultData.kycReviewReason || 'Our compliance team will review your submission shortly.'}
+                  </p>
+                </div>
+
+                {/* Payment Mode Unlock Breakdown */}
+                <div className="grid grid-cols-2 gap-2.5 text-left">
+                  <div
+                    className={`p-3 rounded-2xl border ${
+                      prepaidUnlocked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Prepaid Orders</p>
+                    <p
+                      className={`text-xs font-extrabold mt-0.5 flex items-center gap-1 ${
+                        prepaidUnlocked ? 'text-emerald-700' : 'text-slate-700'
+                      }`}
+                    >
+                      {prepaidUnlocked ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                      <span>{prepaidUnlocked ? 'Unlocked' : 'Locked'}</span>
+                    </p>
+                  </div>
+
+                  <div
+                    className={`p-3 rounded-2xl border ${
+                      codUnlocked
+                        ? 'bg-emerald-50/70 border-emerald-200'
+                        : codPending
+                        ? 'bg-amber-50/80 border-amber-200'
+                        : codRejected
+                        ? 'bg-rose-50/70 border-rose-200'
+                        : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                      <Banknote className="w-3 h-3" />
+                      <span>COD Orders</span>
+                    </p>
+                    <p
+                      className={`text-xs font-extrabold mt-0.5 flex items-center gap-1 ${
+                        codUnlocked
+                          ? 'text-emerald-700'
+                          : codPending
+                          ? 'text-amber-800'
+                          : codRejected
+                          ? 'text-rose-700'
+                          : 'text-slate-700'
+                      }`}
+                    >
+                      {codUnlocked ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Unlocked</span>
+                        </>
+                      ) : codPending ? (
+                        <>
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Pending (24h)</span>
+                        </>
+                      ) : codRejected ? (
+                        <>
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          <span>Declined</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Locked</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs">
+                  {resultData.kycVerifiedName && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-medium">Verified Name</span>
+                      <span className="font-bold text-slate-900">{resultData.kycVerifiedName}</span>
+                    </div>
+                  )}
+                  {resultData.kycPanMasked && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-medium">PAN</span>
+                      <span className="font-mono font-bold text-slate-900">{resultData.kycPanMasked}</span>
+                    </div>
+                  )}
+                  {resultData.kycAadhaarLast4 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-medium">Aadhaar</span>
+                      <span className="font-mono font-bold text-slate-900">XXXX-XXXX-{resultData.kycAadhaarLast4}</span>
+                    </div>
+                  )}
+                  {resultData.kycFullSubmittedAt && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-medium">Normal KYC Submitted</span>
+                      <span className="font-semibold text-slate-900">
+                        {new Date(resultData.kycFullSubmittedAt).toLocaleString()}
+                      </span>
+                    </div>
+                  )}
+                  {resultData.kycQrSignatureVerified && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 font-medium">UIDAI QR Signature</span>
+                      <span className="font-bold text-emerald-700">Cryptographically Verified</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Sticky Footer Actions */}
         <div className="px-5 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
-          {step === 1 && (
+          {step === 0 && (
             <>
               <button
                 type="button"
@@ -991,6 +1514,37 @@ export default function KycVerificationModal({
                 className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer active:scale-95"
               >
                 Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!dpdpConsent}
+                onClick={handleBeginKyc}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97]"
+              >
+                <span>
+                  {selectedTier === 'full'
+                    ? isInstantVerified
+                      ? 'Continue to Normal KYC Docs'
+                      : 'Begin Normal KYC'
+                    : 'Begin Instant KYC'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+
+          {step === 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setStep(0);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
               </button>
               <button
                 type="button"
@@ -1054,6 +1608,11 @@ export default function KycVerificationModal({
                     <RefreshCw className="w-4 h-4 animate-spin" />
                     <span>Verifying Identity...</span>
                   </>
+                ) : selectedTier === 'full' ? (
+                  <>
+                    <span>Verify &amp; Continue to Business Docs</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
@@ -1065,6 +1624,41 @@ export default function KycVerificationModal({
           )}
 
           {step === 4 && (
+            <>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => {
+                  setError('');
+                  setStep(isInstantVerified ? 0 : 3);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </button>
+              <button
+                type="submit"
+                form="kyc-step4-form"
+                disabled={submitting}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.97]"
+              >
+                {submitting ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Submitting for 24h Review...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Submit Normal KYC</span>
+                  </>
+                )}
+              </button>
+            </>
+          )}
+
+          {step === 5 && (
             <button
               type="button"
               onClick={onClose}
@@ -1087,7 +1681,7 @@ export default function KycVerificationModal({
         }}
         title={camConfig.title}
         subtitle={camConfig.subtitle}
-        strictLiveOnly={true}
+        strictLiveOnly={!isDocSlotTarget(cameraTarget)}
         guideMode={cameraTarget === 'selfie' ? 'selfie' : 'card'}
         defaultFacingMode={cameraTarget === 'selfie' ? 'user' : 'environment'}
       />

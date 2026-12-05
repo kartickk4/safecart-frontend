@@ -170,6 +170,16 @@ export default function AdminView({ user, onBackToApp }) {
   const [previewImage, setPreviewImage] = useState(null);
   const [selectedAuditLog, setSelectedAuditLog] = useState(null);
 
+  // Normal (Full) KYC 24h Reviews
+  const [pendingKycReviews, setPendingKycReviews] = useState([]);
+  const [selectedKycReview, setSelectedKycReview] = useState(null);
+  const [isKycReviewModalOpen, setIsKycReviewModalOpen] = useState(false);
+  const [kycDocUrls, setKycDocUrls] = useState({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+  const [kycDocLoading, setKycDocLoading] = useState(false);
+  const [kycDocError, setKycDocError] = useState('');
+  const [kycRejectReason, setKycRejectReason] = useState('');
+  const [kycReviewSubmitting, setKycReviewSubmitting] = useState(false);
+
   // Check admin rights
   const isAdmin = user && (
     user.isAdmin === true ||
@@ -433,8 +443,15 @@ export default function AdminView({ user, onBackToApp }) {
     setLoading(true);
     try {
       if (activeTab === 'overview') {
-        const res = await adminAPI.getAnalytics();
+        const [res, kycRes] = await Promise.all([
+          adminAPI.getAnalytics(),
+          adminAPI.getPendingKycReviews().catch(() => null),
+        ]);
         if (res.data?.success) setAnalytics(res.data);
+        if (kycRes?.data?.success) setPendingKycReviews(kycRes.data.pendingReviews || []);
+      } else if (activeTab === 'kyc_reviews') {
+        const res = await adminAPI.getPendingKycReviews();
+        if (res.data?.success) setPendingKycReviews(res.data.pendingReviews || []);
       } else if (activeTab === 'users') {
         await fetchUsers(1);
       } else if (activeTab === 'shipments') {
@@ -1284,6 +1301,7 @@ export default function AdminView({ user, onBackToApp }) {
             { id: 'returns', label: 'Returns & Reverse', icon: RotateCcw, badge: totalReturns > 0 ? totalReturns : undefined, badgeColor: 'bg-orange-500' },
             { id: 'disputes', label: 'Disputes & Claims', icon: Scale, badge: analytics?.disputes?.openClaimsCount, badgeColor: 'bg-rose-500' },
             { id: 'users', label: 'Users & Merchants', icon: Users, badge: analytics?.users?.total },
+            { id: 'kyc_reviews', label: 'KYC Reviews (24h)', icon: ShieldCheck, badge: pendingKycReviews.length > 0 ? pendingKycReviews.length : undefined, badgeColor: 'bg-amber-500' },
             { id: 'finance', label: 'Finance & Payouts', icon: DollarSign, badge: withdrawals.filter(w => w.status === 'PENDING').length || undefined, badgeColor: 'bg-amber-500' },
             { id: 'system', label: 'System & Config', icon: Settings },
             { id: 'broadcast', label: 'Broadcast Hub', icon: Send },
@@ -2850,6 +2868,138 @@ export default function AdminView({ user, onBackToApp }) {
           </div>
         )}
 
+        {/* TAB: NORMAL KYC REVIEWS (24h) */}
+        {activeTab === 'kyc_reviews' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">Normal (Full) KYC Reviews (24h SLA)</h2>
+                <p className="text-xs text-slate-500">
+                  Inspect private PAN, Udyam/Trade Licence, and Bank Passbook photos to verify genuine originals (not printed photocopies) before unlocking COD. Review photos are auto-deleted from R2 immediately upon decision.
+                </p>
+              </div>
+              <button
+                onClick={loadTabContent}
+                disabled={loading}
+                className="px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1.5 self-start cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>Refresh Queue</span>
+              </button>
+            </div>
+
+            <div className="rounded-3xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 font-semibold uppercase text-[11px]">
+                    <tr>
+                      <th className="p-4">Merchant</th>
+                      <th className="p-4">Verified Identity (Masked)</th>
+                      <th className="p-4">Business Proof</th>
+                      <th className="p-4">Submitted</th>
+                      <th className="p-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {pendingKycReviews.length > 0 ? (
+                      pendingKycReviews.map((item) => (
+                        <tr key={item._id} className="hover:bg-slate-50/80 transition">
+                          <td className="p-4">
+                            <div className="font-bold text-slate-900">{item.fullName || 'Merchant'}</div>
+                            <div className="text-[11px] text-slate-500">{item.email}</div>
+                            {item.phoneMasked && (
+                              <div className="text-[11px] font-mono text-slate-500">{item.phoneMasked}</div>
+                            )}
+                          </td>
+                          <td className="p-4 space-y-1">
+                            <div className="text-[11px]">
+                              <span className="text-slate-500">PAN:</span>{' '}
+                              <span className="font-mono font-bold text-slate-800">{item.kycPanMasked || 'N/A'}</span>
+                            </div>
+                            <div className="text-[11px]">
+                              <span className="text-slate-500">Aadhaar:</span>{' '}
+                              <span className="font-mono font-bold text-slate-800">
+                                {item.kycAadhaarLast4 ? `XXXX-XXXX-${item.kycAadhaarLast4}` : 'N/A'}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase">
+                              {item.businessDocType === 'udyam'
+                                ? 'Udyam Registration'
+                                : item.businessDocType === 'trade_licence'
+                                ? 'Trade Licence'
+                                : 'Business Doc'}
+                            </span>
+                          </td>
+                          <td className="p-4 text-slate-600 font-mono text-[11px]">
+                            {item.kycFullSubmittedAt
+                              ? new Date(item.kycFullSubmittedAt).toLocaleString()
+                              : 'Just now'}
+                          </td>
+                          <td className="p-4 text-right">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                Object.values(kycDocUrls).forEach((u) => {
+                                  if (u) URL.revokeObjectURL(u);
+                                });
+                                setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                                setSelectedKycReview(item);
+                                setKycRejectReason('');
+                                setKycDocError('');
+                                setIsKycReviewModalOpen(true);
+                                setKycDocLoading(true);
+                                try {
+                                  const fields = ['panDocKey', 'businessDocKey', 'bankDocKey'].filter(
+                                    (f) => Boolean(item.kycFullDocs?.[f])
+                                  );
+                                  const results = await Promise.all(
+                                    fields.map(async (f) => {
+                                      const res = await adminAPI.getKycReviewDocBlob(item._id, f);
+                                      return [f, URL.createObjectURL(res.data)];
+                                    })
+                                  );
+                                  const nextUrls = { panDocKey: null, businessDocKey: null, bankDocKey: null };
+                                  results.forEach(([f, url]) => {
+                                    nextUrls[f] = url;
+                                  });
+                                  setKycDocUrls(nextUrls);
+                                } catch (err) {
+                                  console.error('Failed to load KYC review documents:', err);
+                                  setKycDocError(
+                                    err.response?.data?.error || 'Failed to load one or more private R2 documents.'
+                                  );
+                                } finally {
+                                  setKycDocLoading(false);
+                                }
+                              }}
+                              className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Inspect Docs</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="5" className="p-10 text-center text-slate-500">
+                          <div className="flex flex-col items-center gap-2">
+                            <ShieldCheck className="w-8 h-8 text-emerald-500/70" />
+                            <p className="font-semibold text-slate-700">No pending Normal KYC reviews</p>
+                            <p className="text-[11px] text-slate-400">All 24h COD KYC submissions have been reviewed.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* TAB 9: AUDIT TRAIL */}
         {activeTab === 'audit' && (
           <div className="space-y-6 animate-in fade-in duration-300">
@@ -3985,7 +4135,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 18. IMAGE PREVIEW MODAL */}
       {previewImage && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewImage(null)}>
+        <div className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewImage(null)}>
           <div className="max-w-2xl max-h-[85vh] relative" onClick={(e) => e.stopPropagation()}>
             <img loading="lazy" src={previewImage} alt="Preview" className="w-full h-full object-contain rounded-2xl border border-slate-200" />
             <button
@@ -4146,6 +4296,191 @@ export default function AdminView({ user, onBackToApp }) {
                 </form>
               </div>
             )}
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* NORMAL KYC INSPECT & APPROVE/REJECT MODAL */}
+      {isKycReviewModalOpen && selectedKycReview && createPortal(
+        <div className="fixed inset-0 z-[130] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+              <div>
+                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-blue-600" />
+                  <span>Inspect Normal KYC Submission</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {selectedKycReview.fullName || 'Merchant'} · {selectedKycReview.email} · PAN: <span className="font-mono font-bold">{selectedKycReview.kycPanMasked || 'N/A'}</span> · Aadhaar: <span className="font-mono font-bold">{selectedKycReview.kycAadhaarLast4 ? `XXXX-${selectedKycReview.kycAadhaarLast4}` : 'N/A'}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  Object.values(kycDocUrls).forEach((u) => {
+                    if (u) URL.revokeObjectURL(u);
+                  });
+                  setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                  setIsKycReviewModalOpen(false);
+                  setSelectedKycReview(null);
+                }}
+                className="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4">
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Authenticity Check (Genuine Original vs Printed Photocopy)</p>
+                  <p className="text-[11px] text-amber-800 mt-0.5">
+                    Verify that all 3 photos are clear, unedited originals (not black-and-white photocopies or screen photos). Upon Approve or Reject, all 3 private R2 files are permanently deleted.
+                  </p>
+                </div>
+              </div>
+
+              {kycDocError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+                  {kycDocError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  { key: 'panDocKey', label: '1. PAN Card Photo' },
+                  {
+                    key: 'businessDocKey',
+                    label: selectedKycReview.businessDocType === 'udyam'
+                      ? '2. Udyam Registration'
+                      : selectedKycReview.businessDocType === 'trade_licence'
+                      ? '2. Trade Licence'
+                      : '2. Business Proof',
+                  },
+                  { key: 'bankDocKey', label: '3. Bank Passbook / Cheque' },
+                ].map(({ key, label }) => {
+                  const imgUrl = kycDocUrls[key];
+                  return (
+                    <div key={key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-extrabold text-slate-800">{label}</span>
+                        {imgUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImage(imgUrl)}
+                            className="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Zoom</span>
+                          </button>
+                        )}
+                      </div>
+                      <div className="h-48 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center">
+                        {kycDocLoading ? (
+                          <div className="flex flex-col items-center gap-1.5 text-slate-400 text-xs">
+                            <RefreshCw className="w-5 h-5 animate-spin text-blue-500" />
+                            <span>Fetching private doc...</span>
+                          </div>
+                        ) : imgUrl ? (
+                          <img
+                            src={imgUrl}
+                            alt={label}
+                            onClick={() => setPreviewImage(imgUrl)}
+                            className="w-full h-full object-contain cursor-zoom-in"
+                          />
+                        ) : (
+                          <span className="text-xs text-slate-400">No document uploaded</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2 border-t border-slate-200 space-y-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  Rejection Reason <span className="font-normal text-slate-400">(required only if rejecting)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={kycRejectReason}
+                  onChange={(e) => setKycRejectReason(e.target.value)}
+                  placeholder="e.g., PAN card appears to be a printed photocopy; please upload original document photo."
+                  className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={kycReviewSubmitting}
+                onClick={async () => {
+                  const reason = kycRejectReason.trim();
+                  if (!reason) {
+                    showToast('Please enter a rejection reason before rejecting.', 'error');
+                    return;
+                  }
+                  setKycReviewSubmitting(true);
+                  try {
+                    const res = await adminAPI.reviewFullKyc(selectedKycReview._id, {
+                      decision: 'reject',
+                      reason,
+                    });
+                    if (res.data?.success) {
+                      showToast('Normal KYC rejected and R2 review documents deleted.', 'success');
+                      Object.values(kycDocUrls).forEach((u) => {
+                        if (u) URL.revokeObjectURL(u);
+                      });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                      setIsKycReviewModalOpen(false);
+                      setSelectedKycReview(null);
+                      await loadTabContent();
+                    }
+                  } catch (err) {
+                    showToast(err.response?.data?.error || 'Failed to reject Normal KYC.', 'error');
+                  } finally {
+                    setKycReviewSubmitting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <XCircle className="w-4 h-4" />
+                <span>Reject &amp; Delete Docs</span>
+              </button>
+              <button
+                type="button"
+                disabled={kycReviewSubmitting}
+                onClick={async () => {
+                  setKycReviewSubmitting(true);
+                  try {
+                    const res = await adminAPI.reviewFullKyc(selectedKycReview._id, {
+                      decision: 'approve',
+                    });
+                    if (res.data?.success) {
+                      showToast('Normal KYC approved! COD unlocked & R2 review docs deleted.', 'success');
+                      Object.values(kycDocUrls).forEach((u) => {
+                        if (u) URL.revokeObjectURL(u);
+                      });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                      setIsKycReviewModalOpen(false);
+                      setSelectedKycReview(null);
+                      await loadTabContent();
+                    }
+                  } catch (err) {
+                    showToast(err.response?.data?.error || 'Failed to approve Normal KYC.', 'error');
+                  } finally {
+                    setKycReviewSubmitting(false);
+                  }
+                }}
+                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <CheckCircle className="w-4 h-4" />
+                <span>{kycReviewSubmitting ? 'Processing...' : 'Approve Normal KYC (Unlock COD)'}</span>
+              </button>
+            </div>
           </div>
         </div>,
         document.body

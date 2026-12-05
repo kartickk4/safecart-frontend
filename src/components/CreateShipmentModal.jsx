@@ -10,6 +10,7 @@ import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api'
 import CarrierLogo from './CarrierLogo';
 import RechargeModal from './RechargeModal';
 import PaymentCheckoutModal from './PaymentCheckoutModal';
+import KycVerificationModal from './KycVerificationModal';
 import { getSafeCarrierRates } from '../utils/carrierRateFallback';
 import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
@@ -21,6 +22,9 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   const [createdData, setCreatedData] = useState(null);
   const [showRechargeModal, setShowRechargeModal] = useState(false);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [showKycUpgradeModal, setShowKycUpgradeModal] = useState(false);
+  const isInstantOnlyKyc = user?.kycTier === 'instant';
+  const isFullKycPending = user?.kycFullStatus === 'pending_review';
   const [checkoutModalData, setCheckoutModalData] = useState({
     amount: 0,
     routeFrom: '',
@@ -435,6 +439,11 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
         setPhoneVerified(false);
         setModalStep(1);
         setError('Phone verification required before your first shipment. Please verify your mobile number above.');
+        return;
+      }
+      if (err.response?.status === 403 && (err.response?.data?.requiresFullKyc || err.response?.data?.code === 'FULL_KYC_REQUIRED_FOR_COD')) {
+        setError(err.response?.data?.error || 'COD orders require Normal (Full) KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Normal KYC to unlock COD.');
+        setShowKycUpgradeModal(true);
         return;
       }
       if (err.response?.status === 402 ||
@@ -892,6 +901,34 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                     </button>
                   </div>
 
+                  {paymentMode === 'cod' && isInstantOnlyKyc && (
+                    <div className="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-2">
+                      <div className="flex items-start gap-2">
+                        <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                          <p className="font-extrabold text-amber-950 text-[11px]">
+                            {isFullKycPending
+                              ? 'Normal (Full) KYC Under 24h Review — COD Pending'
+                              : 'COD Requires Normal (Full) KYC (24h Review)'}
+                          </p>
+                          <p className="text-[10px] text-amber-800 mt-0.5 leading-relaxed">
+                            {isFullKycPending
+                              ? 'Your Normal KYC documents are under 24h review. Prepaid shipments are available now; COD unlocks upon approval.'
+                              : 'Instant KYC unlocks Prepaid only. Upload PAN, Udyam/Trade Licence & Bank Passbook to unlock Cash on Delivery.'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowKycUpgradeModal(true)}
+                        className="ml-6 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>{isFullKycPending ? 'View 24h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
+                      </button>
+                    </div>
+                  )}
+
                   {paymentMode === 'cod' && (
                     <div className="mt-2.5 p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs space-y-2">
                       <div className="flex items-center justify-between">
@@ -1098,6 +1135,28 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                 )}
               </div>
             </div>
+
+            {/* Instant KYC COD Notice in Step 2 */}
+            {paymentMode === 'cod' && shipmentType !== 'reverse' && isInstantOnlyKyc && (
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span className="text-[11px] text-amber-950 font-bold">
+                    {isFullKycPending
+                      ? 'Normal KYC under 24h review — COD will unlock once approved.'
+                      : 'Instant KYC (Prepaid Only): COD requires Normal (Full) KYC (24h review).'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowKycUpgradeModal(true)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{isFullKycPending ? 'View 24h Status' : 'Upgrade to Normal KYC'}</span>
+                </button>
+              </div>
+            )}
 
             {/* COD Settlement Option Selector in Step 2 */}
             {paymentMode === 'cod' && shipmentType !== 'reverse' && (
@@ -1854,6 +1913,20 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
           onSuccess={(newBalance) => {
             setShowRechargeModal(false);
             setError('');
+          }}
+        />
+
+        {/* Normal (Full) KYC Upgrade Modal */}
+        <KycVerificationModal
+          isOpen={showKycUpgradeModal}
+          onClose={() => setShowKycUpgradeModal(false)}
+          user={user}
+          initialTier="full"
+          onVerified={(updatedUser) => {
+            if (onUpdateUser && updatedUser) {
+              onUpdateUser(updatedUser);
+            }
+            setShowKycUpgradeModal(false);
           }}
         />
       </div>

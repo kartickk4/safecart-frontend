@@ -12,6 +12,7 @@ import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api'
 import RechargeModal from '../components/RechargeModal';
 import CarrierLogo from '../components/CarrierLogo';
 import PaymentCheckoutModal from '../components/PaymentCheckoutModal';
+import KycVerificationModal from '../components/KycVerificationModal';
 import { getSafeCarrierRates } from '../utils/carrierRateFallback';
 import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
@@ -21,6 +22,9 @@ import { addShipmentToCache } from '../utils/shipmentCache';
 
 export default function CreateShipmentView({ onBack, onCreated, user, onOpenProfile, onUpdateUser }) {
   const [step, setStep] = useState(1); // 1: Form | 2: Success Confirmation Screen
+  const [showKycUpgradeModal, setShowKycUpgradeModal] = useState(false);
+  const isInstantOnlyKyc = user?.kycTier === 'instant';
+  const isFullKycPending = user?.kycFullStatus === 'pending_review';
   // Rewards system: Hide welcome offer if user has completed at least 1 order
   const [userShipmentsCount, setUserShipmentsCount] = useState(() => {
     return Number(user?.totalShipments || user?.shipmentsCount || 0);
@@ -661,6 +665,10 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         });
         setShowCheckoutModal(true);
         setError(data.message || 'Please complete shipping payment via PhonePe.');
+      } else if (err.response?.status === 403 && (err.response?.data?.requiresFullKyc || err.response?.data?.code === 'FULL_KYC_REQUIRED_FOR_COD')) {
+        const msg = err.response?.data?.error || 'COD orders require Normal (Full) KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Normal KYC to unlock COD.';
+        setError(msg);
+        setShowKycUpgradeModal(true);
       } else {
         const msg = err.response?.data?.message || err.response?.data?.error || 'Failed to create shipment. Please verify bank details and recipient info.';
         setError(msg);
@@ -1667,6 +1675,46 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                         )}
                       </button>
                     </div>
+
+                    {/* INSTANT KYC COD RESTRICTION NOTICE */}
+                    {paymentMode === 'cod' && isInstantOnlyKyc && (
+                      <div className="mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs space-y-2">
+                        <div className="flex items-start gap-2.5">
+                          <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <p className="font-extrabold text-amber-950">
+                              {isFullKycPending
+                                ? 'Normal (Full) KYC Under 24h Review — COD Pending'
+                                : 'COD Requires Normal (Full) KYC (24h Review)'}
+                            </p>
+                            <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                              {isFullKycPending
+                                ? 'Your PAN, Udyam/Trade Licence & Bank Passbook are being reviewed by our team (up to 24h). You can book Prepaid shipments now; COD will unlock once approved.'
+                                : 'Your account has Instant KYC (Prepaid Only). Upload your PAN, Udyam/Trade Licence & Bank Passbook for 24h Admin review to unlock Cash on Delivery.'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pl-6">
+                          <button
+                            type="button"
+                            onClick={() => setShowKycUpgradeModal(true)}
+                            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>{isFullKycPending ? 'View 24h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
+                          </button>
+                          {onOpenProfile && (
+                            <button
+                              type="button"
+                              onClick={onOpenProfile}
+                              className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 font-semibold text-[11px] transition cursor-pointer"
+                            >
+                              Go to Profile KYC
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* COD SHIPPING CHARGE SETTLEMENT SELECTOR */}
                     {paymentMode === 'cod' && (
@@ -3160,6 +3208,20 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
             onUpdateUser({ ...user, walletBalance: newBalance });
           }
           setShowRechargeModal(false);
+        }}
+      />
+
+      {/* Normal (Full) KYC Upgrade Modal */}
+      <KycVerificationModal
+        isOpen={showKycUpgradeModal}
+        onClose={() => setShowKycUpgradeModal(false)}
+        user={user}
+        initialTier="full"
+        onVerified={(updatedUser) => {
+          if (onUpdateUser && updatedUser) {
+            onUpdateUser(updatedUser);
+          }
+          setShowKycUpgradeModal(false);
         }}
       />
     </div>

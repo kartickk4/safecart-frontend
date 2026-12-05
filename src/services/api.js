@@ -283,6 +283,7 @@ export const profileAPI = {
   deleteAccount: (reason) => api.delete('/profile/account', { data: { reason } }),
   getKycStatus: () => api.get('/profile/kyc/status'),
   verifyKyc: (payload) => api.post('/profile/kyc/verify', payload, { timeout: 60000 }),
+  submitFullKyc: (payload) => api.post('/profile/kyc/full', payload, { timeout: 60000 }),
   precheckPan: (payload) => api.post('/profile/kyc/precheck-pan', payload, { timeout: 45000 }),
   precheckAadhaar: (payload) => api.post('/profile/kyc/precheck-aadhaar', payload, { timeout: 45000 }),
 };
@@ -448,6 +449,11 @@ export const adminAPI = {
   enable2FA: (token) => api.post(`${ADMIN_2FA_PREFIX}/enable`, { token }),
   verify2FA: (token) => api.post(`${ADMIN_2FA_PREFIX}/verify`, { token }),
   disable2FA: (token) => api.post(`${ADMIN_2FA_PREFIX}/disable`, { token }),
+
+  // Normal (Full) KYC 24h Admin Review
+  getPendingKycReviews: () => api.get(`${ADMIN_API_PREFIX}/kyc/pending`),
+  getKycReviewDocBlob: (userId, docField) => api.get(`${ADMIN_API_PREFIX}/kyc/doc/${userId}/${docField}`, { responseType: 'blob' }),
+  reviewFullKyc: (userId, data) => api.post(`${ADMIN_API_PREFIX}/kyc/${userId}/review`, data),
 };
 
 export const uploadAPI = {
