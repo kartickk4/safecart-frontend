@@ -9,7 +9,7 @@ import { profileAPI } from '../services/api';
 import CameraCaptureModal from './CameraCaptureModal';
 import QrScannerModal from './QrScannerModal';
 
-const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const PAN_REGEX = /^[A-Z]{3}[ABCFGHLJPT][A-Z][0-9]{4}[A-Z]$/;
 const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
 
 const fileToCompressedDataUri = (file, maxDim = 1400, quality = 0.84) =>
@@ -100,8 +100,8 @@ export default function KycVerificationModal({
       return { tone: 'error', text: 'Invalid PAN format. Expected 5 letters + 4 digits + 1 letter.' };
     }
     const entityChar = panNormalized[3];
-    const entityLabel = entityChar === 'P' ? 'Individual PAN' : entityChar === 'C' ? 'Company PAN' : 'Valid PAN format';
-    return { tone: 'valid', text: `${entityLabel} · Format verified` };
+    const entityLabel = entityChar === 'P' ? 'Individual PAN' : entityChar === 'C' ? 'Company PAN' : 'Valid PAN entity';
+    return { tone: 'valid', text: `${entityLabel} · Format valid — snap PAN card to match` };
   };
 
   const panFeedback = getPanFeedback();
