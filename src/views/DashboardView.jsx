@@ -11,6 +11,7 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import TaxStatementModal from '../components/TaxStatementModal';
 import { formatCarrierName } from '../utils/formatters';
 import BulkUploadPanel from '../components/BulkUploadPanel';
+import KycVerificationModal from '../components/KycVerificationModal';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -46,6 +47,7 @@ ChartJS.register(
 export default function DashboardView({ 
   currentRole,
   user,
+  onUserUpdate,
   onSelectShipment, 
   openNewShipmentModal, 
   onNavigateRefer, 
@@ -82,6 +84,7 @@ export default function DashboardView({
   const [activeAnalysisTab, setActiveAnalysisTab] = useState('revenue');
 
   const [showActionModal, setShowActionModal] = useState(false);
+  const [showKycModal, setShowKycModal] = useState(false);
   const [kpiModalCategory, setKpiModalCategory] = useState(null); // null | 'Held' | 'Released' | 'Delivered'
 
   const pendingActionOrders = useMemo(() => {
@@ -602,6 +605,69 @@ export default function DashboardView({
           </button>
         </div>
       </div>
+
+      {/* KYC VERIFICATION REMINDER FOR UNVERIFIED SUPPLIERS */}
+      {activeRole === 'Supplier' && user && user.kycStatus !== 'verified' && (
+        <div
+          className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
+            user.kycStatus === 'rejected'
+              ? 'bg-rose-50/90 border-rose-200'
+              : user.kycStatus === 'pending_review'
+              ? 'bg-amber-50/90 border-amber-200'
+              : 'bg-blue-50/80 border-blue-200/90'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 ${
+                user.kycStatus === 'rejected'
+                  ? 'bg-rose-600'
+                  : user.kycStatus === 'pending_review'
+                  ? 'bg-amber-600'
+                  : 'bg-[#1E56E3]'
+              }`}
+            >
+              <ShieldCheck className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                {user.kycStatus === 'rejected'
+                  ? 'KYC Verification Rejected — Action Required'
+                  : user.kycStatus === 'pending_review'
+                  ? 'Identity Verification Under Review'
+                  : 'Complete KYC to Book Your First Shipment'}
+              </h4>
+              <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                {user.kycStatus === 'rejected'
+                  ? user.kycReviewReason || 'Please re-verify your PAN, Aadhaar & pickup address to unlock shipment booking.'
+                  : user.kycStatus === 'pending_review'
+                  ? 'Your PAN & Aadhaar details are under review. Once approved, you can book your first shipment.'
+                  : 'Verify your PAN, Aadhaar & pickup address in 60 seconds to unlock instant courier booking.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowKycModal(true)}
+            className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ${
+              user.kycStatus === 'rejected'
+                ? 'bg-rose-600 hover:bg-rose-700'
+                : user.kycStatus === 'pending_review'
+                ? 'bg-amber-600 hover:bg-amber-700'
+                : 'bg-[#1E56E3] hover:bg-[#1649CC]'
+            }`}
+          >
+            <span>
+              {user.kycStatus === 'rejected'
+                ? 'Re-verify KYC'
+                : user.kycStatus === 'pending_review'
+                ? 'View / Re-submit KYC'
+                : 'Complete KYC Now'}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* PENDING RETURN / REFUND / REPLACEMENT ACTION BANNER & POPUP */}
       {pendingActionOrders.length > 0 && (
@@ -1546,6 +1612,17 @@ export default function DashboardView({
         isOpen={isTaxModalOpen}
         onClose={() => setIsTaxModalOpen(false)}
         shipments={shipments}
+      />
+
+      {/* INSTANT IDENTITY & ADDRESS KYC MODAL */}
+      <KycVerificationModal
+        isOpen={showKycModal}
+        onClose={() => setShowKycModal(false)}
+        user={user}
+        onVerified={(res) => {
+          onUserUpdate?.(res);
+          setShowKycModal(false);
+        }}
       />
 
       {/* BULK UPLOAD EXCEL/CSV MANIFEST MODAL (Portal to document.body to break free from stacking contexts and transforms) */}

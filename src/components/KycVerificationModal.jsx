@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldCheck, X, Camera, QrCode, CheckCircle2, AlertCircle,
   ArrowRight, ArrowLeft, RefreshCw, CreditCard, UserCheck,
-  MapPin, Lock, Sparkles, RotateCcw, Upload
+  MapPin, Lock, Sparkles, RotateCcw
 } from 'lucide-react';
 import { profileAPI } from '../services/api';
 import CameraCaptureModal from './CameraCaptureModal';
@@ -58,6 +58,8 @@ export default function KycVerificationModal({
   // Step 1: PAN
   const [panNumber, setPanNumber] = useState('');
   const [panImageDataUri, setPanImageDataUri] = useState('');
+  const [panPrecheck, setPanPrecheck] = useState(null);
+  const [panChecking, setPanChecking] = useState(false);
 
   // Step 2: Aadhaar ('qr' | 'photo')
   const [aadhaarMode, setAadhaarMode] = useState('qr');
@@ -83,11 +85,6 @@ export default function KycVerificationModal({
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(null);
 
-  const panNativeInputRef = useRef(null);
-  const aadhaarFrontNativeRef = useRef(null);
-  const aadhaarBackNativeRef = useRef(null);
-  const selfieNativeRef = useRef(null);
-
   if (!isOpen) return null;
 
   const panNormalized = panNumber.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
@@ -109,16 +106,63 @@ export default function KycVerificationModal({
 
   const panFeedback = getPanFeedback();
 
+  const openPanCamera = () => {
+    setError('');
+    if (!isPanFormatValid) {
+      setError('Please enter a valid 10-character PAN number before capturing your PAN card.');
+      return;
+    }
+    setCameraTarget('pan');
+  };
+
   const handleImageSelected = async (target, file) => {
     if (!file) return;
     setError('');
     try {
       const dataUri = await fileToCompressedDataUri(file);
-      if (target === 'pan') setPanImageDataUri(dataUri);
-      else if (target === 'aadhaarFront') setAadhaarFrontDataUri(dataUri);
+      if (target === 'pan') {
+        setPanChecking(true);
+        setPanPrecheck(null);
+        try {
+          const res = await profileAPI.precheckPan({
+            panNumber: panNormalized,
+            panImage: dataUri
+          });
+          const data = res?.data || {};
+          if (data.success && data.readable && data.matchesEnteredPan) {
+            setPanImageDataUri(dataUri);
+            setPanPrecheck({
+              status: 'passed',
+              extractedPanMasked: data.extractedPanMasked || '',
+              extractedName: data.extractedName || '',
+              instruction: data.instruction || ''
+            });
+          } else {
+            const instruction =
+              data.instruction ||
+              'PAN card could not be verified. Please retake a clear, glare-free photo of your PAN card.';
+            setPanImageDataUri('');
+            setPanPrecheck({ status: 'failed', instruction });
+            setError(instruction);
+          }
+        } catch (precheckErr) {
+          const instruction =
+            precheckErr.response?.data?.instruction ||
+            precheckErr.response?.data?.error ||
+            precheckErr.response?.data?.message ||
+            precheckErr.message ||
+            'Could not verify PAN card readability. Please retake in clear lighting.';
+          setPanImageDataUri('');
+          setPanPrecheck({ status: 'failed', instruction });
+          setError(instruction);
+        } finally {
+          setPanChecking(false);
+        }
+      } else if (target === 'aadhaarFront') setAadhaarFrontDataUri(dataUri);
       else if (target === 'aadhaarBack') setAadhaarBackDataUri(dataUri);
       else if (target === 'selfie') setSelfieDataUri(dataUri);
     } catch (err) {
+      setPanChecking(false);
       setError(err.message || 'Could not process image. Please try again.');
     }
   };
@@ -136,12 +180,18 @@ export default function KycVerificationModal({
   const handleNextStep = () => {
     setError('');
     if (step === 1) {
+      if (panChecking) {
+        return;
+      }
       if (!isPanFormatValid) {
         setError('Please enter a valid 10-character PAN number (e.g. ABCDE1234F).');
         return;
       }
-      if (!panImageDataUri) {
-        setError('Please capture a clear photo of your PAN card.');
+      if (!panImageDataUri || panPrecheck?.status !== 'passed') {
+        setError(
+          panPrecheck?.instruction ||
+            'Please capture a clear, readable live photo of your matching PAN card before proceeding.'
+        );
         return;
       }
       setStep(2);
@@ -368,7 +418,11 @@ export default function KycVerificationModal({
                   maxLength={10}
                   placeholder="ABCDE1234F"
                   value={panNormalized}
-                  onChange={(e) => setPanNumber(e.target.value)}
+                  onChange={(e) => {
+                    setPanNumber(e.target.value);
+                    if (panPrecheck) setPanPrecheck(null);
+                    if (panImageDataUri) setPanImageDataUri('');
+                  }}
                   className={`w-full px-4 py-3 rounded-xl border text-sm font-mono font-extrabold tracking-widest uppercase transition focus:outline-none focus:ring-2 ${
                     panFeedback.tone === 'valid'
                       ? 'bg-emerald-50/40 border-emerald-300 text-slate-900 focus:ring-emerald-500/25'
@@ -393,20 +447,35 @@ export default function KycVerificationModal({
               <div className="space-y-2.5">
                 <label className="block text-xs font-bold text-slate-800">Live PAN Card Photo</label>
 
-                {panImageDataUri ? (
+                {panChecking ? (
+                  <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5 flex items-center justify-center gap-3">
+                    <RefreshCw className="w-5 h-5 text-[#1E56E3] animate-spin shrink-0" />
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900">Checking PAN Card Clarity &amp; Match...</p>
+                      <p className="text-[11px] text-slate-500">Verifying readability and PAN number match</p>
+                    </div>
+                  </div>
+                ) : panImageDataUri && panPrecheck?.status === 'passed' ? (
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3 space-y-3">
                     <div className="relative aspect-16/10 rounded-xl overflow-hidden bg-slate-900">
                       <img src={panImageDataUri} alt="Captured PAN card" className="w-full h-full object-contain" />
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4" />
-                        PAN photo ready
-                      </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>PAN photo verified &amp; ready</span>
+                        </span>
+                        {(panPrecheck.extractedPanMasked || panPrecheck.extractedName) && (
+                          <p className="text-[11px] text-emerald-700/80 truncate mt-0.5">
+                            {[panPrecheck.extractedPanMasked, panPrecheck.extractedName].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                      </div>
                       <button
                         type="button"
-                        onClick={() => setCameraTarget('pan')}
-                        className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                        onClick={openPanCamera}
+                        className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition shrink-0"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Retake</span>
@@ -414,38 +483,28 @@ export default function KycVerificationModal({
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-2.5">
+                    {panPrecheck?.status === 'failed' && panPrecheck.instruction && (
+                      <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
+                        <p className="font-extrabold">Retake Required</p>
+                        <p className="text-[11px] leading-relaxed">{panPrecheck.instruction}</p>
+                      </div>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setCameraTarget('pan')}
-                      className="min-h-[56px] p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-50 hover:border-blue-300 text-left transition flex items-center gap-3 cursor-pointer active:scale-[0.98]"
+                      onClick={openPanCamera}
+                      className="w-full min-h-[56px] p-4 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-50 hover:border-blue-300 text-left transition flex items-center gap-3 cursor-pointer active:scale-[0.98]"
                     >
                       <div className="w-10 h-10 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0">
                         <Camera className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-extrabold text-slate-900">Open Live Camera</p>
-                        <p className="text-[11px] text-slate-500">Guided viewfinder</p>
+                        <p className="text-xs font-extrabold text-slate-900">
+                          {panPrecheck?.status === 'failed' ? 'Retake Live PAN Photo' : 'Open Live Camera'}
+                        </p>
+                        <p className="text-[11px] text-slate-500">Guided ID card frame · live camera only</p>
                       </div>
                     </button>
-
-                    <label className="min-h-[56px] p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100/80 text-left transition flex items-center gap-3 cursor-pointer active:scale-[0.98]">
-                      <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                        <Upload className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-extrabold text-slate-900">Phone Camera / File</p>
-                        <p className="text-[11px] text-slate-500">Native camera snap</p>
-                      </div>
-                      <input
-                        ref={panNativeInputRef}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        className="sr-only"
-                        onChange={(e) => handleImageSelected('pan', e.target.files?.[0])}
-                      />
-                    </label>
                   </div>
                 )}
               </div>
@@ -583,18 +642,6 @@ export default function KycVerificationModal({
                             <Camera className="w-4 h-4" />
                             <span>Capture Front</span>
                           </button>
-                          <label className="w-full min-h-[38px] rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer">
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>Phone Snap / File</span>
-                            <input
-                              ref={aadhaarFrontNativeRef}
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              className="sr-only"
-                              onChange={(e) => handleImageSelected('aadhaarFront', e.target.files?.[0])}
-                            />
-                          </label>
                         </div>
                       )}
                     </div>
@@ -626,18 +673,6 @@ export default function KycVerificationModal({
                             <Camera className="w-4 h-4" />
                             <span>Capture Back</span>
                           </button>
-                          <label className="w-full min-h-[38px] rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer">
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>Phone Snap / File</span>
-                            <input
-                              ref={aadhaarBackNativeRef}
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              className="sr-only"
-                              onChange={(e) => handleImageSelected('aadhaarBack', e.target.files?.[0])}
-                            />
-                          </label>
                         </div>
                       )}
                     </div>
@@ -679,39 +714,19 @@ export default function KycVerificationModal({
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setCameraTarget('selfie')}
-                      className="min-h-[52px] p-3.5 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-50 flex items-center gap-3 cursor-pointer active:scale-[0.98] transition"
-                    >
-                      <div className="w-9 h-9 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0">
-                        <Camera className="w-4 h-4" />
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-extrabold text-slate-900">Take Live Selfie</p>
-                        <p className="text-[10px] text-slate-500">Uses camera stream</p>
-                      </div>
-                    </button>
-
-                    <label className="min-h-[52px] p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex items-center gap-3 cursor-pointer active:scale-[0.98] transition">
-                      <div className="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                        <UserCheck className="w-4 h-4" />
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-extrabold text-slate-900">Front Camera Snap</p>
-                        <p className="text-[10px] text-slate-500">Native mobile selfie</p>
-                      </div>
-                      <input
-                        ref={selfieNativeRef}
-                        type="file"
-                        accept="image/*"
-                        capture="user"
-                        className="sr-only"
-                        onChange={(e) => handleImageSelected('selfie', e.target.files?.[0])}
-                      />
-                    </label>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCameraTarget('selfie')}
+                    className="w-full min-h-[52px] p-3.5 rounded-2xl border-2 border-blue-200 bg-blue-50/50 hover:bg-blue-50 flex items-center gap-3 cursor-pointer active:scale-[0.98] transition"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0">
+                      <Camera className="w-4 h-4" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-extrabold text-slate-900">Take Live Selfie</p>
+                      <p className="text-[10px] text-slate-500">Live front camera only</p>
+                    </div>
+                  </button>
                 )}
               </div>
 
@@ -859,10 +874,11 @@ export default function KycVerificationModal({
               </button>
               <button
                 type="button"
+                disabled={panChecking}
                 onClick={handleNextStep}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer active:scale-[0.97]"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.97]"
               >
-                <span>Continue to Aadhaar</span>
+                <span>{panChecking ? 'Checking PAN...' : 'Continue to Aadhaar'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </>
@@ -950,6 +966,9 @@ export default function KycVerificationModal({
         }}
         title={camConfig.title}
         subtitle={camConfig.subtitle}
+        strictLiveOnly={true}
+        guideMode={cameraTarget === 'selfie' ? 'selfie' : 'card'}
+        defaultFacingMode={cameraTarget === 'selfie' ? 'user' : 'environment'}
       />
 
       {/* Aadhaar Secure QR Scanner Sub-Modal */}

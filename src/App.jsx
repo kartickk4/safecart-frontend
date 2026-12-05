@@ -1105,6 +1105,14 @@ export default function App() {
                     <DashboardView
                       currentRole={isSupplier ? 'Supplier' : 'Receiver'}
                       user={user}
+                      onUserUpdate={(updated) => {
+                        if (!updated) return;
+                        setUser((prev) => {
+                          const next = { ...(prev || {}), ...updated };
+                          try { localStorage.setItem('securekaro_user', JSON.stringify(next)); } catch (_) {}
+                          return next;
+                        });
+                      }}
                       onSelectShipment={(shipment) => setSelectedShipment(shipment)}
                       openNewShipmentModal={() => setCurrentTab('create-shipment')}
                       onNavigateRefer={() => setCurrentTab('refer')}

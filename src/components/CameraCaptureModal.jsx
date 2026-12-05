@@ -1,18 +1,200 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Camera, X, RotateCcw, Check, AlertTriangle, RefreshCw, Upload, Zap, ZapOff } from 'lucide-react';
+
+const CARD_ASPECT_RATIO = 1.586;
+
+const CARD_STATUS_META = {
+  analyzing: {
+    pillClass: 'bg-slate-900/80 text-slate-200 border-white/20',
+    borderClass: 'border-white/50',
+    bracketClass: 'border-white',
+    label: 'Align ID card inside frame'
+  },
+  dark: {
+    pillClass: 'bg-amber-500/90 text-slate-950 border-amber-300',
+    borderClass: 'border-amber-400/80',
+    bracketClass: 'border-amber-300',
+    label: 'Too dark — move to brighter light'
+  },
+  glare: {
+    pillClass: 'bg-amber-500/90 text-slate-950 border-amber-300',
+    borderClass: 'border-amber-400/80',
+    bracketClass: 'border-amber-300',
+    label: 'Glare detected — tilt card slightly'
+  },
+  blurry: {
+    pillClass: 'bg-rose-500/90 text-white border-rose-300',
+    borderClass: 'border-rose-400/80',
+    bracketClass: 'border-rose-300',
+    label: 'Hold steady — image looks blurry'
+  },
+  align: {
+    pillClass: 'bg-amber-500/90 text-slate-950 border-amber-300',
+    borderClass: 'border-amber-400/80',
+    bracketClass: 'border-amber-300',
+    label: 'Align all 4 card edges inside frame'
+  },
+  ready: {
+    pillClass: 'bg-emerald-500/95 text-white border-emerald-300 shadow-lg shadow-emerald-500/30',
+    borderClass: 'border-emerald-400',
+    bracketClass: 'border-emerald-400',
+    label: 'Card clear & aligned — Ready to snap'
+  }
+};
+
+function getCoverCropRect(video, frameEl, padRatio = 0.03) {
+  const vw = video.videoWidth || 1280;
+  const vh = video.videoHeight || 720;
+
+  if (frameEl) {
+    const vidRect = video.getBoundingClientRect();
+    const frameRect = frameEl.getBoundingClientRect();
+    if (vidRect.width > 0 && vidRect.height > 0 && frameRect.width > 0 && frameRect.height > 0) {
+      const scale = Math.max(vidRect.width / vw, vidRect.height / vh);
+      const renderedW = vw * scale;
+      const renderedH = vh * scale;
+      const offsetX = (renderedW - vidRect.width) / 2;
+      const offsetY = (renderedH - vidRect.height) / 2;
+
+      let sx = (frameRect.left - vidRect.left + offsetX) / scale;
+      let sy = (frameRect.top - vidRect.top + offsetY) / scale;
+      let sw = frameRect.width / scale;
+      let sh = frameRect.height / scale;
+
+      if (padRatio > 0) {
+        const padX = sw * padRatio;
+        const padY = sh * padRatio;
+        sx -= padX;
+        sy -= padY;
+        sw += padX * 2;
+        sh += padY * 2;
+      }
+
+      sx = Math.max(0, Math.min(vw - 1, sx));
+      sy = Math.max(0, Math.min(vh - 1, sy));
+      sw = Math.max(1, Math.min(vw - sx, sw));
+      sh = Math.max(1, Math.min(vh - sy, sh));
+      return { sx, sy, sw, sh };
+    }
+  }
+
+  // Fallback centered 1.586:1 crop
+  let sw = vw * 0.84;
+  let sh = sw / CARD_ASPECT_RATIO;
+  if (sh > vh * 0.84) {
+    sh = vh * 0.84;
+    sw = sh * CARD_ASPECT_RATIO;
+  }
+  return {
+    sx: (vw - sw) / 2,
+    sy: (vh - sh) / 2,
+    sw,
+    sh
+  };
+}
+
+function analyzeCardFrame(ctx, w, h) {
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const total = w * h;
+  const gray = new Float32Array(total);
+
+  let lumSum = 0;
+  let glareCount = 0;
+
+  for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    gray[p] = lum;
+    lumSum += lum;
+    if (lum > 242 || (r > 246 && g > 246 && b > 246)) {
+      glareCount += 1;
+    }
+  }
+
+  const avgLum = lumSum / total;
+  const glareRatio = glareCount / total;
+
+  let varSum = 0;
+  for (let p = 0; p < total; p += 1) {
+    const diff = gray[p] - avgLum;
+    varSum += diff * diff;
+  }
+  const stdDev = Math.sqrt(varSum / total);
+
+  // Laplacian sharpness & border-strip edge framing
+  let lapSum = 0;
+  let lapCount = 0;
+  const bx = Math.max(2, Math.floor(w * 0.08));
+  const by = Math.max(2, Math.floor(h * 0.08));
+
+  let topEdge = 0, topN = 0;
+  let botEdge = 0, botN = 0;
+  let leftEdge = 0, leftN = 0;
+  let rightEdge = 0, rightN = 0;
+
+  for (let y = 1; y < h - 1; y += 1) {
+    const row = y * w;
+    for (let x = 1; x < w - 1; x += 1) {
+      const idx = row + x;
+      const lap = Math.abs(4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w]);
+      lapSum += lap;
+      lapCount += 1;
+
+      const grad = Math.abs(gray[idx + 1] - gray[idx - 1]) + Math.abs(gray[idx + w] - gray[idx - w]);
+      if (y <= by) { topEdge += grad; topN += 1; }
+      if (y >= h - 1 - by) { botEdge += grad; botN += 1; }
+      if (x <= bx) { leftEdge += grad; leftN += 1; }
+      if (x >= w - 1 - bx) { rightEdge += grad; rightN += 1; }
+    }
+  }
+
+  const lapMean = lapCount > 0 ? lapSum / lapCount : 0;
+  const edgeThreshold = 7;
+  const edgesDetected = [
+    topN > 0 && topEdge / topN > edgeThreshold,
+    botN > 0 && botEdge / botN > edgeThreshold,
+    leftN > 0 && leftEdge / leftN > edgeThreshold,
+    rightN > 0 && rightEdge / rightN > edgeThreshold
+  ].filter(Boolean).length;
+
+  if (avgLum < 55) return 'dark';
+  if (glareRatio > 0.08 || avgLum > 225) return 'glare';
+  if (stdDev < 18 || edgesDetected < 3) return 'align';
+  if (lapMean < 6.0) return 'blurry';
+  return 'ready';
+}
+
+function enhanceCardContrast(ctx, width, height, factor = 1.12) {
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i] = Math.max(0, Math.min(255, (d[i] - 128) * factor + 130));
+    d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] - 128) * factor + 130));
+    d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] - 128) * factor + 130));
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
 
 export default function CameraCaptureModal({
   isOpen,
   onClose,
   onCapture,
   title = 'Take Parcel / Product Photo',
-  subtitle = 'Position your parcel clearly in the frame and snap a photo'
+  subtitle = 'Position your parcel clearly in the frame and snap a photo',
+  strictLiveOnly = false,
+  guideMode = 'none',
+  defaultFacingMode = 'environment'
 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const fileInputRef = useRef(null);
+  const cardFrameRef = useRef(null);
+  const analyzerCanvasRef = useRef(null);
 
-  const [facingMode, setFacingMode] = useState('environment'); // 'environment' | 'user'
+  const [facingModeOverride, setFacingModeOverride] = useState(null); // null -> use defaultFacingMode
+  const facingMode = facingModeOverride || defaultFacingMode;
   const [capturedBlob, setCapturedBlob] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [cameraError, setCameraError] = useState('');
@@ -20,9 +202,10 @@ export default function CameraCaptureModal({
   const [torchOn, setTorchOn] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
   const [shutterFlash, setShutterFlash] = useState(false);
+  const [cardStatus, setCardStatus] = useState('analyzing');
 
   // Stop camera tracks cleanly
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
         try {
@@ -34,10 +217,10 @@ export default function CameraCaptureModal({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-  };
+  }, []);
 
   // Start camera stream
-  const startCamera = async (mode = facingMode) => {
+  const startCamera = useCallback(async (mode) => {
     stopCamera();
     setCameraError('');
     setStartingCamera(true);
@@ -46,7 +229,11 @@ export default function CameraCaptureModal({
 
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Camera is not supported in this browser. Please use gallery upload.');
+        throw new Error(
+          strictLiveOnly
+            ? 'Live camera is not supported in this browser. Please use a device with camera access.'
+            : 'Camera is not supported in this browser. Please use gallery upload.'
+        );
       }
 
       const constraints = {
@@ -62,8 +249,8 @@ export default function CameraCaptureModal({
       try {
         stream = await navigator.mediaDevices.getUserMedia(constraints);
       } catch (err) {
-        // Fallback to any available video source if environment facingMode fails
-        console.warn('Environment camera failed, falling back to default video:', err);
+        // Fallback to any available video source if preferred facingMode fails
+        console.warn('Preferred camera facingMode failed, falling back to default video:', err);
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
 
@@ -86,34 +273,45 @@ export default function CameraCaptureModal({
       setStartingCamera(false);
     } catch (err) {
       console.error('Camera stream access failed:', err);
-      let msg = 'Could not access camera. Please check permissions or upload from gallery.';
+      let msg = strictLiveOnly
+        ? 'Could not access live camera. Please check camera permissions and retry.'
+        : 'Could not access camera. Please check permissions or upload from gallery.';
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        msg = 'Camera permission was denied. Please allow camera access in your browser settings, or select a file instead.';
+        msg = strictLiveOnly
+          ? 'Camera permission was denied. Please allow camera access in your browser settings and tap Retry Camera.'
+          : 'Camera permission was denied. Please allow camera access in your browser settings, or select a file instead.';
       } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-        msg = 'No camera device found on this system. Please upload a photo from your gallery.';
+        msg = strictLiveOnly
+          ? 'No camera device found on this system. Live camera capture is required.'
+          : 'No camera device found on this system. Please upload a photo from your gallery.';
       } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
         msg = 'Camera is already in use by another application. Please close other camera apps and try again.';
       }
       setCameraError(msg);
       setStartingCamera(false);
     }
-  };
+  }, [stopCamera, strictLiveOnly]);
 
   useEffect(() => {
     let timer;
     if (isOpen) {
       timer = setTimeout(() => {
+        setCardStatus('analyzing');
         setCapturedBlob(null);
-        setPreviewUrl(null);
+        setPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
         startCamera(facingMode);
       }, 0);
     } else {
       timer = setTimeout(() => {
         stopCamera();
-        if (previewUrl) {
-          URL.revokeObjectURL(previewUrl);
-          setPreviewUrl(null);
-        }
+        setFacingModeOverride(null);
+        setPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
       }, 0);
     }
 
@@ -121,13 +319,42 @@ export default function CameraCaptureModal({
       if (timer) clearTimeout(timer);
       stopCamera();
     };
-  }, [isOpen, facingMode]);
+  }, [isOpen, facingMode, startCamera, stopCamera]);
+
+  // Live Canvas frame analyzer for ID-card mode (~400ms), cleaned up on unmount/close
+  useEffect(() => {
+    if (!isOpen || guideMode !== 'card' || previewUrl || startingCamera || cameraError) {
+      return undefined;
+    }
+
+    if (!analyzerCanvasRef.current) {
+      analyzerCanvasRef.current = document.createElement('canvas');
+    }
+    const analysisCanvas = analyzerCanvasRef.current;
+    const aw = 240;
+    const ah = Math.round(aw / CARD_ASPECT_RATIO); // ~151
+    analysisCanvas.width = aw;
+    analysisCanvas.height = ah;
+    const ctx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+
+    const runAnalysis = () => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight || !ctx) {
+        return;
+      }
+      const { sx, sy, sw, sh } = getCoverCropRect(video, cardFrameRef.current, 0);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, aw, ah);
+      const nextStatus = analyzeCardFrame(ctx, aw, ah);
+      setCardStatus(nextStatus);
+    };
+
+    const intervalId = setInterval(runAnalysis, 400);
+    return () => clearInterval(intervalId);
+  }, [isOpen, guideMode, previewUrl, startingCamera, cameraError]);
 
   // Flip camera between front & back
   const handleToggleFacingMode = () => {
-    const nextMode = facingMode === 'environment' ? 'user' : 'environment';
-    setFacingMode(nextMode);
-    startCamera(nextMode);
+    setFacingModeOverride(facingMode === 'environment' ? 'user' : 'environment');
   };
 
   // Toggle torch / flashlight if supported
@@ -156,12 +383,21 @@ export default function CameraCaptureModal({
 
     const video = videoRef.current;
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
     const ctx = canvas.getContext('2d');
 
-    // Draw video frame to canvas
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (guideMode === 'card') {
+      const { sx, sy, sw, sh } = getCoverCropRect(video, cardFrameRef.current, 0.03);
+      const targetW = Math.min(1600, Math.max(960, Math.round(sw)));
+      const targetH = Math.round(targetW / CARD_ASPECT_RATIO);
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      enhanceCardContrast(ctx, targetW, targetH, 1.12);
+    } else {
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    }
 
     canvas.toBlob(
       (blob) => {
@@ -192,6 +428,7 @@ export default function CameraCaptureModal({
       setPreviewUrl(null);
     }
     setCapturedBlob(null);
+    setCardStatus('analyzing');
     startCamera(facingMode);
   };
 
@@ -205,8 +442,9 @@ export default function CameraCaptureModal({
     onClose();
   };
 
-  // Fallback file input change
+  // Fallback file input change (disabled when strictLiveOnly is true)
   const handleFallbackFile = (e) => {
+    if (strictLiveOnly) return;
     const file = e.target.files?.[0];
     if (file && onCapture) {
       onCapture(file);
@@ -215,6 +453,8 @@ export default function CameraCaptureModal({
   };
 
   if (!isOpen) return null;
+
+  const cardMeta = CARD_STATUS_META[cardStatus] || CARD_STATUS_META.analyzing;
 
   return (
     <div className="fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150 select-none">
@@ -263,12 +503,50 @@ export default function CameraCaptureModal({
                 playsInline
                 muted
                 className={`w-full h-full object-cover transition-opacity duration-300 ${
-                  startingCamera ? 'opacity-0' : 'opacity-100'
-                }`}
+                  guideMode === 'selfie' && facingMode === 'user' ? 'scale-x-[-1]' : ''
+                } ${startingCamera ? 'opacity-0' : 'opacity-100'}`}
               />
 
               {/* Viewfinder Target Guidelines */}
-              {!cameraError && !startingCamera && (
+              {!cameraError && !startingCamera && guideMode === 'card' && (
+                <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
+                  <div
+                    ref={cardFrameRef}
+                    style={{ aspectRatio: '1.586 / 1' }}
+                    className={`relative w-[84%] max-w-[380px] max-h-[78%] rounded-xl border-2 transition-colors duration-200 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)] flex flex-col justify-between p-2 ${cardMeta.borderClass}`}
+                  >
+                    <div className="flex justify-between">
+                      <span className={`w-5 h-5 border-t-3 border-l-3 rounded-tl-lg ${cardMeta.bracketClass}`} />
+                      <span className={`w-5 h-5 border-t-3 border-r-3 rounded-tr-lg ${cardMeta.bracketClass}`} />
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={`w-5 h-5 border-b-3 border-l-3 rounded-bl-lg ${cardMeta.bracketClass}`} />
+                      <span className={`w-5 h-5 border-b-3 border-r-3 rounded-br-lg ${cardMeta.bracketClass}`} />
+                    </div>
+                  </div>
+                  <div className="mt-3 z-10">
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-xs transition-colors duration-200 ${cardMeta.pillClass}`}
+                    >
+                      {cardStatus === 'ready' && <Check className="w-3.5 h-3.5" />}
+                      {cardMeta.label}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {!cameraError && !startingCamera && guideMode === 'selfie' && (
+                <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
+                  <div className="w-44 h-56 sm:w-48 sm:h-64 rounded-full border-2 border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(2,6,23,0.52)]" />
+                  <div className="mt-3 z-10">
+                    <span className="bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/25">
+                      Center your face inside the oval
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {!cameraError && !startingCamera && guideMode === 'none' && (
                 <div className="absolute inset-8 sm:inset-12 pointer-events-none border border-white/30 rounded-2xl flex flex-col justify-between p-3">
                   <div className="flex justify-between">
                     <span className="w-5 h-5 border-t-2 border-l-2 border-white rounded-tl-lg" />
@@ -313,21 +591,25 @@ export default function CameraCaptureModal({
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Retry Camera</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Choose File Instead</span>
-                    </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={handleFallbackFile}
-                    />
+                    {!strictLiveOnly && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Choose File Instead</span>
+                        </button>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={handleFallbackFile}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
               )}
@@ -393,21 +675,27 @@ export default function CameraCaptureModal({
             </>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Upload File</span>
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={handleFallbackFile}
-              />
+              {!strictLiveOnly ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-3.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload File</span>
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={handleFallbackFile}
+                  />
+                </>
+              ) : (
+                <div className="w-16" aria-hidden="true" />
+              )}
 
               {/* Center Shutter Button */}
               <div className="flex-1 flex justify-center">

@@ -281,6 +281,7 @@ export const profileAPI = {
   deleteAccount: (reason) => api.delete('/profile/account', { data: { reason } }),
   getKycStatus: () => api.get('/profile/kyc/status'),
   verifyKyc: (payload) => api.post('/profile/kyc/verify', payload, { timeout: 60000 }),
+  precheckPan: (payload) => api.post('/profile/kyc/precheck-pan', payload, { timeout: 45000 }),
 };
 
 export const shipmentAPI = {
