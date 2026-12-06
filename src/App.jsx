@@ -1449,10 +1449,10 @@ export default function App() {
         )}
       </Suspense>
 
-      {/* FLOATING AI AGENT WIDGET (Available for suppliers on desktop when not in full-screen ai-agent view and no modal/drawer is active) */}
-      {isSupplier && currentTab !== 'ai-agent' && !selectedShipment && !isCreateModalOpen && (
+      {/* FLOATING AI AGENT WIDGET (Available for logged-in users on desktop when not in full-screen ai-agent view and no modal/drawer is active) */}
+      {user && currentTab !== 'ai-agent' && !selectedShipment && !isCreateModalOpen && (
         <div className="hidden md:block">
-          <AgentWidget key={user?._id || 'user'} onNavigate={(tab) => setCurrentTab(tab || 'ai-agent')} />
+          <AgentWidget key={user?._id || 'user'} isSupplier={isSupplier} onNavigate={(tab) => setCurrentTab(tab || 'ai-agent')} />
         </div>
       )}
 

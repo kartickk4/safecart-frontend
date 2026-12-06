@@ -5,6 +5,7 @@ import BulkUploadPanel from './BulkUploadPanel';
 import { RefreshCw, X, FileSpreadsheet, Send, Mic, MicOff, Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Package, MessageSquare, Zap, ArrowLeftRight, MoveVertical, EyeOff } from 'lucide-react';
 import { useVoiceAgent } from '../utils/useVoiceAgent';
 import { API_BASE_URL } from '../services/api';
+import { isChatwootConfigured, openChatwootSupport } from './ChatwootWidget';
 
 const API_BASE = String(API_BASE_URL || 'https://safecart-backend-1.onrender.com/api/v1')
   .replace(/\/api\/v1\/?$/, '')
@@ -15,7 +16,7 @@ const SK_LOGO = '/logo.jpg';
 /**
  * AgentWidget — Floating AI agent chat widget with light friendly styling.
  */
-const AgentWidget = ({ onNavigate }) => {
+const AgentWidget = ({ onNavigate, isSupplier = true }) => {
   const [isOpen, setIsOpen]             = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [messages, setMessages]         = useState([]);
@@ -186,7 +187,8 @@ const AgentWidget = ({ onNavigate }) => {
         showCarriers: !!data.carrierQuotes?.length,
         carrierQuotes: data.carrierQuotes,
         selectedCarrier: data.selectedCarrier,
-        shipmentId: data.createdShipmentId
+        shipmentId: data.createdShipmentId,
+        showSupport: !!data.showSupport
       }]);
 
       if (data.reply) speak(data.reply);
@@ -303,7 +305,8 @@ const AgentWidget = ({ onNavigate }) => {
         setMessages(prev => [...prev, {
           role: 'agent', content: d.reply, timestamp: new Date(),
           showCarriers: !!d.carrierQuotes?.length, carrierQuotes: d.carrierQuotes,
-          selectedCarrier: d.selectedCarrier, shipmentId: d.createdShipmentId
+          selectedCarrier: d.selectedCarrier, shipmentId: d.createdShipmentId,
+          showSupport: !!d.showSupport
         }]);
         if (d.reply) speak(d.reply);
         if (!isOpen) setHasNewMsg(true);
@@ -696,16 +699,34 @@ const AgentWidget = ({ onNavigate }) => {
                     Book shipments, compare carriers, and track orders — just by chatting!
                   </p>
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    {[
-                      { icon: <Package size={12} />, label: 'Book Shipment' },
-                      { icon: <Zap size={12} />, label: 'Compare Carriers' },
-                      { icon: <MessageSquare size={12} />, label: 'Bulk Upload' }
-                    ].map(c => (
-                      <span key={c.label} style={{
-                        background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: '20px', color: '#4f46e5',
-                        padding: '5px 11px', fontSize: '11px', fontWeight: '700',
-                        display: 'inline-flex', alignItems: 'center', gap: '5px'
-                      }}>{c.icon}{c.label}</span>
+                    {(isSupplier
+                      ? [
+                          { icon: <Package size={12} />, label: 'Book Shipment', prompt: 'Book shipment' },
+                          { icon: <Zap size={12} />, label: 'Track Latest Order', prompt: 'Track my latest order' },
+                          { icon: <FileSpreadsheet size={12} />, label: 'Bulk Upload', action: () => setShowBulk(true) },
+                          { icon: <MessageSquare size={12} />, label: 'Talk to Support', prompt: 'Talk to human agent' }
+                        ]
+                      : [
+                          { icon: <Package size={12} />, label: 'Track Latest Order', prompt: 'Track my latest order' },
+                          { icon: <Zap size={12} />, label: 'Check Wallet', prompt: 'What is my wallet balance?' },
+                          { icon: <MessageSquare size={12} />, label: 'Talk to Support', prompt: 'Talk to human agent' }
+                        ]
+                    ).map(c => (
+                      <button
+                        key={c.label}
+                        type="button"
+                        onClick={() => {
+                          if (c.action) c.action();
+                          else sendMessage(c.prompt);
+                        }}
+                        style={{
+                          background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: '20px', color: '#4f46e5',
+                          padding: '6px 12px', fontSize: '11px', fontWeight: '700',
+                          display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer'
+                        }}
+                      >
+                        {c.icon}{c.label}
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -729,6 +750,39 @@ const AgentWidget = ({ onNavigate }) => {
                         selectedSlug={selectedCarrier?.slug}
                         onSelect={handleCarrierSelect}
                       />
+                    </div>
+                  )}
+
+                  {msg.role === 'agent' && msg.showSupport && (
+                    <div style={{ marginLeft: '40px', marginBottom: '10px' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isChatwootConfigured()) {
+                            const res = openChatwootSupport();
+                            if (res?.ok) return;
+                          }
+                          if (typeof onNavigate === 'function') onNavigate('support');
+                          else window.dispatchEvent(new CustomEvent('navigate-tab', { detail: 'support' }));
+                        }}
+                        style={{
+                          background: '#1E56E3',
+                          color: '#ffffff',
+                          border: 'none',
+                          borderRadius: '10px',
+                          padding: '7px 12px',
+                          fontSize: '11.5px',
+                          fontWeight: '700',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'pointer',
+                          boxShadow: '0 2px 8px rgba(30,86,227,0.25)'
+                        }}
+                      >
+                        <MessageSquare size={13} />
+                        <span>Connect to Human Support</span>
+                      </button>
                     </div>
                   )}
 
