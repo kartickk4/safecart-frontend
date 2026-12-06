@@ -1699,15 +1699,6 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>{isFullKycPending ? 'View 24h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
                           </button>
-                          {onOpenProfile && (
-                            <button
-                              type="button"
-                              onClick={onOpenProfile}
-                              className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 font-semibold text-[11px] transition cursor-pointer"
-                            >
-                              Go to Profile KYC
-                            </button>
-                          )}
                         </div>
                       </div>
                     )}

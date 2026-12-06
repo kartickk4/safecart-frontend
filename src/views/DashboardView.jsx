@@ -606,68 +606,94 @@ export default function DashboardView({
         </div>
       </div>
 
-      {/* KYC VERIFICATION REMINDER FOR UNVERIFIED SUPPLIERS */}
-      {activeRole === 'Supplier' && user && user.kycStatus !== 'verified' && (
-        <div
-          className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
-            user.kycStatus === 'rejected'
-              ? 'bg-rose-50/90 border-rose-200'
-              : user.kycStatus === 'pending_review'
-              ? 'bg-amber-50/90 border-amber-200'
-              : 'bg-blue-50/80 border-blue-200/90'
-          }`}
-        >
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div
-              className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 ${
-                user.kycStatus === 'rejected'
-                  ? 'bg-rose-600'
-                  : user.kycStatus === 'pending_review'
-                  ? 'bg-amber-600'
-                  : 'bg-[#1E56E3]'
-              }`}
-            >
-              <ShieldCheck className="w-4.5 h-4.5" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                {user.kycStatus === 'rejected'
-                  ? 'KYC Verification Rejected — Action Required'
-                  : user.kycStatus === 'pending_review'
-                  ? 'Identity Verification Under Review'
-                  : 'Complete KYC to Book Your First Shipment'}
-              </h4>
-              <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
-                {user.kycStatus === 'rejected'
-                  ? user.kycReviewReason || 'Please re-verify your PAN, Aadhaar & pickup address to unlock shipment booking.'
-                  : user.kycStatus === 'pending_review'
-                  ? 'Your PAN & Aadhaar details are under review. Once approved, you can book your first shipment.'
-                  : 'Verify your PAN, Aadhaar & pickup address in 60 seconds to unlock instant courier booking.'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowKycModal(true)}
-            className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-              user.kycStatus === 'rejected'
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : user.kycStatus === 'pending_review'
-                ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-[#1E56E3] hover:bg-[#1649CC]'
+      {/* KYC VERIFICATION & COD UPGRADE REMINDER FOR SUPPLIERS */}
+      {activeRole === 'Supplier' && user && user.kycTier !== 'full' && user.kycFullStatus !== 'approved' && (() => {
+        const isInstantVerified = user.kycStatus === 'verified' || user.kycTier === 'instant';
+        const isFullPending = user.kycFullStatus === 'pending_review';
+        const isFullRejected = user.kycFullStatus === 'rejected';
+        const isRejected = (!isInstantVerified && user.kycStatus === 'rejected') || isFullRejected;
+        const isPending = (!isInstantVerified && user.kycStatus === 'pending_review') || isFullPending;
+
+        return (
+          <div
+            className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
+              isRejected
+                ? 'bg-rose-50/90 border-rose-200'
+                : isPending
+                ? 'bg-amber-50/90 border-amber-200'
+                : 'bg-blue-50/80 border-blue-200/90'
             }`}
           >
-            <span>
-              {user.kycStatus === 'rejected'
-                ? 'Re-verify KYC'
-                : user.kycStatus === 'pending_review'
-                ? 'View / Re-submit KYC'
-                : 'Complete KYC Now'}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div
+                className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 ${
+                  isRejected
+                    ? 'bg-rose-600'
+                    : isPending
+                    ? 'bg-amber-600'
+                    : 'bg-[#1E56E3]'
+                }`}
+              >
+                <ShieldCheck className="w-4.5 h-4.5" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                  {isFullPending
+                    ? 'Normal KYC Under 24h Review — Prepaid Active, COD Pending'
+                    : isFullRejected
+                    ? 'Normal KYC Declined — Action Required to Unlock COD'
+                    : isInstantVerified
+                    ? 'Instant KYC Active (Prepaid) — Unlock COD with Normal KYC'
+                    : user.kycStatus === 'rejected'
+                    ? 'KYC Verification Rejected — Action Required'
+                    : user.kycStatus === 'pending_review'
+                    ? 'Identity Verification Under Review'
+                    : 'Complete KYC to Book Your First Shipment'}
+                </h4>
+                <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                  {isFullPending
+                    ? 'Your PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie are under 24h admin review. You can book Prepaid shipments now.'
+                    : isFullRejected
+                    ? user.kycFullReviewReason || 'Please re-submit clear PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie to unlock COD.'
+                    : isInstantVerified
+                    ? 'Prepaid bookings are unlocked. Upload PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie (24h review) to unlock COD.'
+                    : user.kycStatus === 'rejected'
+                    ? user.kycReviewReason || 'Please re-verify your PAN, Aadhaar & pickup address to unlock shipment booking.'
+                    : user.kycStatus === 'pending_review'
+                    ? 'Your PAN & Aadhaar details are under review. Once approved, you can book your first shipment.'
+                    : 'Verify Instant KYC (~60s) for Prepaid orders, or Normal KYC (24h review) for both COD & Prepaid.'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowKycModal(true)}
+              className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ${
+                isRejected
+                  ? 'bg-rose-600 hover:bg-rose-700'
+                  : isPending
+                  ? 'bg-amber-600 hover:bg-amber-700'
+                  : 'bg-[#1E56E3] hover:bg-[#1649CC]'
+              }`}
+            >
+              <span>
+                {isFullPending
+                  ? 'View 24h Review Status'
+                  : isFullRejected
+                  ? 'Resubmit Normal KYC'
+                  : isInstantVerified
+                  ? 'Unlock COD (Normal KYC)'
+                  : user.kycStatus === 'rejected'
+                  ? 'Re-verify KYC'
+                  : user.kycStatus === 'pending_review'
+                  ? 'View / Re-submit KYC'
+                  : 'Complete KYC Now'}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        );
+      })()}
 
       {/* PENDING RETURN / REFUND / REPLACEMENT ACTION BANNER & POPUP */}
       {pendingActionOrders.length > 0 && (
@@ -1619,6 +1645,7 @@ export default function DashboardView({
         isOpen={showKycModal}
         onClose={() => setShowKycModal(false)}
         user={user}
+        initialTier={user?.kycStatus === 'verified' && user?.kycTier !== 'full' ? 'full' : null}
         onVerified={(res) => {
           onUserUpdate?.(res);
           setShowKycModal(false);
