@@ -541,3 +541,49 @@
     opacity: 1 !important;
   }
 }
+
+/* ── 8. FanDeckOtpInput Card-Stack & Neon Loader Animations ─────────────── */
+@keyframes fanDeckBorderSpin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fanDeckShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18%      { transform: translate3d(-8px, 0, 0) rotate(-1.5deg); }
+  36%      { transform: translate3d(7px, 0, 0) rotate(1.5deg); }
+  54%      { transform: translate3d(-5px, 0, 0) rotate(-1deg); }
+  72%      { transform: translate3d(4px, 0, 0) rotate(0.75deg); }
+  88%      { transform: translate3d(-2px, 0, 0); }
+}
+
+.fan-deck-card-transition {
+  transition-property: transform, opacity, border-color, box-shadow;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform, opacity;
+}
+
+.fan-deck-neon-spinner {
+  animation: fanDeckBorderSpin 1.15s linear infinite;
+  will-change: transform;
+}
+
+.fan-deck-error-shake {
+  animation: fanDeckShake 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-deck-card-transition {
+    transition-property: opacity, border-color, box-shadow !important;
+    transition-duration: 150ms !important;
+    transform: none !important;
+  }
+  .fan-deck-neon-spinner {
+    animation: none !important;
+  }
+  .fan-deck-error-shake {
+    animation: none !important;
+    transform: none !important;
+  }
+}

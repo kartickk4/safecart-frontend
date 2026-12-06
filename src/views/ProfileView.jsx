@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, UserCheck } from 'lucide-react';
 
 import { profileAPI, authAPI } from '../services/api';
+import FanDeckOtpInput from '../components/FanDeckOtpInput';
 
 export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateUser, onSignOut }) {
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
@@ -1330,21 +1331,20 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                   <label className="block text-xs font-semibold text-slate-700 text-center mb-1">
                     Enter 6-Digit OTP Sent to Current Number
                   </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength="6"
-                    placeholder="------"
+                  <FanDeckOtpInput
+                    length={6}
                     value={oldPhoneOtp}
-                    onChange={(e) => {
-                      setPhoneChangeError('');
-                      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    onChange={(val) => {
                       setOldPhoneOtp(val);
-                      if (val.length === 6 && !phoneChangeLoading) {
+                      if (val) setPhoneChangeError('');
+                    }}
+                    onComplete={(val) => {
+                      if (!phoneChangeLoading) {
                         handleVerifyOldPhoneOtp(null, val);
                       }
                     }}
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-2xl font-mono font-black text-slate-900 tracking-widest focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                    status={phoneChangeLoading ? 'verifying' : phoneChangeError ? 'error' : 'idle'}
+                    disabled={phoneChangeLoading}
                   />
                 </div>
 
@@ -1428,21 +1428,20 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                       <label className="block text-xs font-semibold text-slate-700 text-center mb-1">
                         Enter 6-Digit OTP Sent to +91 {newPhoneInput}
                       </label>
-                      <input
-                        type="text"
-                        required
-                        maxLength="6"
-                        placeholder="------"
+                      <FanDeckOtpInput
+                        length={6}
                         value={newPhoneOtp}
-                        onChange={(e) => {
-                          setPhoneChangeError('');
-                          const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        onChange={(val) => {
                           setNewPhoneOtp(val);
-                          if (val.length === 6 && !phoneChangeLoading) {
+                          if (val) setPhoneChangeError('');
+                        }}
+                        onComplete={(val) => {
+                          if (!phoneChangeLoading) {
                             handleVerifyNewPhoneOtp(null, val);
                           }
                         }}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-2xl font-mono font-black text-slate-900 tracking-widest focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                        status={phoneChangeLoading ? 'verifying' : phoneChangeError ? 'error' : 'idle'}
+                        disabled={phoneChangeLoading}
                       />
                     </div>
 
@@ -1584,21 +1583,20 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                 <label className="block text-xs font-semibold text-slate-700 text-center mb-1">
                   Enter 6-Digit OTP Code
                 </label>
-                <input
-                  type="text"
-                  required
-                  maxLength="6"
-                  placeholder="------"
+                <FanDeckOtpInput
+                  length={6}
                   value={securityOtpInput}
-                  onChange={(e) => {
-                    setSecurityError('');
-                    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  onChange={(val) => {
                     setSecurityOtpInput(val);
-                    if (val.length === 6 && !securityLoading) {
+                    if (val) setSecurityError('');
+                  }}
+                  onComplete={(val) => {
+                    if (!securityLoading) {
                       handleVerifySecurityOtp(null, val);
                     }
                   }}
-                  className="w-full text-center text-2xl font-mono font-extrabold tracking-widest px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                  status={securityLoading ? 'verifying' : securityError ? 'error' : 'idle'}
+                  disabled={securityLoading}
                 />
               </div>
 

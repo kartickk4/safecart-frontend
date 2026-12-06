@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare } from 'lucide-react';
 import { authAPI, profileAPI, clearApiCache } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
+import FanDeckOtpInput from '../components/FanDeckOtpInput';
 import { validateEmail, validatePincode, sanitizePincode } from '../utils/validators';
 const LegalComplianceView = React.lazy(() => import('./LegalComplianceView'));
 import { auth, RecaptchaVerifier, googleProvider, signInWithPopup, GoogleAuthProvider } from '../firebase';
@@ -1453,14 +1454,15 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                 <form onSubmit={handleResetPassword} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">6-Digit OTP Code</label>
-                    <input
-                      type="text"
-                      required
-                      maxLength="6"
-                      placeholder="------"
+                    <FanDeckOtpInput
+                      length={6}
                       value={resetOtp}
-                      onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ''))}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-lg font-mono font-bold text-slate-900 tracking-widest focus:ring-2 focus:ring-blue-500"
+                      onChange={(val) => {
+                        setResetOtp(val);
+                        if (val) setResetErr('');
+                      }}
+                      status={resetLoading ? 'verifying' : resetErr && !resetErr.startsWith('Password') ? 'error' : 'idle'}
+                      disabled={resetLoading}
                     />
                   </div>
 
@@ -1551,22 +1553,21 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
             <form onSubmit={handleVerifySignUpOtp} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">6-Digit SMS Security Code</label>
-                <input
-                  type="text"
-                  required
-                  maxLength="6"
-                  placeholder="------"
+                <label className="block text-xs font-semibold text-slate-700 mb-1 text-center">6-Digit SMS Security Code</label>
+                <FanDeckOtpInput
+                  length={6}
                   value={signUpOtp}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  onChange={(val) => {
                     setSignUpOtp(val);
-                    setSignUpOtpErr('');
-                    if (val.length === 6 && !signUpOtpLoading) {
+                    if (val) setSignUpOtpErr('');
+                  }}
+                  onComplete={(val) => {
+                    if (!signUpOtpLoading) {
                       handleVerifySignUpOtp(null, val);
                     }
                   }}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-xl font-mono font-black text-slate-900 tracking-widest focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                  status={signUpOtpLoading ? 'verifying' : signUpOtpErr ? 'error' : 'idle'}
+                  disabled={signUpOtpLoading}
                 />
               </div>
 
@@ -2152,22 +2153,21 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
                 <form onSubmit={handleVerifyGooglePhoneOtp} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">6-Digit SMS Security Code</label>
-                    <input
-                      type="text"
-                      required
-                      maxLength="6"
-                      placeholder="------"
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 text-center">6-Digit SMS Security Code</label>
+                    <FanDeckOtpInput
+                      length={6}
                       value={googleOtpCode}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      onChange={(val) => {
                         setGoogleOtpCode(val);
-                        setGoogleProfileErr('');
-                        if (val.length === 6 && !googleProfileLoading) {
+                        if (val) setGoogleProfileErr('');
+                      }}
+                      onComplete={(val) => {
+                        if (!googleProfileLoading) {
                           handleVerifyGooglePhoneOtp(null, val);
                         }
                       }}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-xl font-mono font-black text-slate-900 tracking-widest focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                      status={googleProfileLoading ? 'verifying' : googleProfileErr ? 'error' : 'idle'}
+                      disabled={googleProfileLoading}
                     />
                   </div>
 
