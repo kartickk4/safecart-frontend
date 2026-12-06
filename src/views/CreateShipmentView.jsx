@@ -3003,8 +3003,8 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     : 'Courier pickup is scheduled and your official AWB tracking number has been generated.'}
                 </p>
 
-                {/* Seller Cashback Credited Card */}
-                {cashbackEarned > 0 && (
+                {/* Seller Cashback Credited / Pending Settlement Card */}
+                {cashbackEarned > 0 ? (
                   <div className="flex items-center gap-3 mx-auto max-w-xs mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-left shadow-sm animate-in zoom-in-95 duration-300">
                     <div className="w-9 h-9 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <Wallet className="w-4 h-4" />
@@ -3013,12 +3013,26 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                       <p className="text-xs font-extrabold text-blue-900">₹{cashbackEarned} Cashback Credited! 🎉</p>
                       <p className="text-[11px] text-blue-700 leading-snug">
                         {cashbackDetails?.orderNumberToday
-                          ? `Order #${cashbackDetails.orderNumberToday} today (${cashbackDetails.tierLabel || cashbackDetails.tier}) • Daily tiers: 1–5 ₹8, 6–15 ₹5, 16+ ₹${cashbackDetails.floorAmount ?? 3} min floor (resets midnight IST).`
+                          ? `Order #${cashbackDetails.orderNumberToday} today (${cashbackDetails.tierLabel || cashbackDetails.tier}) • Daily tiers: 1–10 ₹8, 11–25 ₹7, 26–50 ₹6, 51+ ₹${cashbackDetails.floorAmount ?? 5} min floor (resets midnight IST).`
                           : 'Added to your SecureKaro Wallet. Use it to save on your next shipment.'}
                       </p>
                     </div>
                   </div>
-                )}
+                ) : cashbackDetails?.pendingSettlement ? (
+                  <div className="flex items-center gap-3 mx-auto max-w-xs mt-3 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-left shadow-sm">
+                    <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <Wallet className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-amber-950">
+                        ₹{cashbackDetails.expectedAmount || 8} Cashback Pending Settlement
+                      </p>
+                      <p className="text-[11px] text-amber-800 leading-snug">
+                        {cashbackDetails.message || 'Cashback will be credited once shipping charges are debited at settlement.'}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* ₹50 First-Order Discount Applied Notice */}
                 {isFirstShipment && (
