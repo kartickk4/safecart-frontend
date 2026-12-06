@@ -378,6 +378,8 @@ export const walletAPI = {
 
 export const agentAPI = {
   sendMessage: (data) => api.post('/agent/chat', data),
+  sendChat: (data) => api.post('/agent/chat', data, { timeout: 60000 }),
+  deleteSession: (sessionId) => api.delete(`/agent/session/${sessionId}`),
   uploadBulkExcel: (formData) => api.post('/agent/bulk-upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),

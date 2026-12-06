@@ -13,9 +13,8 @@ import CarrierLogo from "../components/CarrierLogo";
 import TextReveal from "../components/TextReveal";
 import { useVoiceAgent } from "../utils/useVoiceAgent";
 import { BouncingDots, TextShimmer, EqualizerBars } from "../components/Loaders";
-import { API_BASE_URL } from "../services/api";
+import { agentAPI } from "../services/api";
 
-const API_V1_BASE = String(API_BASE_URL || "https://safecart-backend-1.onrender.com/api/v1").replace(/\/+$/, "");
 const SESSION_KEY = "sk_agent_session";
 const CHAT_CACHE_KEY = "sk_agent_messages_cache";
 const SK_LOGO = "/logo.jpg";
@@ -653,28 +652,6 @@ export default function AIAgentView({ onBack }) {
     return () => observer.disconnect();
   }, [messages, isLoading]);
 
-  const getToken = () => {
-    try {
-      return localStorage.getItem("securekaro_token") || localStorage.getItem("skToken") || localStorage.getItem("token") || "";
-    } catch (_) {
-      return "";
-    }
-  };
-
-  const buildAuthHeaders = (includeJson = true) => {
-    const headers = {};
-    if (includeJson) headers["Content-Type"] = "application/json";
-    const token = getToken();
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    try {
-      const activeRole = localStorage.getItem("securekaro_active_role");
-      if (activeRole) headers["X-Active-Role"] = activeRole;
-    } catch (_) {}
-    return headers;
-  };
-
   const sendMessage = useCallback(async (userText = "", isInit = false, forcedSessionId = null) => {
     if (!userText.trim() && !isInit && !selectedImageRef.current) return;
     if (isLoading) return;
@@ -705,30 +682,14 @@ export default function AIAgentView({ onBack }) {
         ? undefined
         : (forcedSessionId !== null ? (forcedSessionId || undefined) : (sessionId || undefined));
 
-      const res = await fetch(`${API_V1_BASE}/agent/chat`, {
-        method: "POST",
-        credentials: "include",
-        headers: buildAuthHeaders(true),
-        body: JSON.stringify({
-          message: userText.trim(),
-          sessionId: targetSessionId,
-          imageBase64: activeImage?.base64,
-          imageMimeType: activeImage?.mimeType
-        })
+      const res = await agentAPI.sendChat({
+        message: userText.trim(),
+        sessionId: targetSessionId,
+        imageBase64: activeImage?.base64,
+        imageMimeType: activeImage?.mimeType
       });
 
-      if (!res.ok) {
-        let errMsg = res.status === 401
-          ? "Please log in to your merchant account to use the AI Agent."
-          : `Server returned status ${res.status}`;
-        try {
-          const d = await res.json();
-          if (d.error) errMsg = d.error;
-        } catch (_e2) {}
-        throw new Error(errMsg);
-      }
-
-      const data = await res.json();
+      const data = res?.data || {};
       if (data.sessionId) { 
         setSessionId(data.sessionId); 
         try { sessionStorage.setItem(SESSION_KEY, data.sessionId); } catch (_) {} 
@@ -763,10 +724,21 @@ export default function AIAgentView({ onBack }) {
         try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (_) {}
         setSessionId("");
       }
-      const isNetworkErr = err?.message?.includes("Failed to fetch") || err?.name === "TypeError";
-      const errMsg = isNetworkErr
-        ? "Cannot connect to the SecureKaro backend server. Please verify your connection or try again."
-        : `Notice: ${err.message || "Something went wrong while connecting to the assistant."}`;
+      const serverErr = err?.response?.data?.error;
+      const isAuthErr = err?.response?.status === 401;
+      const isNetworkErr = !err?.response && (
+        err?.code === "ERR_NETWORK" ||
+        err?.message?.includes("Network Error") ||
+        err?.message?.includes("Failed to fetch") ||
+        err?.name === "TypeError"
+      );
+      const errMsg = isAuthErr
+        ? (serverErr || "Please log in to your merchant account to use the AI Agent.")
+        : serverErr
+          ? `Notice: ${serverErr}`
+          : isNetworkErr
+            ? "Cannot connect to the SecureKaro backend server. Please verify your connection or try again."
+            : `Notice: ${err.message || "Something went wrong while connecting to the assistant."}`;
       setMessages(prev => [
         ...prev, 
         { 
@@ -798,11 +770,7 @@ export default function AIAgentView({ onBack }) {
     
     // Purge previous session from backend if existing
     if (oldSessionId) {
-      fetch(`${API_V1_BASE}/agent/session/${oldSessionId}`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: buildAuthHeaders(false)
-      }).catch(() => {});
+      agentAPI.deleteSession(oldSessionId).catch(() => {});
     }
 
     // Immediately start fresh conversation with 1 greeting message
@@ -860,24 +828,9 @@ export default function AIAgentView({ onBack }) {
     setInput("");
     setPastePromptActive(false);
     setIsLoading(true);
-    fetch(`${API_V1_BASE}/agent/chat`, {
-      method: "POST",
-      credentials: "include",
-      headers: buildAuthHeaders(true),
-      body: JSON.stringify({ message: keyword, sessionId: sessionId || undefined })
-    })
-      .then(async (r) => {
-        let d = {};
-        try { d = await r.json(); } catch (_) {}
-        return { ok: r.ok, status: r.status, d };
-      })
-      .then(({ ok, status, d }) => {
-        if (!ok) {
-          const errMsg = status === 401
-            ? (d.error || "Please log in to your merchant account to use the AI Agent.")
-            : (d.error || "Agent error");
-          throw new Error(errMsg);
-        }
+    agentAPI.sendChat({ message: keyword, sessionId: sessionId || undefined })
+      .then((res) => {
+        const d = res?.data || {};
         if (d.sessionId) { setSessionId(d.sessionId); try { sessionStorage.setItem(SESSION_KEY, d.sessionId); } catch (_) {} }
         setStep(d.step || 0);
         if (d.collectedData) setCollectedData(d.collectedData);
@@ -890,7 +843,11 @@ export default function AIAgentView({ onBack }) {
         }]);
       })
       .catch(err => {
-        setMessages(prev => [...prev, { role: "agent", content: `Error: ${err.message}`, timestamp: new Date(), isError: true }]);
+        const serverErr = err?.response?.data?.error;
+        const msg = err?.response?.status === 401
+          ? (serverErr || "Please log in to your merchant account to use the AI Agent.")
+          : (serverErr || err.message || "Agent error");
+        setMessages(prev => [...prev, { role: "agent", content: `Error: ${msg}`, timestamp: new Date(), isError: true }]);
       })
       .finally(() => {
         setIsLoading(false);
@@ -1404,11 +1361,11 @@ export default function AIAgentView({ onBack }) {
               }}
             />
 
-            {/* Scan Order Screenshot / Photo OCR Button with Lens Tilt */}
+            {/* Scan Order Screenshot / Live Camera Button */}
             <button
               type="button"
               onClick={() => setShowCameraModal(true)}
-              title="Scan order chit with camera or upload photo (Ctrl+V paste supported)"
+              title="Open live camera to scan order chit"
               className={`group relative w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 press-spring cursor-pointer ${
                 selectedImage
                   ? "bg-indigo-600 text-white border-indigo-700 shadow-sm ring-2 ring-indigo-200"
@@ -1420,6 +1377,18 @@ export default function AIAgentView({ onBack }) {
                 {selectedImage && (
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-indigo-600 animate-pulse" />
                 )}
+              </span>
+            </button>
+
+            {/* Upload Photo / Screenshot from File Button */}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload photo or screenshot from file (Ctrl+V paste also works)"
+              className="group w-10 h-10 rounded-full bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200/90 hover:border-blue-200 flex items-center justify-center shrink-0 transition-all duration-200 press-spring cursor-pointer shadow-2xs"
+            >
+              <span className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105">
+                <Upload size={17} />
               </span>
             </button>
 
