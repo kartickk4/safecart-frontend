@@ -49,6 +49,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
   const isFirstShipment = userShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
   const welcomeDiscount = isFirstShipment ? 50 : 0;
   const [cashbackEarned, setCashbackEarned] = useState(0);
+  const [cashbackDetails, setCashbackDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -625,16 +626,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
       } catch (_) {}
 
       setCreatedData(res.data);
-      // Probabilistic Seller Cashback: 85% chance ₹7-8, 10% chance ₹8-9, 5% chance ₹10
-      const earned = res.data?.cashbackEarned !== undefined 
-        ? Number(res.data.cashbackEarned) 
-        : (() => {
-            const rand = Math.random() * 100;
-            if (rand < 85) return Math.random() < 0.5 ? 7 : 8;
-            if (rand < 95) return Math.random() < 0.5 ? 8 : 9;
-            return 10;
-          })();
+      const earned = res.data?.cashbackEarned !== undefined
+        ? Number(res.data.cashbackEarned)
+        : (res.data?.cashbackDetails?.amount !== undefined ? Number(res.data.cashbackDetails.amount) : 0);
       setCashbackEarned(earned);
+      setCashbackDetails(res.data?.cashbackDetails || null);
       if (res.data?.walletBalanceRemaining !== undefined && onUpdateUser) {
         onUpdateUser({ ...user, walletBalance: Number(res.data.walletBalanceRemaining) });
       }
@@ -3007,7 +3003,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     : 'Courier pickup is scheduled and your official AWB tracking number has been generated.'}
                 </p>
 
-                {/* ₹10 Cashback Credited Card */}
+                {/* Seller Cashback Credited Card */}
                 {cashbackEarned > 0 && (
                   <div className="flex items-center gap-3 mx-auto max-w-xs mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-left shadow-sm animate-in zoom-in-95 duration-300">
                     <div className="w-9 h-9 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -3015,7 +3011,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     </div>
                     <div>
                       <p className="text-xs font-extrabold text-blue-900">₹{cashbackEarned} Cashback Credited! 🎉</p>
-                      <p className="text-[11px] text-blue-700 leading-snug">Added to your SecureKaro Wallet. Use it to save on your next shipment.</p>
+                      <p className="text-[11px] text-blue-700 leading-snug">
+                        {cashbackDetails?.orderNumberToday
+                          ? `Order #${cashbackDetails.orderNumberToday} today (${cashbackDetails.tierLabel || cashbackDetails.tier}) • Daily tiers: 1–5 ₹8, 6–15 ₹5, 16+ ₹${cashbackDetails.floorAmount ?? 3} min floor (resets midnight IST).`
+                          : 'Added to your SecureKaro Wallet. Use it to save on your next shipment.'}
+                      </p>
                     </div>
                   </div>
                 )}

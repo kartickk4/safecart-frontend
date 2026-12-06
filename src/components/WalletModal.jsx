@@ -87,6 +87,7 @@ export default function WalletModal({ user, onUpdateUser }) {
   // Cash Reward & Supplier 24h Confirmation Window State
   const initialBuyerBal = parseFloat(((Number(user?.walletBalance) || 0) + (Number(user?.cashbackBalance) || 0)).toFixed(2));
   const [cashbackBalance, setCashbackBalance] = useState(user?.cashbackBalance || 0);
+  const [dailyCashback, setDailyCashback] = useState(user?.dailyCashback || null);
   const [securityReserve, setSecurityReserve] = useState(user?.securityReserve || 0);
   const [activeShipmentsCount, setActiveShipmentsCount] = useState(user?.activeShipmentsCount || 0);
   const [withdrawableBalance, setWithdrawableBalance] = useState(
@@ -304,6 +305,10 @@ export default function WalletModal({ user, onUpdateUser }) {
           if (res.data.cashbackBalance !== undefined) {
             setCashbackBalance(Number(res.data.cashbackBalance));
           }
+          const nextDailyCashback = res.data.sellerWallet?.dailyCashback || res.data.dailyCashback || null;
+          if (nextDailyCashback) {
+            setDailyCashback(nextDailyCashback);
+          }
           if (onUpdateUser && res.data.walletBalance !== undefined) {
             const syncedUser = {
               ...user,
@@ -312,7 +317,8 @@ export default function WalletModal({ user, onUpdateUser }) {
               withdrawableBalance: res.data.withdrawableBalance,
               securityReserve: res.data.securityReserve,
               activeShipmentsCount: res.data.activeShipmentsCount,
-              cashbackBalance: res.data.cashbackBalance
+              cashbackBalance: res.data.cashbackBalance,
+              ...(nextDailyCashback ? { dailyCashback: nextDailyCashback } : {})
             };
             onUpdateUser(syncedUser);
             try {
@@ -759,7 +765,9 @@ export default function WalletModal({ user, onUpdateUser }) {
                         <AnimatedBalance value={displayUnwithdrawable} decimals={0} />
                     </div>
                     <p className="text-[10px] text-blue-200/90 leading-tight">
-                      Bonus rewards earned ({activePipelineItems.length} reward{activePipelineItems.length === 1 ? '' : 's'})
+                      {isSupplier && dailyCashback
+                        ? `Next order (#${dailyCashback.nextOrderNumber} today): ₹${dailyCashback.nextOrderCashback} • Floor ₹${dailyCashback.floorAmount ?? 3} (resets midnight IST)`
+                        : `Bonus rewards earned (${activePipelineItems.length} reward${activePipelineItems.length === 1 ? '' : 's'})`}
                     </p>
                   </div>
                 </div>

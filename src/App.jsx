@@ -416,6 +416,8 @@ export default function App() {
             if (wData.securityReserve !== undefined) updatedBalances.securityReserve = wData.securityReserve;
             if (wData.activeShipmentsCount !== undefined) updatedBalances.activeShipmentsCount = wData.activeShipmentsCount;
             if (wData.cashbackBalance !== undefined) updatedBalances.cashbackBalance = wData.cashbackBalance;
+            const dailyCashback = wData.sellerWallet?.dailyCashback || wData.dailyCashback;
+            if (dailyCashback) updatedBalances.dailyCashback = dailyCashback;
           } else {
             // Buyer: strictly use buyerWallet numbers (walletBalance + cashbackBalance)
             const buyerBal = wData.buyerWallet?.withdrawableBalance !== undefined
