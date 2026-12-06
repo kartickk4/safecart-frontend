@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { shipmentAPI, profileAPI, claimAPI, downloadShippingLabel } from '../services/api';
+import { shipmentAPI, profileAPI, claimAPI, downloadShippingLabel, downloadTaxInvoice, downloadManifestPdf } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from './QrScannerModal';
 import CameraCaptureModal from './CameraCaptureModal';
@@ -1096,14 +1096,34 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => downloadShippingLabel(currentShipment.shipmentId, currentShipment.shippingLabelUrl)}
-                className="text-xs font-bold text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>Label PDF</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-3 flex-wrap justify-end">
+                <button
+                  type="button"
+                  onClick={() => downloadShippingLabel(currentShipment.shipmentId, currentShipment.shippingLabelUrl)}
+                  className="text-xs font-bold text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Label PDF</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadTaxInvoice(currentShipment.shipmentId)}
+                  className="text-xs font-bold text-slate-700 hover:text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Invoice PDF</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
+                {isSupplier && (
+                  <button
+                    type="button"
+                    onClick={() => downloadManifestPdf(currentShipment.shipmentId)}
+                    className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Manifest PDF</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* ── COURIER CHARGES & SETTLEMENT STATEMENT (For Sellers) ── */}
