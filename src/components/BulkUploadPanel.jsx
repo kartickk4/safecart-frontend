@@ -5,11 +5,12 @@ import {
   AlertTriangle, X, RefreshCw, Send, BarChart2,
   FileDown, Info, Zap, Package
 } from 'lucide-react';
+import { API_BASE_URL } from '../services/api';
 
-const getApiBase = () => {
-  const raw = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001';
-  return raw.replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '');
-};
+const getApiBase = () =>
+  String(API_BASE_URL || 'https://safecart-backend-1.onrender.com/api/v1')
+    .replace(/\/api\/v1\/?$/, '')
+    .replace(/\/+$/, '');
 
 const getToken = () =>
   localStorage.getItem('securekaro_token') ||

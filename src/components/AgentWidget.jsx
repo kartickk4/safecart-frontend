@@ -4,9 +4,11 @@ import CarrierComparisonCard from './CarrierComparisonCard';
 import BulkUploadPanel from './BulkUploadPanel';
 import { RefreshCw, X, FileSpreadsheet, Send, Mic, MicOff, Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Package, MessageSquare, Zap, ArrowLeftRight, MoveVertical, EyeOff } from 'lucide-react';
 import { useVoiceAgent } from '../utils/useVoiceAgent';
+import { API_BASE_URL } from '../services/api';
 
-const rawApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001';
-const API_BASE = rawApi.replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '');
+const API_BASE = String(API_BASE_URL || 'https://safecart-backend-1.onrender.com/api/v1')
+  .replace(/\/api\/v1\/?$/, '')
+  .replace(/\/+$/, '');
 const SESSION_KEY = 'sk_agent_session';
 const SK_LOGO = '/logo.jpg';
 
