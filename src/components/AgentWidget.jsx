@@ -197,7 +197,7 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
     } catch (err) {
       const isNetworkErr = err?.message?.includes("Failed to fetch") || err?.name === "TypeError";
       const errMsg = isNetworkErr
-        ? "Cannot connect to the SecureKaro backend server (http://localhost:5001). Please ensure your backend is running (`npm run dev` in safecart-backend)."
+        ? "Cannot reach SecureKaro servers right now. Please check your internet connection and try again."
         : `Error: ${err.message || 'Something went wrong.'}`;
       setMessages(prev => [...prev, {
         role: 'agent',
@@ -299,7 +299,7 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
       .then(r => r.json().then(d => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
         if (!ok) throw new Error(d.error || 'Agent error');
-        if (d.sessionId) { setSessionId(d.sessionId); localStorage.setItem(SESSION_KEY, d.sessionId); }
+        if (d.sessionId) { setSessionId(d.sessionId); try { sessionStorage.setItem(SESSION_KEY, d.sessionId); } catch (_) {} }
         setStep(d.step || 0);
         if (d.selectedCarrier?.slug) setSelectedCarrier(d.selectedCarrier);
         setMessages(prev => [...prev, {

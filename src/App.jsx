@@ -778,35 +778,39 @@ export default function App() {
     }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     setIsSigningOut(true);
     setSignOutStep('Securing active session...');
 
-    setTimeout(() => {
-      setSignOutStep('Clearing authentication tokens...');
-    }, 500);
+    try {
+      await authAPI.logout();
+    } catch (_) {
+      // Proceed with local cleanup even if server session already expired
+    }
+
+    setSignOutStep('Clearing authentication tokens...');
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith('securekaro_') || key.startsWith('sk_'))) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      sessionStorage.clear();
+    } catch (_) {
+      localStorage.clear();
+      sessionStorage.clear();
+    }
 
     setTimeout(() => {
-      try {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && (key.startsWith('securekaro_') || key.startsWith('sk_'))) {
-            keysToRemove.push(key);
-          }
-        }
-        keysToRemove.forEach(k => localStorage.removeItem(k));
-        sessionStorage.clear();
-      } catch (_) {
-        localStorage.clear();
-        sessionStorage.clear();
-      }
       setUser(null);
       clearApiCache();
       setCurrentTab('login', { replace: true });
       setIsSigningOut(false);
       setSignOutStep('');
-    }, 1200);
+    }, 350);
   };
 
 

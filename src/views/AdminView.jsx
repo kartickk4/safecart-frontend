@@ -12,6 +12,21 @@ import {
 } from 'lucide-react';
 import { adminAPI } from '../services/api';
 
+const toSafeImageUrl = (raw) => {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/api/v1/upload/file/') ||
+    trimmed.startsWith('blob:') ||
+    /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return '';
+};
+
 export default function AdminView({ user, onBackToApp }) {
   // Navigation
   const [activeTab, setActiveTab] = useState('overview');
@@ -4301,10 +4316,10 @@ export default function AdminView({ user, onBackToApp }) {
       )}
 
       {/* 18. IMAGE PREVIEW MODAL */}
-      {previewImage && (
+      {toSafeImageUrl(previewImage) && (
         <div className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewImage(null)}>
           <div className="max-w-2xl max-h-[85vh] relative" onClick={(e) => e.stopPropagation()}>
-            <img loading="lazy" src={previewImage} alt="Preview" className="w-full h-full object-contain rounded-2xl border border-slate-200" />
+            <img loading="lazy" src={toSafeImageUrl(previewImage)} alt="Preview" className="w-full h-full object-contain rounded-2xl border border-slate-200" />
             <button
               onClick={() => setPreviewImage(null)}
               className="absolute top-3 right-3 p-2 rounded-full bg-black/60 text-white hover:bg-black"
