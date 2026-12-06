@@ -526,11 +526,7 @@ export default function KycVerificationModal({
           <span>Verified Aadhaar Details</span>
         </span>
         <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
-          {aadhaarPrecheck.qrSignatureVerified
-            ? 'QR Signature Verified'
-            : aadhaarPrecheck.mode === 'qr'
-            ? 'QR Decoded'
-            : 'Card OCR Verified'}
+          Verified
         </span>
       </div>
 
@@ -958,9 +954,11 @@ export default function KycVerificationModal({
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                           <span>Verified PAN Details</span>
                         </span>
-                        <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
-                          {panPrecheck.panRegistryVerified ? 'Income Tax / NSDL Verified' : 'OCR Matched'}
-                        </span>
+                        {panPrecheck.panRegistryVerified && (
+                          <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+                            Income Tax / NSDL Verified
+                          </span>
+                        )}
                       </div>
 
                       <div className="space-y-1.5 text-xs border-t border-slate-100 pt-2">

@@ -239,9 +239,9 @@ export default function CameraCaptureModal({
 
       const constraints = {
         video: {
-          facingMode: mode,
-          width: { ideal: 1920, min: 640 },
-          height: { ideal: 1080, min: 480 }
+          facingMode: { ideal: mode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
         },
         audio: false
       };
