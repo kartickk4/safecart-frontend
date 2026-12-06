@@ -8,6 +8,7 @@ import {
   Lock, ArrowLeft
 } from "lucide-react";
 import BulkUploadPanel from "../components/BulkUploadPanel";
+import CameraCaptureModal from "../components/CameraCaptureModal";
 import CarrierLogo from "../components/CarrierLogo";
 import TextReveal from "../components/TextReveal";
 import { useVoiceAgent } from "../utils/useVoiceAgent";
@@ -510,6 +511,8 @@ export default function AIAgentView({ onBack }) {
   const [step, setStep] = useState(0);
   const [collectedData, setCollectedData] = useState(null);
   const [showBulk, setShowBulk] = useState(false);
+  const [showCameraModal, setShowCameraModal] = useState(false);
+  const [pastePromptActive, setPastePromptActive] = useState(false);
   const [showMicHelp, setShowMicHelp] = useState(false);
   const initRef = useRef(false);
   const messagesContainerRef = useRef(null);
@@ -650,25 +653,31 @@ export default function AIAgentView({ onBack }) {
     return () => observer.disconnect();
   }, [messages, isLoading]);
 
-  const getToken = () => localStorage.getItem("securekaro_token") || localStorage.getItem("skToken") || localStorage.getItem("token") || "";
+  const getToken = () => {
+    try {
+      return localStorage.getItem("securekaro_token") || localStorage.getItem("skToken") || localStorage.getItem("token") || "";
+    } catch (_) {
+      return "";
+    }
+  };
+
+  const buildAuthHeaders = (includeJson = true) => {
+    const headers = {};
+    if (includeJson) headers["Content-Type"] = "application/json";
+    const token = getToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    try {
+      const activeRole = localStorage.getItem("securekaro_active_role");
+      if (activeRole) headers["X-Active-Role"] = activeRole;
+    } catch (_) {}
+    return headers;
+  };
 
   const sendMessage = useCallback(async (userText = "", isInit = false, forcedSessionId = null) => {
     if (!userText.trim() && !isInit && !selectedImageRef.current) return;
     if (isLoading) return;
-
-    const token = getToken();
-    if (!token) {
-      setMessages(prev => [
-        ...prev, 
-        { 
-          role: "agent", 
-          content: "Please log in to your merchant account to use the AI Agent.", 
-          timestamp: new Date(),
-          isError: true
-        }
-      ]);
-      return;
-    }
 
     const activeImage = selectedImageRef.current;
     if (activeImage) {
@@ -687,6 +696,7 @@ export default function AIAgentView({ onBack }) {
       ]);
     }
     setInput("");
+    setPastePromptActive(false);
     setIsLoading(true);
 
     try {
@@ -698,7 +708,7 @@ export default function AIAgentView({ onBack }) {
       const res = await fetch(`${API_V1_BASE}/agent/chat`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: buildAuthHeaders(true),
         body: JSON.stringify({
           message: userText.trim(),
           sessionId: targetSessionId,
@@ -708,7 +718,9 @@ export default function AIAgentView({ onBack }) {
       });
 
       if (!res.ok) {
-        let errMsg = `Server returned status ${res.status}`;
+        let errMsg = res.status === 401
+          ? "Please log in to your merchant account to use the AI Agent."
+          : `Server returned status ${res.status}`;
         try {
           const d = await res.json();
           if (d.error) errMsg = d.error;
@@ -786,14 +798,11 @@ export default function AIAgentView({ onBack }) {
     
     // Purge previous session from backend if existing
     if (oldSessionId) {
-      const token = getToken();
-      if (token) {
-        fetch(`${API_V1_BASE}/agent/session/${oldSessionId}`, {
-          method: "DELETE",
-          credentials: "include",
-          headers: { Authorization: `Bearer ${token}` }
-        }).catch(() => {});
-      }
+      fetch(`${API_V1_BASE}/agent/session/${oldSessionId}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: buildAuthHeaders(false)
+      }).catch(() => {});
     }
 
     // Immediately start fresh conversation with 1 greeting message
@@ -824,27 +833,51 @@ export default function AIAgentView({ onBack }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
+  const handlePasteWhatsAppOrder = useCallback(async () => {
+    let clipboardText = "";
+    try {
+      if (navigator.clipboard?.readText) {
+        clipboardText = (await navigator.clipboard.readText()) || "";
+      }
+    } catch (_) {
+      clipboardText = "";
+    }
+
+    const trimmed = clipboardText.trim();
+    if (trimmed) {
+      setInput(trimmed);
+      setPastePromptActive(false);
+    } else {
+      setPastePromptActive(true);
+    }
+    inputRef.current?.focus();
+  }, []);
 
   const handleQuickReply = useCallback((label) => {
     const keyword = QUICK_REPLY_KEYWORDS[label] || label;
     if (isLoading) return;
-    const token = getToken();
-    if (!token) return;
     setMessages(prev => [...prev, { role: "user", content: label, timestamp: new Date() }]);
     setInput("");
+    setPastePromptActive(false);
     setIsLoading(true);
     fetch(`${API_V1_BASE}/agent/chat`, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: buildAuthHeaders(true),
       body: JSON.stringify({ message: keyword, sessionId: sessionId || undefined })
     })
-      .then(r => r.json().then(d => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => {
-        if (!ok) throw new Error(d.error || "Agent error");
+      .then(async (r) => {
+        let d = {};
+        try { d = await r.json(); } catch (_) {}
+        return { ok: r.ok, status: r.status, d };
+      })
+      .then(({ ok, status, d }) => {
+        if (!ok) {
+          const errMsg = status === 401
+            ? (d.error || "Please log in to your merchant account to use the AI Agent.")
+            : (d.error || "Agent error");
+          throw new Error(errMsg);
+        }
         if (d.sessionId) { setSessionId(d.sessionId); try { sessionStorage.setItem(SESSION_KEY, d.sessionId); } catch (_) {} }
         setStep(d.step || 0);
         if (d.collectedData) setCollectedData(d.collectedData);
@@ -852,7 +885,8 @@ export default function AIAgentView({ onBack }) {
         setMessages(prev => [...prev, {
           role: "agent", content: d.reply || "Ready for next step.", timestamp: new Date(),
           showCarriers: !!d.carrierQuotes?.length, carrierQuotes: d.carrierQuotes,
-          selectedCarrier: d.selectedCarrier, shipmentId: d.createdShipmentId
+          selectedCarrier: d.selectedCarrier, shipmentId: d.createdShipmentId,
+          showSupport: !!d.showSupport
         }]);
       })
       .catch(err => {
@@ -1089,13 +1123,13 @@ export default function AIAgentView({ onBack }) {
                     title: "1-Click WhatsApp Order",
                     desc: "Paste customer WhatsApp address & details",
                     icon: Package,
-                    prompt: "Rajesh Kumar, 9876543210, House 42 Green Park Extension, New Delhi 110016, 1 Denim Jacket, COD Rs 1800, 900g"
+                    isWhatsAppPaste: true
                   },
                   {
                     title: "Scan Address / Chit",
-                    desc: "Upload photo or screenshot with Gemini Vision",
+                    desc: "Take a live photo or upload with Gemini Vision",
                     icon: Camera,
-                    isFilePicker: true
+                    isCameraModal: true
                   },
                   {
                     title: "Track Package",
@@ -1127,7 +1161,11 @@ export default function AIAgentView({ onBack }) {
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => (item.isFilePicker ? fileInputRef.current?.click() : sendMessage(item.prompt))}
+                      onClick={() => {
+                        if (item.isCameraModal) setShowCameraModal(true);
+                        else if (item.isWhatsAppPaste) handlePasteWhatsAppOrder();
+                        else sendMessage(item.prompt);
+                      }}
                       className="p-3.5 rounded-2xl bg-white hover:bg-indigo-50/50 border border-slate-200/80 hover:border-indigo-300 text-left transition-all duration-150 shadow-xs hover:shadow-sm cursor-pointer group"
                     >
                       <div className="flex items-center gap-3">
@@ -1310,7 +1348,10 @@ export default function AIAgentView({ onBack }) {
               ref={inputRef}
               type="text"
               value={input}
-              onChange={e => setInput(e.target.value)}
+              onChange={e => {
+                setInput(e.target.value);
+                if (pastePromptActive) setPastePromptActive(false);
+              }}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -1322,7 +1363,9 @@ export default function AIAgentView({ onBack }) {
                   ? "AI thinking (1.2s)..." 
                   : isListening 
                     ? "Listening to voice..." 
-                    : "Paste WhatsApp order, ask in English/Hindi, or track..."
+                    : pastePromptActive
+                      ? "Paste your real WhatsApp order here (Name, Phone, Address, Pincode, Item, COD/Prepaid, Weight)..."
+                      : "Paste WhatsApp order, ask in English/Hindi, or track..."
               }
               disabled={isLoading}
               className="flex-1 min-w-0 bg-transparent border-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none py-1.5 font-medium"
@@ -1364,8 +1407,8 @@ export default function AIAgentView({ onBack }) {
             {/* Scan Order Screenshot / Photo OCR Button with Lens Tilt */}
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              title="Upload order photo or chit (Ctrl+V paste supported)"
+              onClick={() => setShowCameraModal(true)}
+              title="Scan order chit with camera or upload photo (Ctrl+V paste supported)"
               className={`group relative w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 press-spring cursor-pointer ${
                 selectedImage
                   ? "bg-indigo-600 text-white border-indigo-700 shadow-sm ring-2 ring-indigo-200"
@@ -1425,7 +1468,7 @@ export default function AIAgentView({ onBack }) {
             <span className="font-semibold text-slate-500">Quick:</span>
             <button
               type="button"
-              onClick={() => sendMessage("Rajesh Kumar, 9876543210, House 42 Green Park Extension, New Delhi 110016, 1 Denim Jacket, COD Rs 1800, 900g")}
+              onClick={handlePasteWhatsAppOrder}
               className="font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/80 px-2.5 py-0.5 rounded-full cursor-pointer hover:bg-indigo-100 transition"
             >
               ⚡ 1-Click WhatsApp Order
@@ -1433,7 +1476,7 @@ export default function AIAgentView({ onBack }) {
             <span>•</span>
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => setShowCameraModal(true)}
               className="font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/80 px-2.5 py-0.5 rounded-full cursor-pointer hover:bg-indigo-100 transition flex items-center gap-1"
             >
               <Camera size={12} />
@@ -1536,6 +1579,20 @@ export default function AIAgentView({ onBack }) {
           </div>
         </div>
       )}
+
+      {/* ── CAMERA CAPTURE MODAL (Live Camera + Gallery Upload) ── */}
+      <CameraCaptureModal
+        isOpen={showCameraModal}
+        onClose={() => setShowCameraModal(false)}
+        onCapture={(file) => {
+          processImageFile(file);
+        }}
+        title="Scan Order Chit or Address"
+        subtitle="Point your camera at the address chit, label, or upload a screenshot"
+        guideMode="none"
+        defaultFacingMode="environment"
+        strictLiveOnly={false}
+      />
 
       {/* ── BULK UPLOAD MODAL BACKDROP ── */}
       {showBulk && (
