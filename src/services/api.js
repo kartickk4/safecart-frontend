@@ -341,6 +341,12 @@ export const claimAPI = {
   fileClaim: (data) => api.post('/claims', data),
   getClaimByShipment: (shipmentId) => api.get(`/claims/${shipmentId}`),
   getMyClaimsCount: () => api.get('/claims/my-count'),
+  getMyClaims: () => api.get('/claims/my'),
+};
+
+export const supportAPI = {
+  createTicket: (data) => api.post('/support', data),
+  getMyTickets: () => api.get('/support/my'),
 };
 
 export const notificationAPI = {
@@ -428,6 +434,9 @@ export const adminAPI = {
 
   getDisputes: (params) => api.get(`${ADMIN_API_PREFIX}/disputes`, { params }),
   resolveDispute: (id, data) => api.post(`${ADMIN_API_PREFIX}/disputes/${id}/resolve`, data),
+
+  getSupportTickets: (params) => api.get(`${ADMIN_API_PREFIX}/support-tickets`, { params }),
+  updateSupportTicket: (id, data) => api.put(`${ADMIN_API_PREFIX}/support-tickets/${id}`, data),
 
   getFinancialSummary: () => api.get(`${ADMIN_API_PREFIX}/finance/summary`),
   getLiveEscrow: () => api.get(`${ADMIN_API_PREFIX}/finance/escrow-live`),

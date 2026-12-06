@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   HelpCircle, Search, MessageSquare, Phone, Mail, Clock, 
   ChevronDown, ChevronUp, Send, CheckCircle2, AlertCircle, FileText, Sparkles 
 } from 'lucide-react';
+import { supportAPI } from '../services/api';
 
 const FAQ_DATA = [
   {
@@ -58,8 +59,28 @@ export default function SupportView() {
   const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // User Tickets (starts empty, populated when user creates a ticket)
+  // User Tickets loaded from backend
   const [userTickets, setUserTickets] = useState([]);
+  const [ticketsLoading, setTicketsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadTickets = async () => {
+      try {
+        setTicketsLoading(true);
+        const res = await supportAPI.getMyTickets();
+        if (active) {
+          setUserTickets(res.data?.tickets || []);
+        }
+      } catch (err) {
+        console.error('Failed to load support tickets:', err);
+      } finally {
+        if (active) setTicketsLoading(false);
+      }
+    };
+    loadTickets();
+    return () => { active = false; };
+  }, []);
 
   const filteredFaqs = FAQ_DATA.filter(faq => {
     const matchesSearch = faq.question.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -68,7 +89,7 @@ export default function SupportView() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleCreateTicket = (e) => {
+  const handleCreateTicket = async (e) => {
     e.preventDefault();
     if (honeypot.trim()) {
       setFormError('Invalid form submission.');
@@ -87,23 +108,26 @@ export default function SupportView() {
     setFormError('');
 
     setSubmitting(true);
-    setTimeout(() => {
-      const newTicket = {
-        id: `TKT-2026-${Math.floor(9000 + Math.random() * 900)}`,
-        subject: ticketSubject,
+    try {
+      const res = await supportAPI.createTicket({
         category: ticketCategory,
         priority: ticketPriority,
-        status: 'Open',
-        date: new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })
-      };
-
-      setUserTickets([newTicket, ...userTickets]);
-      setTicketSubject('');
-      setTicketMessage('');
+        subject: cleanSubject,
+        message: cleanMessage
+      });
+      const created = res.data?.ticket;
+      if (created) {
+        setUserTickets(prev => [created, ...prev]);
+        setTicketSubject('');
+        setTicketMessage('');
+        setToastMsg(`Support ticket ${created.ticketId} created successfully! Our team will respond shortly.`);
+        setTimeout(() => setToastMsg(''), 5000);
+      }
+    } catch (err) {
+      setFormError(err.response?.data?.error || 'Failed to submit support ticket. Please try again.');
+    } finally {
       setSubmitting(false);
-      setToastMsg(`Support ticket ${newTicket.id} created successfully! Our team will respond within 2 hours.`);
-      setTimeout(() => setToastMsg(''), 5000);
-    }, 800);
+    }
   };
 
   return (
@@ -262,7 +286,11 @@ export default function SupportView() {
               )}
             </div>
 
-            {userTickets.length > 0 ? (
+            {ticketsLoading ? (
+              <div className="py-10 text-center text-xs font-semibold text-slate-400">
+                Loading your support tickets...
+              </div>
+            ) : userTickets.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -276,20 +304,29 @@ export default function SupportView() {
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {userTickets.map(tkt => (
-                      <tr key={tkt.id} className="hover:bg-slate-50 transition">
-                        <td className="py-3 px-3 font-mono font-bold text-[#1E56E3]">{tkt.id}</td>
-                        <td className="py-3 px-3 font-semibold text-slate-900">{tkt.subject}</td>
+                      <tr key={tkt._id || tkt.ticketId} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-3 font-mono font-bold text-[#1E56E3] whitespace-nowrap">{tkt.ticketId}</td>
+                        <td className="py-3 px-3">
+                          <div className="font-semibold text-slate-900">{tkt.subject}</div>
+                          {tkt.adminReply && (
+                            <div className="mt-1 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1">
+                              <span className="font-bold">Support Reply:</span> {tkt.adminReply}
+                            </div>
+                          )}
+                        </td>
                         <td className="py-3 px-3 text-slate-500 text-[11px]">{tkt.category}</td>
                         <td className="py-3 px-3">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            tkt.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' :
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                            tkt.status === 'Resolved' || tkt.status === 'Closed' ? 'bg-emerald-100 text-emerald-800' :
                             tkt.status === 'In Progress' ? 'bg-amber-100 text-amber-800' :
                             'bg-blue-100 text-blue-800'
                           }`}>
                             {tkt.status}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-slate-400 text-[11px]">{tkt.date}</td>
+                        <td className="py-3 px-3 text-slate-400 text-[11px] whitespace-nowrap">
+                          {tkt.createdAt ? new Date(tkt.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

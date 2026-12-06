@@ -49,6 +49,14 @@ export default function AdminView({ user, onBackToApp }) {
   const [disputes, setDisputes] = useState([]);
   const [disputeFilter, setDisputeFilter] = useState('all');
 
+  // Support Tickets
+  const [supportTickets, setSupportTickets] = useState([]);
+  const [ticketFilter, setTicketFilter] = useState('all');
+  const [openTicketsCount, setOpenTicketsCount] = useState(0);
+  const [ticketReplyDrafts, setTicketReplyDrafts] = useState({});
+  const [ticketStatusDrafts, setTicketStatusDrafts] = useState({});
+  const [savingTicketId, setSavingTicketId] = useState(null);
+
   // Finance & Payouts
   const [financials, setFinancials] = useState(null);
   const [liveEscrow, setLiveEscrow] = useState([]);
@@ -424,6 +432,43 @@ export default function AdminView({ user, onBackToApp }) {
     }
   };
 
+  const fetchSupportTickets = async (filterOverride) => {
+    try {
+      const status = filterOverride !== undefined ? filterOverride : ticketFilter;
+      const params = status !== 'all' ? { status } : {};
+      const res = await adminAPI.getSupportTickets(params);
+      if (res.data?.success) {
+        setSupportTickets(res.data.tickets || []);
+        if (typeof res.data.openCount === 'number') {
+          setOpenTicketsCount(res.data.openCount);
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching support tickets:', err);
+      showToast(err.response?.data?.error || 'Failed to load support tickets', 'error');
+    }
+  };
+
+  const handleUpdateSupportTicket = async (tkt) => {
+    const nextStatus = ticketStatusDrafts[tkt._id] || tkt.status;
+    const nextReply = ticketReplyDrafts[tkt._id] !== undefined ? ticketReplyDrafts[tkt._id] : (tkt.adminReply || '');
+    setSavingTicketId(tkt._id);
+    try {
+      const res = await adminAPI.updateSupportTicket(tkt._id, {
+        status: nextStatus,
+        adminReply: nextReply
+      });
+      if (res.data?.success) {
+        showToast(`Ticket ${tkt.ticketId} updated (${nextStatus})`, 'success');
+        await fetchSupportTickets();
+      }
+    } catch (err) {
+      showToast(err.response?.data?.error || 'Failed to update ticket', 'error');
+    } finally {
+      setSavingTicketId(null);
+    }
+  };
+
   const fetchAuditLogs = async (page = 1) => {
     try {
       const params = { page, limit: 20 };
@@ -443,15 +488,21 @@ export default function AdminView({ user, onBackToApp }) {
     setLoading(true);
     try {
       if (activeTab === 'overview') {
-        const [res, kycRes] = await Promise.all([
+        const [res, kycRes, tktRes] = await Promise.all([
           adminAPI.getAnalytics(),
           adminAPI.getPendingKycReviews().catch(() => null),
+          adminAPI.getSupportTickets({ status: 'Open' }).catch(() => null),
         ]);
         if (res.data?.success) setAnalytics(res.data);
         if (kycRes?.data?.success) setPendingKycReviews(kycRes.data.pendingReviews || []);
+        if (tktRes?.data?.success && typeof tktRes.data.openCount === 'number') {
+          setOpenTicketsCount(tktRes.data.openCount);
+        }
       } else if (activeTab === 'kyc_reviews') {
         const res = await adminAPI.getPendingKycReviews();
         if (res.data?.success) setPendingKycReviews(res.data.pendingReviews || []);
+      } else if (activeTab === 'support_tickets') {
+        await fetchSupportTickets();
       } else if (activeTab === 'users') {
         await fetchUsers(1);
       } else if (activeTab === 'shipments') {
@@ -1300,6 +1351,7 @@ export default function AdminView({ user, onBackToApp }) {
             { id: 'shipments', label: 'Shipments & Protection', icon: Package, badge: analytics?.shipments?.activeEscrows },
             { id: 'returns', label: 'Returns & Reverse', icon: RotateCcw, badge: totalReturns > 0 ? totalReturns : undefined, badgeColor: 'bg-orange-500' },
             { id: 'disputes', label: 'Disputes & Claims', icon: Scale, badge: analytics?.disputes?.openClaimsCount, badgeColor: 'bg-rose-500' },
+            { id: 'support_tickets', label: 'Support Tickets', icon: HelpCircle, badge: openTicketsCount > 0 ? openTicketsCount : undefined, badgeColor: 'bg-blue-500' },
             { id: 'users', label: 'Users & Merchants', icon: Users, badge: analytics?.users?.total },
             { id: 'kyc_reviews', label: 'KYC Reviews (24h)', icon: ShieldCheck, badge: pendingKycReviews.length > 0 ? pendingKycReviews.length : undefined, badgeColor: 'bg-amber-500' },
             { id: 'finance', label: 'Finance & Payouts', icon: DollarSign, badge: withdrawals.filter(w => w.status === 'PENDING').length || undefined, badgeColor: 'bg-amber-500' },
@@ -2325,6 +2377,121 @@ export default function AdminView({ user, onBackToApp }) {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* TAB: SUPPORT TICKETS */}
+        {activeTab === 'support_tickets' && (
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">Support Tickets Desk</h2>
+                <p className="text-xs text-slate-500">Review user inquiries, update ticket status, and post official support responses</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={ticketFilter}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setTicketFilter(next);
+                    fetchSupportTickets(next);
+                  }}
+                  className="bg-white border border-slate-200 shadow-xs rounded-2xl px-3 py-2 text-xs text-slate-700 font-semibold focus:outline-none"
+                >
+                  <option value="all">All Tickets</option>
+                  <option value="Open">Open</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+                <button
+                  onClick={() => fetchSupportTickets()}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-xs hover:bg-slate-100 text-slate-700 text-xs font-bold"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            {supportTickets.length === 0 ? (
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
+                <HelpCircle className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                <p className="text-sm font-bold text-slate-800">No support tickets found</p>
+                <p className="text-xs text-slate-500 mt-1">Tickets submitted from the Help &amp; Support Center will appear here.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {supportTickets.map((tkt) => {
+                  const statusVal = ticketStatusDrafts[tkt._id] || tkt.status;
+                  const replyVal = ticketReplyDrafts[tkt._id] !== undefined ? ticketReplyDrafts[tkt._id] : (tkt.adminReply || '');
+                  return (
+                    <div key={tkt._id} className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-xs font-extrabold text-blue-600">{tkt.ticketId}</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              tkt.priority === 'Urgent' ? 'bg-rose-100 text-rose-700' :
+                              tkt.priority === 'High' ? 'bg-amber-100 text-amber-800' :
+                              'bg-slate-100 text-slate-700'
+                            }`}>{tkt.priority}</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{tkt.category}</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              tkt.status === 'Resolved' || tkt.status === 'Closed' ? 'bg-emerald-100 text-emerald-700' :
+                              tkt.status === 'In Progress' ? 'bg-amber-100 text-amber-700' :
+                              'bg-blue-100 text-blue-700'
+                            }`}>{tkt.status}</span>
+                          </div>
+                          <h3 className="text-sm font-extrabold text-slate-900">{tkt.subject}</h3>
+                          <p className="text-xs text-slate-600 whitespace-pre-wrap">{tkt.message}</p>
+                        </div>
+                        <div className="text-[11px] text-slate-500 md:text-right shrink-0">
+                          <div className="font-bold text-slate-800">{tkt.userId?.fullName || 'User'}</div>
+                          <div>{tkt.userId?.email || '—'}</div>
+                          <div>{tkt.createdAt ? new Date(tkt.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100 items-end">
+                        <div className="md:col-span-7">
+                          <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Support Reply</label>
+                          <textarea
+                            rows={2}
+                            value={replyVal}
+                            onChange={(e) => setTicketReplyDrafts(prev => ({ ...prev, [tkt._id]: e.target.value }))}
+                            placeholder="Write a response visible to the user..."
+                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                        <div className="md:col-span-3">
+                          <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label>
+                          <select
+                            value={statusVal}
+                            onChange={(e) => setTicketStatusDrafts(prev => ({ ...prev, [tkt._id]: e.target.value }))}
+                            className="w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none"
+                          >
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                          </select>
+                        </div>
+                        <div className="md:col-span-2">
+                          <button
+                            disabled={savingTicketId === tkt._id}
+                            onClick={() => handleUpdateSupportTicket(tkt)}
+                            className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition"
+                          >
+                            {savingTicketId === tkt._id ? 'Saving...' : 'Save'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
