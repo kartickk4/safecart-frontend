@@ -2525,7 +2525,7 @@ export default function AdminView({ user, onBackToApp }) {
                                 <div className="font-mono text-purple-600 font-bold">UPI: {w.payoutDetails.upiId}</div>
                               ) : w.payoutDetails?.accountNumber ? (
                                 <div>
-                                  <div className="font-mono text-slate-200">A/C: {w.payoutDetails.accountNumber}</div>
+                                  <div className="font-mono text-slate-900 font-semibold">A/C: {w.payoutDetails.accountNumber}</div>
                                   <div className="text-[10px] text-slate-500">IFSC: {w.payoutDetails.ifscCode} • {w.payoutDetails.bankName}</div>
                                 </div>
                               ) : (

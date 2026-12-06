@@ -345,12 +345,12 @@ export default function WalletModal({ user, onUpdateUser }) {
           if (onUpdateUser) {
             const syncedUser = {
               ...user,
-              walletBalance: buyerBal,
+              walletBalance: buyerWalletBal,
               totalWalletBalance: buyerBal,
               withdrawableBalance: buyerBal,
               securityReserve: 0,
               activeShipmentsCount: 0,
-              cashbackBalance: buyerBal
+              cashbackBalance: buyerCashback
             };
             onUpdateUser(syncedUser);
             try {
