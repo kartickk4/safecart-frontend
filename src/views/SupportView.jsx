@@ -59,6 +59,7 @@ export default function SupportView() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  const [chatError, setChatError] = useState('');
 
   // User Tickets loaded from backend
   const [userTickets, setUserTickets] = useState([]);
@@ -145,8 +146,18 @@ export default function SupportView() {
         {isChatwootConfigured() && (
           <button
             type="button"
-            onClick={() => openChatwootSupport()}
-            className="px-4 py-2.5 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center gap-2 self-start sm:self-auto"
+            onClick={() => {
+              const result = openChatwootSupport();
+              if (!result?.ok) {
+                if (result?.reason === 'loading') {
+                  setToastMsg('Connecting to live chat... it will open in a moment.');
+                  setTimeout(() => setToastMsg(''), 4000);
+                } else {
+                  setChatError('Live chat widget could not load (check ad-blocker or Chatwoot domain/token). You can submit a support ticket below.');
+                }
+              }
+            }}
+            className="px-4 py-2.5 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center gap-2 self-start sm:self-auto cursor-pointer"
           >
             <MessageSquare className="w-4 h-4" />
             <span>Start Live Chat</span>
@@ -158,6 +169,13 @@ export default function SupportView() {
         <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200 flex items-center gap-2 animate-in fade-in">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {chatError && (
+        <div role="alert" className="p-4 rounded-2xl bg-rose-50 text-rose-800 text-xs font-bold border border-rose-200 flex items-center gap-2 animate-in fade-in">
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          <span>{chatError}</span>
         </div>
       )}
 

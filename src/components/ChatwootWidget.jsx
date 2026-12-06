@@ -4,14 +4,24 @@ import { supportAPI } from '../services/api';
 const CHATWOOT_TOKEN = (import.meta.env.VITE_CHATWOOT_WEBSITE_TOKEN || '').trim();
 const CHATWOOT_BASE_URL = (import.meta.env.VITE_CHATWOOT_BASE_URL || 'https://app.chatwoot.com').trim().replace(/\/+$/, '');
 
+let chatwootLoadFailed = false;
+let pendingOpenRequested = false;
+
 export const isChatwootConfigured = () => Boolean(CHATWOOT_TOKEN);
 
 export const openChatwootSupport = () => {
-  if (typeof window !== 'undefined' && window.$chatwoot) {
-    window.$chatwoot.toggle('open');
-    return true;
+  if (typeof window === 'undefined' || !CHATWOOT_TOKEN) {
+    return { ok: false, reason: 'unconfigured' };
   }
-  return false;
+  if (window.$chatwoot) {
+    window.$chatwoot.toggle('open');
+    return { ok: true };
+  }
+  if (chatwootLoadFailed) {
+    return { ok: false, reason: 'blocked' };
+  }
+  pendingOpenRequested = true;
+  return { ok: false, reason: 'loading' };
 };
 
 export default function ChatwootWidget({ user }) {
@@ -53,7 +63,12 @@ export default function ChatwootWidget({ user }) {
     };
 
     const handleReady = () => {
+      chatwootLoadFailed = false;
       syncUserIdentity();
+      if (pendingOpenRequested && window.$chatwoot) {
+        pendingOpenRequested = false;
+        window.$chatwoot.toggle('open');
+      }
     };
 
     window.addEventListener('chatwoot:ready', handleReady);
@@ -66,12 +81,17 @@ export default function ChatwootWidget({ user }) {
       script.async = true;
       script.defer = true;
       script.onload = () => {
+        chatwootLoadFailed = false;
         if (window.chatwootSDK) {
           window.chatwootSDK.run({
             websiteToken: CHATWOOT_TOKEN,
             baseUrl: CHATWOOT_BASE_URL
           });
         }
+      };
+      script.onerror = () => {
+        chatwootLoadFailed = true;
+        console.warn('Chatwoot SDK failed to load from', CHATWOOT_BASE_URL);
       };
       document.body.appendChild(script);
     } else if (window.$chatwoot) {
