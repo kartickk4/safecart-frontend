@@ -12,24 +12,9 @@ import CarrierLogo from "../components/CarrierLogo";
 import TextReveal from "../components/TextReveal";
 import { useVoiceAgent } from "../utils/useVoiceAgent";
 import { BouncingDots, TextShimmer, EqualizerBars } from "../components/Loaders";
+import { API_BASE_URL } from "../services/api";
 
-const getApiBase = () => {
-  const envApi = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
-  if (envApi) {
-    return envApi.replace(/\/api\/v1\/?$/, "").replace(/\/+$/, "");
-  }
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    if (host === 'securekaro.in' || host.endsWith('.securekaro.in')) {
-      return 'https://api.securekaro.in';
-    }
-    if (host === 'onrender.com' || host.endsWith('.onrender.com')) {
-      return 'https://safecart-backend-1.onrender.com';
-    }
-  }
-  return "http://localhost:5001";
-};
-const API_BASE = getApiBase();
+const API_V1_BASE = String(API_BASE_URL || "https://safecart-backend-1.onrender.com/api/v1").replace(/\/+$/, "");
 const SESSION_KEY = "sk_agent_session";
 const CHAT_CACHE_KEY = "sk_agent_messages_cache";
 const SK_LOGO = "/logo.jpg";
@@ -710,8 +695,9 @@ export default function AIAgentView({ onBack }) {
         ? undefined
         : (forcedSessionId !== null ? (forcedSessionId || undefined) : (sessionId || undefined));
 
-      const res = await fetch(`${API_BASE}/api/v1/agent/chat`, {
+      const res = await fetch(`${API_V1_BASE}/agent/chat`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           message: userText.trim(),
@@ -802,8 +788,9 @@ export default function AIAgentView({ onBack }) {
     if (oldSessionId) {
       const token = getToken();
       if (token) {
-        fetch(`${API_BASE}/api/v1/agent/session/${oldSessionId}`, {
+        fetch(`${API_V1_BASE}/agent/session/${oldSessionId}`, {
           method: "DELETE",
+          credentials: "include",
           headers: { Authorization: `Bearer ${token}` }
         }).catch(() => {});
       }
@@ -849,8 +836,9 @@ export default function AIAgentView({ onBack }) {
     setMessages(prev => [...prev, { role: "user", content: label, timestamp: new Date() }]);
     setInput("");
     setIsLoading(true);
-    fetch(`${API_BASE}/api/v1/agent/chat`, {
+    fetch(`${API_V1_BASE}/agent/chat`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ message: keyword, sessionId: sessionId || undefined })
     })
