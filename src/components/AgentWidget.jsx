@@ -4,12 +4,9 @@ import CarrierComparisonCard from './CarrierComparisonCard';
 import BulkUploadPanel from './BulkUploadPanel';
 import { RefreshCw, X, FileSpreadsheet, Send, Mic, MicOff, Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Package, MessageSquare, Zap, ArrowLeftRight, MoveVertical, EyeOff } from 'lucide-react';
 import { useVoiceAgent } from '../utils/useVoiceAgent';
-import { API_BASE_URL } from '../services/api';
+import { agentAPI } from '../services/api';
 import { isChatwootConfigured, openChatwootSupport } from './ChatwootWidget';
 
-const API_BASE = String(API_BASE_URL || 'https://safecart-backend-1.onrender.com/api/v1')
-  .replace(/\/api\/v1\/?$/, '')
-  .replace(/\/+$/, '');
 const SESSION_KEY = 'sk_agent_session';
 const SK_LOGO = '/logo.jpg';
 
@@ -155,20 +152,11 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
     setIsLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/agent/chat`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          message: userText.trim(),
-          sessionId: sessionId || undefined
-        })
+      const res = await agentAPI.sendChat({
+        message: userText.trim(),
+        sessionId: sessionId || undefined
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Agent error');
+      const data = res.data || {};
 
       if (data.sessionId) {
         setSessionId(data.sessionId);
@@ -196,9 +184,10 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
       if (!isOpen) setHasNewMsg(true);
     } catch (err) {
       const isNetworkErr = err?.message?.includes("Failed to fetch") || err?.name === "TypeError";
-      const errMsg = isNetworkErr
-        ? "Cannot reach SecureKaro servers right now. Please check your internet connection and try again."
-        : `Error: ${err.message || 'Something went wrong.'}`;
+      const errMsg = err?.response?.data?.error
+        || (isNetworkErr
+          ? "Cannot reach SecureKaro servers right now. Please check your internet connection and try again."
+          : `Error: ${err.message || 'Something went wrong.'}`);
       setMessages(prev => [...prev, {
         role: 'agent',
         content: errMsg,
@@ -291,14 +280,8 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
     setMessages(prev => [...prev, { role: 'user', content: label, timestamp: new Date() }]);
     setInput('');
     setIsLoading(true);
-    fetch(`${API_BASE}/api/v1/agent/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ message: keyword, sessionId: sessionId || undefined })
-    })
-      .then(r => r.json().then(d => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => {
-        if (!ok) throw new Error(d.error || 'Agent error');
+    agentAPI.sendChat({ message: keyword, sessionId: sessionId || undefined })
+      .then(({ data: d }) => {
         if (d.sessionId) { setSessionId(d.sessionId); try { sessionStorage.setItem(SESSION_KEY, d.sessionId); } catch (_) {} }
         setStep(d.step || 0);
         if (d.selectedCarrier?.slug) setSelectedCarrier(d.selectedCarrier);
@@ -312,7 +295,7 @@ const AgentWidget = ({ onNavigate, isSupplier = true }) => {
         if (!isOpen) setHasNewMsg(true);
       })
       .catch(err => {
-        setMessages(prev => [...prev, { role: 'agent', content: `Error: ${err.message}`, timestamp: new Date() }]);
+        setMessages(prev => [...prev, { role: 'agent', content: `Error: ${err?.response?.data?.error || err.message}`, timestamp: new Date() }]);
       })
       .finally(() => {
         setIsLoading(false);
