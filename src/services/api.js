@@ -25,8 +25,8 @@ const getBaseUrl = () => {
   // 1. Mobile Native App Check (Capacitor Android & iOS)
   // Inside the APK, origin is https://localhost or capacitor://localhost with no local backend on phone.
   if (typeof window !== 'undefined') {
-    const isCapacitorNative = 
-      Capacitor.isNativePlatform() || 
+    const isCapacitorNative =
+      Capacitor.isNativePlatform() ||
       Boolean(window.Capacitor?.isNativePlatform?.()) ||
       window.location.protocol === 'capacitor:' ||
       (window.location.origin === 'https://localhost' && (!window.location.port || window.location.port === ''));
@@ -169,17 +169,17 @@ api.interceptors.response.use(
   async (error) => {
     // If a network error occurs in native mobile or deployed domains, auto-retry on live backend
     if (
-      (error.code === 'ERR_NETWORK' || !error.response) && 
+      (error.code === 'ERR_NETWORK' || !error.response) &&
       typeof window !== 'undefined'
     ) {
-      const isMobileApp = 
-        Capacitor.isNativePlatform() || 
+      const isMobileApp =
+        Capacitor.isNativePlatform() ||
         Boolean(window.Capacitor?.isNativePlatform?.()) ||
         window.location.protocol === 'capacitor:' ||
         (window.location.origin === 'https://localhost' && (!window.location.port || window.location.port === ''));
 
-      const isLiveDomain = 
-        isDomainOrSubdomain(window.location.hostname, 'onrender.com') || 
+      const isLiveDomain =
+        isDomainOrSubdomain(window.location.hostname, 'onrender.com') ||
         isDomainOrSubdomain(window.location.hostname, 'securekaro.in');
 
       if ((isMobileApp || isLiveDomain) && error.config && error.config.baseURL !== LIVE_BACKEND_URL) {
@@ -216,14 +216,14 @@ export const clearApiCache = (urlFilter = '') => {
       sessionStorage.removeItem('securekaro_dashboard_shipments');
       sessionStorage.removeItem('securekaro_dashboard_shipments_Supplier');
       sessionStorage.removeItem('securekaro_dashboard_shipments_Receiver');
-    } catch (_) {}
+    } catch (_) { }
   }
 };
 
 // Automatic cache invalidation on mutations (POST, PUT, DELETE, PATCH)
 ['post', 'put', 'delete', 'patch'].forEach((method) => {
   const rawMethod = api[method].bind(api);
-  api[method] = async function(...args) {
+  api[method] = async function (...args) {
     const res = await rawMethod(...args);
     // Clear GET cache when data is modified so UI reflects updates immediately
     getResponseCache.clear();
@@ -231,7 +231,7 @@ export const clearApiCache = (urlFilter = '') => {
   };
 });
 
-api.get = function(url, config) {
+api.get = function (url, config) {
   if (config && (config.noCache || config.noDeduplicate)) {
     return rawGet(url, config);
   }
@@ -372,6 +372,7 @@ export const claimAPI = {
 export const supportAPI = {
   createTicket: (data) => api.post('/support', data),
   getMyTickets: () => api.get('/support/my'),
+  getChatwootIdentity: () => api.get('/support/chatwoot-identity'),
 };
 
 export const notificationAPI = {

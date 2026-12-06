@@ -40,6 +40,7 @@ const ViewLoadingFallback = () => (
   </div>
 );
 import AgentWidget from './components/AgentWidget';
+import ChatwootWidget from './components/ChatwootWidget';
 import SplashScreen from './components/SplashScreen';
 import AdBanner from './components/AdBanner';
 import BottomNav from './components/BottomNav';
@@ -1454,6 +1455,8 @@ export default function App() {
           <AgentWidget key={user?._id || 'user'} onNavigate={(tab) => setCurrentTab(tab || 'ai-agent')} />
         </div>
       )}
+
+      <ChatwootWidget user={user} />
 
       {/* FIXED MOBILE BOTTOM NAVIGATION BAR (SWIPE-UP EDITABLE WITH CUSTOM SLOTS & ONBOARDING GUIDE) */}
       <BottomNav

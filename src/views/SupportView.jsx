@@ -4,6 +4,7 @@ import {
   ChevronDown, ChevronUp, Send, CheckCircle2, AlertCircle, FileText, Sparkles 
 } from 'lucide-react';
 import { supportAPI } from '../services/api';
+import { isChatwootConfigured, openChatwootSupport } from '../components/ChatwootWidget';
 
 const FAQ_DATA = [
   {
@@ -133,12 +134,24 @@ export default function SupportView() {
   return (
     <div className="p-8 max-w-6xl mx-auto space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
-          <HelpCircle className="w-7 h-7 text-[#1E56E3]" />
-          Help & Support Center
-        </h1>
-        <p className="text-xs text-slate-500 mt-1">Get 24/7 assistance with courier tracking, delivery verification, payouts, and dispute resolution.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            <HelpCircle className="w-7 h-7 text-[#1E56E3]" />
+            Help & Support Center
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">Get 24/7 assistance with courier tracking, delivery verification, payouts, and dispute resolution.</p>
+        </div>
+        {isChatwootConfigured() && (
+          <button
+            type="button"
+            onClick={() => openChatwootSupport()}
+            className="px-4 py-2.5 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center gap-2 self-start sm:self-auto"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>Start Live Chat</span>
+          </button>
+        )}
       </div>
 
       {toastMsg && (
