@@ -1148,7 +1148,10 @@ export default function App() {
                 {/* TOP AD BANNER (Shown for suppliers on portal views; scrolls cleanly with content) */}
                 {isSupplier && currentTab !== 'create-shipment' && currentTab !== 'delivery-confirm' && currentTab !== 'admin' && (
                   <div className="px-4 md:px-8 pt-3 pb-1 max-w-7xl mx-auto w-full">
-                    <AdBanner onNavigateTrack={() => setCurrentTab('track')} />
+                    <AdBanner
+                      onBookNow={() => setCurrentTab('create-shipment')}
+                      onNavigateTrack={() => setCurrentTab('track')}
+                    />
                   </div>
                 )}
                 <div key={`${currentTab}_${isSupplier ? 'Supplier' : 'Receiver'}`} className="view-enter min-h-full">
