@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PROMO_SLIDES = [
   {
@@ -81,6 +81,32 @@ const PROMO_SLIDES = [
     ctaLabel: 'Ship COD Now',
     imageSrc: '/promo-cod-art.jpg',
     imageAlt: 'SecureKaro 24-Hour COD Settlement',
+  },
+  {
+    id: 'weekly-relief',
+    primaryTag: {
+      icon: Umbrella,
+      label: 'Weekly Parcel Relief',
+      className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      iconClassName: 'text-emerald-600',
+    },
+    secondaryTag: {
+      icon: ShieldCheck,
+      label: 'Undelivered Parcel Cover',
+      className: 'bg-blue-50 text-[#1E56E3] border-blue-200/80',
+      iconClassName: 'text-[#1E56E3]',
+    },
+    headline: (
+      <>
+        &ldquo;Get <span className="text-emerald-600">40 Rupees weekly relief</span> on{' '}
+        <span className="text-[#1E56E3]">undelivered parcel</span>&rdquo;
+      </>
+    ),
+    description:
+      'Protect your margins against failed deliveries—get ₹40 weekly relief on eligible undelivered parcels booked via SecureKaro.',
+    ctaLabel: 'Ship Protected Now',
+    imageSrc: '/promo-relief-art.jpg',
+    imageAlt: 'SecureKaro 40 Rupees Weekly Relief on Undelivered Parcel',
   },
 ];
 
