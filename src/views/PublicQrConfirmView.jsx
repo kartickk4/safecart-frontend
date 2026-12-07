@@ -159,11 +159,11 @@ export default function PublicQrConfirmView({ qrToken }) {
 
     const clean = phoneInput.trim().replace(/\D/g, '');
     if (!clean) {
-      setPhoneError('Please enter your 10-digit registered mobile number or last 4 digits.');
+      setPhoneError('Please enter your full 10-digit registered mobile number.');
       return;
     }
-    if (clean.length !== 10 && clean.length !== 4) {
-      setPhoneError('Please enter either your full 10-digit number or just the last 4 digits.');
+    if (clean.length !== 10) {
+      setPhoneError('Please enter your full 10-digit mobile number.');
       return;
     }
 
@@ -917,13 +917,13 @@ export default function PublicQrConfirmView({ qrToken }) {
                     Verify Your Registered Mobile
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    To prevent fraudulent sign-offs, enter your registered phone number (or just the last 4 digits) to receive a one-time SMS verification code.
+                    To prevent fraudulent sign-offs, enter your full 10-digit registered phone number to receive a one-time verification code.
                   </p>
                   {parcelInfo?.maskedPhone && (
                     <div className="mt-2.5 p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center gap-2 text-xs text-blue-900 font-medium">
                       <Phone className="w-4 h-4 text-[#1E56E3] shrink-0" />
                       <span>
-                        Registered on this parcel: <strong className="font-mono">{parcelInfo.maskedPhone}</strong> (ends with <strong className="font-mono">{parcelInfo.last4}</strong>)
+                        Registered on this parcel: <strong className="font-mono">{parcelInfo.maskedPhone}</strong>
                       </span>
                     </div>
                   )}
@@ -938,7 +938,7 @@ export default function PublicQrConfirmView({ qrToken }) {
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700">
-                    Mobile Number or Last 4 Digits
+                    Full 10-Digit Mobile Number
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -946,14 +946,15 @@ export default function PublicQrConfirmView({ qrToken }) {
                       type="tel"
                       required
                       autoFocus
-                      placeholder="e.g. 9876543210 or 3210"
+                      maxLength={10}
+                      placeholder="e.g. 9876543210"
                       value={phoneInput}
-                      onChange={(e) => setPhoneInput(e.target.value)}
+                      onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 font-mono tracking-wider focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
                     />
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    You can enter your full 10-digit mobile number or simply the last 4 digits ({parcelInfo?.last4 || '••••'}).
+                    Enter your full 10-digit registered mobile number to verify ownership.
                   </p>
                 </div>
 
