@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PROMO_SLIDES = [
   {
@@ -107,6 +107,32 @@ const PROMO_SLIDES = [
     ctaLabel: 'Ship Protected Now',
     imageSrc: '/promo-relief-art.jpg',
     imageAlt: 'SecureKaro 40 Rupees Weekly Relief on Undelivered Parcel',
+  },
+  {
+    id: 'customer-return',
+    primaryTag: {
+      icon: RotateCcw,
+      label: 'Exclusive Return Option',
+      className: 'bg-blue-50 text-[#1E56E3] border-blue-200',
+      iconClassName: 'text-[#1E56E3]',
+    },
+    secondaryTag: {
+      icon: PackageCheck,
+      label: 'Direct to Customer',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      iconClassName: 'text-emerald-600',
+    },
+    headline: (
+      <>
+        &ldquo;<span className="text-[#1E56E3]">SecureKaro</span> is the only courier platform which gives you option to{' '}
+        <span className="text-amber-600">Return of Parcel</span> to your customer&rdquo;
+      </>
+    ),
+    description:
+      'Initiate and manage seamless parcel returns directly to your customer with end-to-end tracking—only on SecureKaro.',
+    ctaLabel: 'Start Shipping Now',
+    imageSrc: '/promo-return-art.jpg',
+    imageAlt: 'SecureKaro Exclusive Return of Parcel to Customer',
   },
 ];
 
