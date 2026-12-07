@@ -293,9 +293,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
 
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50/90 border border-blue-200/70 text-[11px] sm:text-xs font-semibold text-[#1E56E3] group-hover:bg-blue-100/80 transition">
               <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                Click banner to know more benefits ({activeIndex + 1}/{PROMO_SLIDES.length})
-              </span>
+              <span>Click banner to know more benefits</span>
             </span>
           </div>
         </div>
