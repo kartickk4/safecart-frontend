@@ -1145,8 +1145,8 @@ export default function App() {
           {currentTab !== 'ai-agent' && (
             <main className="flex-1 pb-28 md:pb-12 overflow-y-auto overflow-x-hidden w-full min-w-0">
               <PullToRefresh onRefresh={handlePullRefresh}>
-                {/* TOP AD BANNER (Shown for suppliers on portal views; scrolls cleanly with content) */}
-                {isSupplier && currentTab !== 'create-shipment' && currentTab !== 'delivery-confirm' && currentTab !== 'admin' && (
+                {/* TOP AD BANNER (Fixed on Home / Dashboard only; non-removable) */}
+                {isSupplier && (currentTab === 'dashboard' || currentTab === 'home') && (
                   <div className="px-4 md:px-8 pt-3 pb-1 max-w-7xl mx-auto w-full">
                     <AdBanner
                       onBookNow={() => setCurrentTab('create-shipment')}

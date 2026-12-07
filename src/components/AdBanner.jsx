@@ -1,18 +1,6 @@
-import { useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, X } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer } from 'lucide-react';
 
 export default function AdBanner({ onBookNow, onNavigateTrack }) {
-  const [isDismissed, setIsDismissed] = useState(() => {
-    return sessionStorage.getItem('securekaro_ad_dismissed') === 'true';
-  });
-
-  if (isDismissed) return null;
-
-  const handleDismiss = () => {
-    setIsDismissed(true);
-    sessionStorage.setItem('securekaro_ad_dismissed', 'true');
-  };
-
   const handleBookClick = () => {
     if (typeof onBookNow === 'function') {
       onBookNow();
@@ -31,7 +19,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[168px] sm:min-h-[188px]">
         {/* Left Content Column */}
         <div className="lg:col-span-8 p-5 sm:p-7 flex flex-col justify-between gap-4 relative z-10">
-          {/* Top bar: status tag & mobile dismiss */}
+          {/* Top bar: status tag */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
@@ -43,16 +31,6 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
                 <span>Real-time Delivery Protected</span>
               </span>
             </div>
-
-            <button
-              type="button"
-              onClick={handleDismiss}
-              className="lg:hidden w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer"
-              title="Dismiss Banner"
-              aria-label="Dismiss Banner"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
 
           {/* Headline & Copy */}
@@ -89,16 +67,6 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
           />
           {/* Soft light-surface left edge blend */}
           <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#F1F6FF] to-transparent" />
-
-          <button
-            type="button"
-            onClick={handleDismiss}
-            className="absolute top-4 right-4 z-20 w-7 h-7 rounded-lg bg-white/85 backdrop-blur-sm text-slate-500 hover:text-slate-900 hover:bg-white border border-slate-200/80 shadow-xs flex items-center justify-center transition cursor-pointer"
-            title="Dismiss Banner"
-            aria-label="Dismiss Banner"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
       </div>
     </div>
