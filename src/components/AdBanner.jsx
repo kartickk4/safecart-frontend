@@ -1,6 +1,75 @@
-import { ShieldCheck, ArrowRight, Timer } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+
+const PROMO_SLIDES = [
+  {
+    id: 'express-booking',
+    primaryTag: {
+      icon: Timer,
+      label: '2-Minute Express Booking',
+      className: 'bg-amber-50 text-amber-800 border-amber-200',
+      iconClassName: 'text-amber-500',
+    },
+    secondaryTag: {
+      icon: ShieldCheck,
+      label: 'Real-time Delivery Protected',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      iconClassName: 'text-emerald-600',
+    },
+    headline: (
+      <>
+        &ldquo;Abb currier book kijiya aur woh bhi{' '}
+        <span className="text-amber-600">meggi banna sa pahaila</span>{' '}
+        <span className="text-[#1E56E3]">SecureKaro</span> se&rdquo;
+      </>
+    ),
+    description:
+      'Compare live rates across Delhivery, Shadowfax & Shiprocket, generate labels in seconds, and protect every parcel end-to-end.',
+    ctaLabel: 'Book Shipment Now',
+    imageSrc: '/promo-banner-art.jpg',
+    imageAlt: 'SecureKaro Express Courier Booking',
+  },
+  {
+    id: 'cashback-offer',
+    primaryTag: {
+      icon: Coins,
+      label: 'Instant Wallet Cashback',
+      className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      iconClassName: 'text-emerald-600',
+    },
+    secondaryTag: {
+      icon: Sparkles,
+      label: 'Up to ₹10 Per Booking',
+      className: 'bg-amber-50 text-amber-800 border-amber-200/80',
+      iconClassName: 'text-amber-500',
+    },
+    headline: (
+      <>
+        &ldquo;Book courier through{' '}
+        <span className="text-[#1E56E3]">SecureKaro</span> and get{' '}
+        <span className="text-emerald-600">cashback upto ₹10</span>&rdquo;
+      </>
+    ),
+    description:
+      'Every eligible shipment booked through SecureKaro earns instant wallet cashback up to ₹10 — automatically credited with zero extra steps.',
+    ctaLabel: 'Book & Earn Cashback',
+    imageSrc: '/promo-cashback-art.jpg',
+    imageAlt: 'SecureKaro Courier Booking Cashback up to 10 Rupees',
+  },
+];
 
 export default function AdBanner({ onBookNow, onNavigateTrack }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
   const handleBookClick = () => {
     if (typeof onBookNow === 'function') {
       onBookNow();
@@ -11,37 +80,80 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
     }
   };
 
+  const slide = PROMO_SLIDES[activeIndex];
+  const PrimaryIcon = slide.primaryTag.icon;
+  const SecondaryIcon = slide.secondaryTag.icon;
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-blue-200/70 bg-gradient-to-br from-white via-[#F8FAFF] to-[#EEF4FF] shadow-[0_10px_30px_-10px_rgba(30,86,227,0.12)] transition-all duration-300 hover:border-[#1E56E3]/40 hover:shadow-[0_14px_34px_-10px_rgba(30,86,227,0.18)]">
+    <div
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative overflow-hidden rounded-3xl border border-blue-200/70 bg-gradient-to-br from-white via-[#F8FAFF] to-[#EEF4FF] shadow-[0_10px_30px_-10px_rgba(30,86,227,0.12)] transition-all duration-300 hover:border-[#1E56E3]/40 hover:shadow-[0_14px_34px_-10px_rgba(30,86,227,0.18)]"
+    >
       {/* Top 3px brand accent line */}
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#1E56E3] via-amber-400 to-emerald-400 z-20" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[168px] sm:min-h-[188px]">
         {/* Left Content Column */}
         <div className="lg:col-span-8 p-5 sm:p-7 flex flex-col justify-between gap-4 relative z-10">
-          {/* Top bar: status tag */}
+          {/* Top bar: status tags + slide switcher */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                <Timer className="w-3.5 h-3.5 text-amber-500" />
-                <span>2-Minute Express Booking</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${slide.primaryTag.className}`}
+              >
+                <PrimaryIcon className={`w-3.5 h-3.5 ${slide.primaryTag.iconClassName}`} />
+                <span>{slide.primaryTag.label}</span>
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Real-time Delivery Protected</span>
+              <span
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${slide.secondaryTag.className}`}
+              >
+                <SecondaryIcon className={`w-3.5 h-3.5 ${slide.secondaryTag.iconClassName}`} />
+                <span>{slide.secondaryTag.label}</span>
               </span>
+            </div>
+
+            {/* Subtle slide navigation */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveIndex((prev) => (prev - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length)}
+                className="w-6 h-6 rounded-full border border-slate-200/90 bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+                aria-label="Previous promotion"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <div className="flex items-center gap-1 px-1">
+                {PROMO_SLIDES.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={`Show promotion ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === activeIndex ? 'w-5 bg-[#1E56E3]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length)}
+                className="w-6 h-6 rounded-full border border-slate-200/90 bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
+                aria-label="Next promotion"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
           {/* Headline & Copy */}
           <div className="space-y-2 max-w-2xl">
             <h3 className="text-lg sm:text-xl md:text-[22px] font-extrabold text-slate-900 tracking-tight leading-snug">
-              &ldquo;Abb currier book kijiya aur woh bhi{' '}
-              <span className="text-amber-600">meggi banna sa pahaila</span>{' '}
-              <span className="text-[#1E56E3]">SecureKaro</span> se&rdquo;
+              {slide.headline}
             </h3>
             <p className="text-xs sm:text-[13px] text-slate-600 font-medium leading-relaxed">
-              Compare live rates across Delhivery, Shadowfax &amp; Shiprocket, generate labels in seconds, and protect every parcel end-to-end.
+              {slide.description}
             </p>
           </div>
 
@@ -52,7 +164,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
               onClick={handleBookClick}
               className="px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-bold text-xs sm:text-[13px] shadow-md shadow-blue-500/20 transition inline-flex items-center gap-2 active:scale-95 cursor-pointer"
             >
-              <span>Book Shipment Now</span>
+              <span>{slide.ctaLabel}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -61,9 +173,9 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
         {/* Right Visual Artwork Column */}
         <div className="hidden lg:block lg:col-span-4 relative overflow-hidden bg-[#EFF6FF]">
           <img
-            src="/promo-banner-art.jpg"
-            alt="SecureKaro Express Courier Booking"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            src={slide.imageSrc}
+            alt={slide.imageAlt}
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300"
           />
           {/* Soft light-surface left edge blend */}
           <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#F1F6FF] to-transparent" />
