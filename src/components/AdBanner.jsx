@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PROMO_SLIDES = [
   {
@@ -55,6 +55,32 @@ const PROMO_SLIDES = [
     ctaLabel: 'Book & Earn Cashback',
     imageSrc: '/promo-cashback-art.jpg',
     imageAlt: 'SecureKaro Courier Booking Cashback up to 10 Rupees',
+  },
+  {
+    id: 'cod-settlement',
+    primaryTag: {
+      icon: Zap,
+      label: '24-Hour Express COD',
+      className: 'bg-blue-50 text-[#1E56E3] border-blue-200',
+      iconClassName: 'text-[#1E56E3]',
+    },
+    secondaryTag: {
+      icon: Landmark,
+      label: 'Direct Bank Remittance',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      iconClassName: 'text-emerald-600',
+    },
+    headline: (
+      <>
+        &ldquo;Get <span className="text-[#1E56E3]">COD settlements</span> within{' '}
+        <span className="text-amber-600">24 hours</span> of delivery&rdquo;
+      </>
+    ),
+    description:
+      'Zero long payout cycles—receive automated Cash on Delivery settlements directly to your bank account within 24 hours of parcel delivery.',
+    ctaLabel: 'Ship COD Now',
+    imageSrc: '/promo-cod-art.jpg',
+    imageAlt: 'SecureKaro 24-Hour COD Settlement',
   },
 ];
 
