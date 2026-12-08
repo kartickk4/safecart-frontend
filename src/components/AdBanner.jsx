@@ -21,7 +21,7 @@ const PROMO_SLIDES = [
     headline: (
       <>
         &ldquo;Abb currier book kijiya aur woh bhi{' '}
-        <span className="text-amber-600">meggi banna sa pahaila</span>{' '}
+        <span className="text-amber-600">Maggi banna sa pahaila</span>{' '}
         <span className="text-[#1E56E3]">SecureKaro</span> se&rdquo; 🍜⚡
       </>
     ),
