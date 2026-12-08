@@ -52,11 +52,9 @@ export default function Sidebar({
 
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
   const roleTitle = isSupplier ? 'Supplier Platform' : 'Buyer Order Portal';
-  const isAdmin = user && (
-    user.isAdmin === true ||
-    user.role === 'Admin' ||
-    user.role === 'super_admin' ||
-    user.adminRole
+  const isAdmin = Boolean(
+    user &&
+    (user.email || '').toLowerCase().trim() === 'kartickdas6289@gmail.com'
   );
 
   const userInitials = user?.fullName

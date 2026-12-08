@@ -18,11 +18,9 @@ export default function MobileNavDrawer({
   notifCount = 0
 }) {
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
-  const isAdmin = user && (
-    user.isAdmin === true ||
-    user.role === 'Admin' ||
-    user.role === 'super_admin' ||
-    user.adminRole
+  const isAdmin = Boolean(
+    user &&
+    (user.email || '').toLowerCase().trim() === 'kartickdas6289@gmail.com'
   );
 
   const userInitials = user?.fullName

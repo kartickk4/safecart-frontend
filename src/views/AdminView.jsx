@@ -203,12 +203,10 @@ export default function AdminView({ user, onBackToApp }) {
   const [kycRejectReason, setKycRejectReason] = useState('');
   const [kycReviewSubmitting, setKycReviewSubmitting] = useState(false);
 
-  // Check admin rights
-  const isAdmin = user && (
-    user.isAdmin === true ||
-    user.role === 'Admin' ||
-    user.role === 'super_admin' ||
-    user.adminRole
+  // Check admin rights (strictly primary owner email only)
+  const isAdmin = Boolean(
+    user &&
+    (user.email || '').toLowerCase().trim() === 'kartickdas6289@gmail.com'
   );
 
   const showToast = (message, type = 'success') => {
