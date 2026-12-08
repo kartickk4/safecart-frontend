@@ -152,7 +152,11 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     setSecuritySuccess('');
 
     try {
-      if (activeMethod === 'phone') {
+      if (securityAction === 'bank') {
+        const res = await profileAPI.sendBankOtp(activeMethod);
+        setSecuritySuccess(res.data?.message || 'Verification OTP sent to your registered contact.');
+        setSecurityDebugOtp('');
+      } else if (activeMethod === 'phone') {
         const normalized = (phoneToUse || '').toString().trim();
         if (!normalized || normalized.replace(/\D/g, '').length < 10) {
           setSecurityError('Please enter a valid 10-digit mobile number.');
@@ -593,11 +597,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     setMsg('');
     setIsError(false);
 
-    // If updating or adding bank details and not verified in this session yet:
-    const hasBankNumber = Boolean(
-      bankDetails.accountNumber && bankDetails.accountNumber.trim().length >= 4
-    );
-
+    // Force fresh OTP verification whenever bank details actually changed
     const bankHasChanged = (
       (bankDetails.accountNumber || '').trim() !== (user?.bankDetails?.accountNumber || '').trim() ||
       (bankDetails.ifscCode || '').trim() !== (user?.bankDetails?.ifscCode || '').trim() ||
@@ -606,28 +606,32 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       (bankDetails.upiId || '').trim() !== (user?.bankDetails?.upiId || '').trim()
     );
 
-    if ((hasBankNumber || bankHasChanged) && !otpVerified) {
+    if (bankHasChanged) {
       openSecurityModal('bank');
       return;
     }
 
-    await executeSave();
+    await executeSave(null, false);
   };
 
-  const executeSave = async () => {
+  const executeSave = async (bankUpdateToken = null, includeBankDetails = true) => {
     setLoading(true);
     try {
-      const res = await profileAPI.updateProfile({ 
-        fullName, 
+      const payload = {
+        fullName,
         email,
         phone,
-        bankDetails,
         address: addressData.street,
         city: addressData.city,
         state: addressData.state,
         pincode: addressData.pincode,
         pickupAddress: addressData
-      });
+      };
+      if (includeBankDetails && bankUpdateToken) {
+        payload.bankDetails = bankDetails;
+        payload.bankUpdateToken = bankUpdateToken;
+      }
+      const res = await profileAPI.updateProfile(payload);
       if (res.data?.accessToken) {
         localStorage.setItem('securekaro_token', res.data.accessToken);
       }
@@ -657,6 +661,18 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     setSecurityLoading(true);
 
     try {
+      if (securityAction === 'bank') {
+        const verifyRes = await profileAPI.verifyBankOtp(securityMethod, trimmedOtp);
+        const bankUpdateToken = verifyRes.data?.bankUpdateToken;
+        if (!bankUpdateToken) {
+          throw new Error('Missing server bank verification token.');
+        }
+        setOtpVerified(true);
+        setShowSecurityModal(false);
+        await executeSave(bankUpdateToken, true);
+        return;
+      }
+
       if (securityMethod === 'phone') {
         const normalized = (targetPhone || '').toString().trim();
         await authAPI.verifyOtp({ phone: normalized, code: trimmedOtp, role: isSupplier ? 'Supplier' : 'Receiver', purpose: 'verification' });
@@ -666,11 +682,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       }
 
       // Verification passed!
-      if (securityAction === 'bank') {
-        setOtpVerified(true);
-        setShowSecurityModal(false);
-        await executeSave();
-      } else if (securityAction === 'phone') {
+      if (securityAction === 'phone') {
         const phoneToSave = targetPhone.trim();
         const res = await profileAPI.updateProfile({ 
           phone: phoneToSave, 
