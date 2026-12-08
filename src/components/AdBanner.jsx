@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, ChevronLeft, ChevronRight, MousePointerClick } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, RefreshCw, Info, X, CheckCircle2, ChevronLeft, ChevronRight, MousePointerClick } from 'lucide-react';
 
 const PROMO_SLIDES = [
   {
@@ -144,12 +144,78 @@ const PROMO_SLIDES = [
     imageSrc: '/promo-return-art.jpg',
     imageAlt: 'SecureKaro Exclusive Return of Parcel to Customer',
   },
+  {
+    id: 'return-options',
+    sticker: '🔄',
+    stickerLabel: 'Flexible Returns',
+    primaryTag: {
+      icon: RefreshCw,
+      label: '🔄 Replacement & Partial Return',
+      className: 'bg-blue-50 text-[#1E56E3] border-blue-200',
+      iconClassName: 'text-[#1E56E3]',
+    },
+    secondaryTag: {
+      icon: ShieldCheck,
+      label: 'Smart Dispute Control',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      iconClassName: 'text-emerald-600',
+    },
+    headline: (
+      <>
+        &ldquo;<span className="text-[#1E56E3]">SecureKaro</span> gives you option to offer{' '}
+        <span className="text-amber-600">Replacement and Partial Return</span>&rdquo; 🔄✨
+      </>
+    ),
+    description:
+      'Resolve delivery issues without losing every sale—offer Replacement, Partial Return, or Full Refund depending on the situation.',
+    ctaLabel: 'Book Shipment Now',
+    hasInfoButton: true,
+    imageSrc: '/promo-return-options-art.jpg',
+    imageAlt: 'SecureKaro Replacement, Partial Return and Full Refund Options',
+  },
+];
+
+const RETURN_OPTIONS_OVERVIEW = [
+  {
+    id: 'replacement',
+    emoji: '🔄',
+    title: '1. Replacement',
+    badge: 'Best for Revenue Retention',
+    badgeClass: 'bg-blue-50 text-[#1E56E3] border-blue-200',
+    cardBorder: 'border-blue-200/80 bg-blue-50/30',
+    summary: 'Send a fresh or correct item to the customer instead of refunding money.',
+    situation: 'Item arrived damaged in transit, defective, or wrong size/color.',
+    benefit: 'Keeps your full sale revenue intact, saves the customer relationship, and turns a bad experience into repeat trust.',
+  },
+  {
+    id: 'partial-return',
+    emoji: '🧩',
+    title: '2. Partial Return / Partial Refund',
+    badge: 'Best for Cost Control',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    cardBorder: 'border-amber-200/80 bg-amber-50/30',
+    summary: 'Refund only a portion of the order value (or return specific items from a multi-item parcel).',
+    situation: 'Minor cosmetic flaw, missing small accessory, or only 1 item out of a bundle has an issue.',
+    benefit: 'Avoids expensive full reverse-pickup shipping charges and lets you keep most of your order profit.',
+  },
+  {
+    id: 'full-refund',
+    emoji: '💳',
+    title: '3. Full Refund',
+    badge: 'Best for Buyer Trust',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    cardBorder: 'border-emerald-200/80 bg-emerald-50/30',
+    summary: 'Pick up the full parcel and return 100% of the order amount to the buyer.',
+    situation: 'Completely wrong item delivered, major quality mismatch, or buyer no longer wants the product.',
+    benefit: 'Builds high buyer confidence, prevents payment disputes or chargebacks, and protects your seller rating.',
+  },
 ];
 
 export default function AdBanner({ onBookNow, onNavigateTrack }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
+  const [showReturnInfo, setShowReturnInfo] = useState(false);
 
   const goToNext = () => {
     setDirection('next');
@@ -168,13 +234,22 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
   };
 
   useEffect(() => {
-    if (isPaused) return undefined;
+    if (isPaused || showReturnInfo) return undefined;
     const timer = setInterval(() => {
       setDirection('next');
       setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
     }, 6500);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, showReturnInfo]);
+
+  useEffect(() => {
+    if (!showReturnInfo) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowReturnInfo(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showReturnInfo]);
 
   const handleBookClick = (e) => {
     e.stopPropagation();
@@ -193,21 +268,22 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
   const slideAnimClass = direction === 'prev' ? 'ad-banner-enter-prev' : 'ad-banner-enter-next';
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={goToNext}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          goToNext();
-        }
-      }}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      title="Click anywhere on the banner to see the next SecureKaro benefit"
-      className="group relative overflow-hidden rounded-3xl border border-blue-200/70 bg-gradient-to-br from-white via-[#F8FAFF] to-[#EEF4FF] shadow-[0_10px_30px_-10px_rgba(30,86,227,0.12)] transition-all duration-300 hover:border-[#1E56E3]/45 hover:shadow-[0_14px_34px_-10px_rgba(30,86,227,0.18)] active:scale-[0.995] cursor-pointer select-none"
-    >
+    <>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={goToNext}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goToNext();
+          }
+        }}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        title="Click anywhere on the banner to see the next SecureKaro benefit"
+        className="group relative overflow-hidden rounded-3xl border border-blue-200/70 bg-gradient-to-br from-white via-[#F8FAFF] to-[#EEF4FF] shadow-[0_10px_30px_-10px_rgba(30,86,227,0.12)] transition-all duration-300 hover:border-[#1E56E3]/45 hover:shadow-[0_14px_34px_-10px_rgba(30,86,227,0.18)] active:scale-[0.995] cursor-pointer select-none"
+      >
       {/* Top 3px brand accent line */}
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#1E56E3] via-amber-400 to-emerald-400 z-20" />
 
@@ -280,7 +356,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
             </p>
           </div>
 
-          {/* Primary CTA + Click-for-more-benefits prompt */}
+          {/* Primary CTA + Info button (if applicable) + Click-for-more-benefits prompt */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
@@ -290,6 +366,20 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
               <span>{slide.ctaLabel}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {slide.hasInfoButton && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowReturnInfo(true);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#1E56E3] border border-blue-200 font-bold text-xs sm:text-[13px] shadow-xs transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              >
+                <Info className="w-4 h-4" />
+                <span>Info: Know More</span>
+              </button>
+            )}
 
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50/90 border border-blue-200/70 text-[11px] sm:text-xs font-semibold text-[#1E56E3] group-hover:bg-blue-100/80 transition">
               <MousePointerClick className="w-3.5 h-3.5 shrink-0" />
@@ -321,5 +411,107 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
         </div>
       </div>
     </div>
+
+      {/* Return Options Overview Info Modal */}
+      {showReturnInfo && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setShowReturnInfo(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="return-options-modal-title"
+        >
+          <div
+            className="relative w-full max-w-2xl rounded-3xl bg-white border border-blue-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-6 py-4 bg-gradient-to-r from-[#F8FAFF] to-[#EEF4FF] border-b border-blue-100 flex items-center justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1E56E3] uppercase tracking-wider">
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>SecureKaro Return Options Guide</span>
+                </div>
+                <h4 id="return-options-modal-title" className="text-lg font-extrabold text-slate-900 mt-0.5">
+                  Replacement, Partial Return &amp; Full Refund
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReturnInfo(false)}
+                className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition cursor-pointer"
+                aria-label="Close return options overview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-4 overflow-y-auto">
+              <p className="text-xs sm:text-[13px] text-slate-600 font-medium leading-relaxed">
+                Choose the right resolution for each delivery situation—protecting your profit margin while keeping your customers happy.
+              </p>
+
+              <div className="space-y-3">
+                {RETURN_OPTIONS_OVERVIEW.map((opt) => (
+                  <div
+                    key={opt.id}
+                    className={`rounded-2xl border p-4 space-y-2 ${opt.cardBorder}`}
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <h5 className="text-sm sm:text-[15px] font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>{opt.emoji}</span>
+                        <span>{opt.title}</span>
+                      </h5>
+                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${opt.badgeClass}`}>
+                        {opt.badge}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-700 font-semibold">
+                      {opt.summary}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-600">
+                      <div className="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+                        <span className="font-bold text-slate-800 block mb-0.5">When to use:</span>
+                        {opt.situation}
+                      </div>
+                      <div className="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+                        <span className="font-bold text-emerald-700 inline-flex items-center gap-1 mb-0.5">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>How it benefits you:</span>
+                        </span>
+                        <div>{opt.benefit}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowReturnInfo(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  setShowReturnInfo(false);
+                  handleBookClick(e);
+                }}
+                className="px-4 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Book Shipment Now</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
