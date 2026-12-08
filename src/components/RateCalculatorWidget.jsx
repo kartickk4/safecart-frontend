@@ -29,10 +29,10 @@ const getQuoteFinalRate = (q) => {
 const getCleanCarrierName = (q) => {
   const raw = (q.carrierName || q.name || q.courierPartner || q.slug || '').toLowerCase();
   const isRev = q.isReverse || raw.includes('reverse');
-  if (raw.includes('shadowfax')) return isRev ? 'Shadowfax Reverse 360 (QC)' : 'Shadowfax 360 Express';
-  if (raw.includes('delhivery')) return isRev ? 'Delhivery Reverse QC Express' : 'Delhivery Express';
+  if (raw.includes('shadowfax')) return isRev ? 'Shadowfax Reverse 360' : 'Shadowfax 360 Express';
+  if (raw.includes('delhivery')) return isRev ? 'Delhivery Reverse Express' : 'Delhivery Express';
   if (raw.includes('xpressbees')) return isRev ? 'Xpressbees Reverse Logistics' : (q.mode === 'Air' ? 'Xpressbees Air Express' : 'Xpressbees Surface');
-  if (raw.includes('ekart')) return isRev ? 'Ekart Doorstep QC Return' : 'Ekart Logistics';
+  if (raw.includes('ekart')) return isRev ? 'Ekart Reverse Return' : 'Ekart Logistics';
   if (raw.includes('bluedart') || raw.includes('blue dart')) return isRev ? 'BlueDart Apex Reverse' : 'BlueDart Express';
   if (raw.includes('dtdc')) return 'DTDC Priority Express';
   if (raw.includes('rapido')) return 'Rapido Parcel Express';
@@ -185,17 +185,17 @@ export default function RateCalculatorWidget({
             Live Courier Rate Calculator
           </div>
           <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-1">
-            {isReverseMode ? 'Reverse Freight & QC Rate Calculator' : 'Compare Forward Courier Rates'}
+            {isReverseMode ? 'Reverse Freight Rate Calculator' : 'Compare Forward Courier Rates'}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {isReverseMode 
-              ? 'Real-time doorstep pickup & quality inspection rates from Delhivery, Shadowfax & Xpressbees'
+              ? 'Real-time reverse pickup rates from Delhivery, Shadowfax & Xpressbees'
               : 'Real-time rates from Delhivery, Shadowfax, Xpressbees & Ekart • Free Doorstep Pickup'}
           </p>
         </div>
 
         {/* Forward Mode COD / Prepaid Toggle (Hidden for Reverse) */}
-        {!isReverseMode ? (
+        {!isReverseMode && (
           <div className="flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto border border-slate-200/60">
             <button
               type="button"
@@ -219,11 +219,6 @@ export default function RateCalculatorWidget({
             >
               COD
             </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold self-start sm:self-auto">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Doorstep QC Included</span>
           </div>
         )}
       </div>
@@ -263,16 +258,6 @@ export default function RateCalculatorWidget({
           </button>
         </div>
       </div>
-
-      {/* REVERSE FREIGHT INFORMATIONAL BANNER */}
-      {isReverseMode && (
-        <div className="mt-3 p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200/70 flex items-start gap-2.5 text-indigo-950">
-          <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-          <div className="text-[11px] text-indigo-800 leading-snug">
-            <strong>Doorstep Quality Check (QC):</strong> Courier rider visits customer doorstep, checks intact tags & physical item condition, and packs in a tamper-evident return bag before bringing it back to your hub.
-          </div>
-        </div>
-      )}
 
       {/* INPUT FORM */}
       <form onSubmit={handleCalculateRates} className="pt-4 space-y-4">
@@ -610,18 +595,18 @@ export default function RateCalculatorWidget({
               <div>
                 <p className="text-xs font-extrabold">
                   {isReverseMode
-                    ? `Reverse Pickup & Doorstep QC Starting at ₹${lowestRate}!`
+                    ? `Reverse Pickup Starting at ₹${lowestRate}!`
                     : `Save ~₹${potentialSavings} Per Parcel vs Courier Counter!`}
                 </p>
                 <p className="text-[11px] text-emerald-700 leading-tight">
                   {isReverseMode
-                    ? 'Verified return pickup with rider visual item check & tamper-proof pouch'
+                    ? 'Fast & reliable reverse parcel pickup from customer doorstep to your hub'
                     : `Retail counters charge ₹${standardCounterRate}+. SecureKaro rates start at only ₹${lowestRate}.`}
                 </p>
               </div>
             </div>
             <span className="shrink-0 text-xs font-black text-emerald-600 bg-emerald-100/70 px-2 py-1 rounded-lg">
-              {isReverseMode ? 'QC Verified' : '~45% OFF'}
+              {isReverseMode ? 'Reverse Pickup' : '~45% OFF'}
             </span>
           </div>
 
@@ -665,7 +650,7 @@ export default function RateCalculatorWidget({
                         )}
                         {isReverseMode ? (
                           <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
-                            Doorstep QC
+                            Reverse Pickup
                           </span>
                         ) : (
                           <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.2 rounded border border-slate-200">
@@ -693,7 +678,7 @@ export default function RateCalculatorWidget({
                     </div>
                     {isReverseMode ? (
                       <span className="text-[10px] text-indigo-600 block -mt-0.5 font-bold">
-                        Doorstep QC &amp; Return
+                        Reverse Return
                       </span>
                     ) : isCodMode && codFee > 0 ? (
                       <span className="text-[10px] text-amber-700 block -mt-0.5 font-bold">
