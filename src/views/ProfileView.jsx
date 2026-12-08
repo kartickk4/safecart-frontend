@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, UserCheck, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 import { profileAPI, authAPI } from '../services/api';
 import FanDeckOtpInput from '../components/FanDeckOtpInput';
@@ -88,20 +88,12 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [securityTimer, setSecurityTimer] = useState(0);
   const [otpVerified, setOtpVerified] = useState(false);
 
-  // ── DPDP Act 2023 Account Erasure, Access Export & Nominee State ──
+  // ── DPDP Act 2023 Account Erasure & Access Export State ──
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [exportLoading, setExportLoading] = useState(false);
-  const [nominee, setNominee] = useState({
-    name: user?.nominee?.name || '',
-    relationship: user?.nominee?.relationship || '',
-    phone: user?.nominee?.phone || '',
-    email: user?.nominee?.email || ''
-  });
-  const [nomineeSaving, setNomineeSaving] = useState(false);
-  const [nomineeStatus, setNomineeStatus] = useState('');
 
   const handleExportData = async () => {
     setExportLoading(true);
@@ -120,22 +112,6 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       alert(err.response?.data?.error || 'Failed to export personal data.');
     } finally {
       setExportLoading(false);
-    }
-  };
-
-  const handleSaveNominee = async () => {
-    setNomineeSaving(true);
-    setNomineeStatus('');
-    try {
-      const res = await profileAPI.updateProfile({ nominee });
-      if (res.data && onUpdateUser) {
-        onUpdateUser(res.data);
-      }
-      setNomineeStatus('Nominee saved.');
-    } catch (err) {
-      setNomineeStatus(err.response?.data?.error || 'Failed to save nominee.');
-    } finally {
-      setNomineeSaving(false);
     }
   };
 
@@ -1301,52 +1277,8 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
           </div>
 
           <p className="text-[11px] text-slate-500">
-            Under Chapter III of the DPDP Act 2023, you have statutory rights to access your data, rectify incomplete information, nominate a proxy, or request permanent erasure of your personal data.
+            Under Chapter III of the DPDP Act 2023, you have statutory rights to access your data, rectify incomplete information, or request permanent erasure of your personal data.
           </p>
-
-          {/* Right to Nominate (Section 14) */}
-          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-900 flex items-center gap-1.5">
-                <UserCheck className="w-3.5 h-3.5 text-[#1E56E3]" />
-                <span>Authorized Nominee (DPDP Section 14)</span>
-              </span>
-              {nomineeStatus && (
-                <span className="text-[10.5px] font-semibold text-emerald-700">{nomineeStatus}</span>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input
-                type="text"
-                placeholder="Nominee Full Name"
-                value={nominee.name}
-                onChange={(e) => setNominee((prev) => ({ ...prev, name: e.target.value }))}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#1E56E3]"
-              />
-              <input
-                type="text"
-                placeholder="Relationship"
-                value={nominee.relationship}
-                onChange={(e) => setNominee((prev) => ({ ...prev, relationship: e.target.value }))}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#1E56E3]"
-              />
-              <input
-                type="text"
-                placeholder="Nominee Phone"
-                value={nominee.phone}
-                onChange={(e) => setNominee((prev) => ({ ...prev, phone: e.target.value }))}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#1E56E3]"
-              />
-              <button
-                type="button"
-                disabled={nomineeSaving}
-                onClick={handleSaveNominee}
-                className="px-3 py-1.5 rounded-lg bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
-              >
-                {nomineeSaving ? 'Saving...' : 'Save Nominee'}
-              </button>
-            </div>
-          </div>
 
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
