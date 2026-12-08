@@ -32,6 +32,34 @@ const PROMO_SLIDES = [
     imageAlt: 'SecureKaro Express Courier Booking',
   },
   {
+    id: 'ship-first-pay-later',
+    sticker: '🚀',
+    stickerLabel: 'Pay After Delivery',
+    primaryTag: {
+      icon: Truck,
+      label: '🚀 Ship First, Pay Later!',
+      className: 'bg-blue-50 text-[#1E56E3] border-blue-200',
+      iconClassName: 'text-[#1E56E3]',
+    },
+    secondaryTag: {
+      icon: CheckCircle2,
+      label: '₹0 Upfront Freight',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      iconClassName: 'text-emerald-600',
+    },
+    headline: (
+      <>
+        &ldquo;<span className="text-[#1E56E3]">Ship First, Pay Later!</span> Pay shipping charges{' '}
+        <span className="text-emerald-600">only after delivery</span>&rdquo; 🚀✅
+      </>
+    ),
+    description:
+      'Yes, you read that right! Pay the shipping charges only after your package has been delivered.',
+    ctaLabel: 'Ship Now, Pay Later',
+    imageSrc: '/promo-ship-first-art.jpg',
+    imageAlt: 'SecureKaro Ship First Pay Later',
+  },
+  {
     id: 'cashback-offer',
     sticker: '💸',
     stickerLabel: 'Instant Cashback',
@@ -172,34 +200,6 @@ const PROMO_SLIDES = [
     hasInfoButton: true,
     imageSrc: '/promo-return-options-art.jpg',
     imageAlt: 'SecureKaro Replacement, Partial Return and Full Refund Options',
-  },
-  {
-    id: 'ship-first-pay-later',
-    sticker: '🚀',
-    stickerLabel: 'Pay After Delivery',
-    primaryTag: {
-      icon: Truck,
-      label: '🚀 Ship First, Pay Later!',
-      className: 'bg-blue-50 text-[#1E56E3] border-blue-200',
-      iconClassName: 'text-[#1E56E3]',
-    },
-    secondaryTag: {
-      icon: CheckCircle2,
-      label: '₹0 Upfront Freight',
-      className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-      iconClassName: 'text-emerald-600',
-    },
-    headline: (
-      <>
-        &ldquo;<span className="text-[#1E56E3]">Ship First, Pay Later!</span> Pay shipping charges{' '}
-        <span className="text-emerald-600">only after delivery</span>&rdquo; 🚀✅
-      </>
-    ),
-    description:
-      'Yes, you read that right! Pay the shipping charges only after your package has been delivered.',
-    ctaLabel: 'Ship Now, Pay Later',
-    imageSrc: '/promo-ship-first-art.jpg',
-    imageAlt: 'SecureKaro Ship First Pay Later',
   },
 ];
 
