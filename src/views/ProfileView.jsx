@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, KeyRound } from 'lucide-react';
 
 import { profileAPI, authAPI } from '../services/api';
 import FanDeckOtpInput from '../components/FanDeckOtpInput';
@@ -26,8 +26,6 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
 
   // Account Password Change State
   const [showPasswordForm, setShowPasswordForm] = useState(false);
-  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
-  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
@@ -247,17 +245,9 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     setPasswordError('');
     setPasswordSuccess('');
 
-    if (hasPasswordState && !currentPasswordInput) {
-      setPasswordError('Please enter your current password.');
-      return;
-    }
-
     setPasswordSaving(true);
     try {
-      const res = await profileAPI.requestPasswordChangeLink(
-        hasPasswordState ? { currentPassword: currentPasswordInput } : {}
-      );
-      setCurrentPasswordInput('');
+      const res = await profileAPI.requestPasswordChangeLink({});
       setPasswordSuccess(
         res.data?.message ||
           'Confirmation link sent to your registered email! Click the link in your inbox within 15 minutes to set your new password.'
@@ -859,31 +849,8 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                   )}
 
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    For maximum security, we&apos;ll send a single-use, 15-minute confirmation link to your registered email (<span className="font-bold text-slate-800">{email}</span>). Click that link to set your new password.
+                    For maximum security, we&apos;ll send a single-use, 15-minute confirmation link to your registered email (<span className="font-bold text-slate-800">{email}</span>). Click that link to set your new password — works for both Google Sign-In and password accounts.
                   </p>
-
-                  {hasPasswordState && (
-                    <div className="max-w-sm">
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Current Password</label>
-                      <div className="relative">
-                        <input
-                          type={showCurrentPwd ? 'text' : 'password'}
-                          value={currentPasswordInput}
-                          onChange={(e) => setCurrentPasswordInput(e.target.value)}
-                          placeholder="Enter current password"
-                          className="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#1E56E3] focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowCurrentPwd((prev) => !prev)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                          aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
-                        >
-                          {showCurrentPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-                  )}
 
                   <div className="flex items-center justify-end gap-2">
                     <button
