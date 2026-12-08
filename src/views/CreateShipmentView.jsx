@@ -1950,29 +1950,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                 </label>
               </div>
             </>
-          ) : (
-            /* Reverse Mode: Doorstep Quality Check Card */
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/90 flex items-center justify-between shadow-2xs">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#1E56E3] text-white flex items-center justify-center font-bold shrink-0 shadow-xs">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-xs sm:text-sm font-black text-blue-950">
-                      Doorstep QC &amp; Verification Protocol Included
-                    </p>
-                    <span className="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full border border-blue-200">
-                      Verified Return
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-blue-800 mt-0.5 leading-relaxed">
-                    Pickup courier executive will inspect the returned item at customer's doorstep, verify serial / seal integrity, and package it inside a tamper-evident flyer before dispatching to your seller warehouse.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          ) : null}
 
           <button
             type="submit"
