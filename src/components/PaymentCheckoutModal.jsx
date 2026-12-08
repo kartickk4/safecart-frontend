@@ -339,9 +339,6 @@ export default function PaymentCheckoutModal({
                     <div className="min-w-0">
                       <div className="text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-1.5">
                         <span>UPI</span>
-                        <span className="text-[10px] font-semibold bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded">
-                          PhonePe
-                        </span>
                       </div>
                       <p className="text-[11px] text-slate-500 truncate">
                         PhonePe, Google Pay, Paytm, BHIM &amp; QR
