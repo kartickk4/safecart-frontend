@@ -16,6 +16,7 @@ const ReturnOrdersView = lazyWithRetry(() => import('./views/ReturnOrdersView'))
 const PublicTrackingView = lazyWithRetry(() => import('./views/PublicTrackingView'));
 const AIAgentView = lazyWithRetry(() => import('./views/AIAgentView'));
 const PhotoReviewResponseView = lazyWithRetry(() => import('./views/PhotoReviewResponseView'));
+const ConfirmPasswordChangeView = lazyWithRetry(() => import('./views/ConfirmPasswordChangeView'));
 const ReferralView = lazyWithRetry(() => import('./views/ReferralView'));
 const PublicQrConfirmView = lazyWithRetry(() => import('./views/PublicQrConfirmView'));
 const AdminView = lazyWithRetry(() => import('./views/AdminView'));
@@ -874,6 +875,25 @@ export default function App() {
   const publicPayShipmentId = getPayShipmentId();
   const publicTrackParams = getPublicTrackParams();
   const qrConfirmToken = getQrConfirmToken();
+  const passwordChangeToken =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('action') === 'confirm-password-change'
+      ? new URLSearchParams(window.location.search).get('token')
+      : null;
+
+  if (passwordChangeToken) {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <ConfirmPasswordChangeView
+          token={passwordChangeToken}
+          onDone={() => {
+            window.history.replaceState({}, '', '/');
+            window.location.reload();
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   // Render public photo review response page (no login needed)
   if (photoReviewParams) {
