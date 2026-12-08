@@ -32,9 +32,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [hasPasswordState, setHasPasswordState] = useState(
-    user?.hasPassword !== undefined
-      ? Boolean(user.hasPassword)
-      : Boolean(!user?.googleId && user?.authProvider !== 'google' && user?.authProvider !== 'phone_otp')
+    Boolean(user?.hasPassword)
   );
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
