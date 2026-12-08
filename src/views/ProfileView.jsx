@@ -11,10 +11,18 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
   
-  // Email and Phone inline editing states
-  const [isEditingEmail, setIsEditingEmail] = useState(false);
-  const [newEmail, setNewEmail] = useState(user?.email || '');
-  const [emailSaving, setEmailSaving] = useState(false);
+  // Dual-OTP Email Update Modal State (Old Email OTP -> New Email OTP)
+  const [showEmailChangeModal, setShowEmailChangeModal] = useState(false);
+  const [emailChangeStep, setEmailChangeStep] = useState(1); // 1 = old email verify, 2 = new email verify
+  const [oldEmailOtp, setOldEmailOtp] = useState('');
+  const [newEmailInput, setNewEmailInput] = useState('');
+  const [newEmailOtp, setNewEmailOtp] = useState('');
+  const [newEmailOtpSent, setNewEmailOtpSent] = useState(false);
+  const [emailChangeLoading, setEmailChangeLoading] = useState(false);
+  const [emailChangeError, setEmailChangeError] = useState('');
+  const [emailChangeSuccess, setEmailChangeSuccess] = useState('');
+  const [emailResendTimer, setEmailResendTimer] = useState(0);
+  const [oldEmailToken, setOldEmailToken] = useState('');
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [newPhone, setNewPhone] = useState(user?.phone || '');
@@ -220,7 +228,6 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
         setFullName(user.fullName || '');
         setEmail(user.email || '');
         setPhone(user.phone || '');
-        setNewEmail(user.email || '');
         setNewPhone(user.phone || '');
         setAddressData({
           street: user.pickupAddress?.street || user.address || '',
@@ -241,31 +248,128 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     }
   }, [user]);
 
-  const handleSaveEmail = async () => {
-    const trimmed = newEmail.trim().toLowerCase();
-    if (!trimmed || !trimmed.includes('@')) {
-      setIsError(true);
-      setMsg('Please provide a valid email address.');
+  const startEmailResendTimer = () => {
+    setEmailResendTimer(60);
+    const interval = setInterval(() => {
+      setEmailResendTimer((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  const isPlaceholderEmail = (val) => {
+    const lower = String(val || '').toLowerCase().trim();
+    return lower.endsWith('@securekaro-otp.in') || lower.endsWith('@safecart-otp.in') || lower.includes('-otp.in');
+  };
+
+  const sendOldEmailOtp = async () => {
+    setEmailChangeLoading(true);
+    setEmailChangeError('');
+    setEmailChangeSuccess('');
+    setOldEmailOtp('');
+    try {
+      const res = await profileAPI.sendEmailOtp(email, true);
+      setEmailChangeSuccess(res.data?.message || `Verification OTP sent to ${email}`);
+      startEmailResendTimer();
+    } catch (err) {
+      setEmailChangeError(err.response?.data?.error || 'Failed to send verification OTP to current email.');
+    } finally {
+      setEmailChangeLoading(false);
+    }
+  };
+
+  const openEmailChangeModal = () => {
+    const hasVerifiedRealEmail = Boolean(email && user?.isEmailVerified && !isPlaceholderEmail(email));
+    setOldEmailOtp('');
+    setNewEmailInput(!hasVerifiedRealEmail && email && !isPlaceholderEmail(email) ? email : '');
+    setNewEmailOtp('');
+    setNewEmailOtpSent(false);
+    setEmailChangeError('');
+    setEmailChangeSuccess('');
+    setOldEmailToken('');
+    setEmailChangeStep(hasVerifiedRealEmail ? 1 : 2);
+    setShowEmailChangeModal(true);
+    if (hasVerifiedRealEmail) {
+      sendOldEmailOtp();
+    }
+  };
+
+  const handleVerifyOldEmailOtp = async (e, otpOverride = null) => {
+    if (e) e.preventDefault();
+    const code = (otpOverride ?? oldEmailOtp).trim();
+    if (code.length < 4) {
+      setEmailChangeError('Please enter the 6-digit OTP sent to your current email.');
       return;
     }
-    setEmailSaving(true);
-    setMsg('');
-    setIsError(false);
+    setEmailChangeLoading(true);
+    setEmailChangeError('');
     try {
-      const res = await profileAPI.updateProfile({ email: trimmed });
+      const res = await profileAPI.verifyEmailOtp(email, code, true);
+      if (res.data?.oldEmailToken) {
+        setOldEmailToken(res.data.oldEmailToken);
+      }
+      setEmailChangeSuccess(res.data?.message || 'Current email verified! Now enter and verify your new email.');
+      setEmailChangeStep(2);
+      setEmailResendTimer(0);
+    } catch (err) {
+      setEmailChangeError(err.response?.data?.error || 'Invalid or expired OTP.');
+    } finally {
+      setEmailChangeLoading(false);
+    }
+  };
+
+  const handleSendNewEmailOtp = async () => {
+    const trimmed = newEmailInput.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailChangeError('Please enter a valid email address.');
+      return;
+    }
+    setEmailChangeLoading(true);
+    setEmailChangeError('');
+    setEmailChangeSuccess('');
+    setNewEmailOtp('');
+    try {
+      const res = await profileAPI.sendEmailOtp(trimmed, false);
+      setNewEmailOtpSent(true);
+      setEmailChangeSuccess(res.data?.message || `Verification OTP sent to ${trimmed}`);
+      startEmailResendTimer();
+    } catch (err) {
+      setEmailChangeError(err.response?.data?.error || 'Failed to send OTP to new email.');
+    } finally {
+      setEmailChangeLoading(false);
+    }
+  };
+
+  const handleVerifyNewEmailOtp = async (e, otpOverride = null) => {
+    if (e) e.preventDefault();
+    const trimmed = newEmailInput.trim().toLowerCase();
+    const code = (otpOverride ?? newEmailOtp).trim();
+    if (code.length < 4) {
+      setEmailChangeError('Please enter the 6-digit OTP sent to your new email.');
+      return;
+    }
+    setEmailChangeLoading(true);
+    setEmailChangeError('');
+    try {
+      const res = await profileAPI.verifyEmailOtp(trimmed, code, false, oldEmailToken);
       if (res.data?.accessToken) {
         localStorage.setItem('securekaro_token', res.data.accessToken);
       }
-      setEmail(trimmed);
-      setIsEditingEmail(false);
+      setEmail(res.data?.email || trimmed);
+      setShowEmailChangeModal(false);
       setIsError(false);
-      setMsg('Email address updated successfully!');
-      if (onUpdateUser) onUpdateUser(res.data);
+      setMsg(res.data?.message || 'Email address verified and updated successfully!');
+      if (onUpdateUser && res.data?.user) {
+        onUpdateUser({ ...res.data.user, accessToken: res.data.accessToken });
+      }
     } catch (err) {
-      setIsError(true);
-      setMsg(err.response?.data?.error || 'Failed to update email address.');
+      setEmailChangeError(err.response?.data?.error || 'Invalid or expired OTP.');
     } finally {
-      setEmailSaving(false);
+      setEmailChangeLoading(false);
     }
   };
 
@@ -617,59 +721,21 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                     </span>
                   )}
                 </div>
-                {!isEditingEmail ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewEmail(email && email.includes('-otp.in') ? '' : email);
-                      setIsEditingEmail(true);
-                    }}
-                    className="text-[11px] font-bold text-[#1E56E3] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Edit3 className="w-3 h-3" />
-                    <span>{email && email.includes('-otp.in') ? 'Add Real Email' : 'Edit'}</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={emailSaving}
-                      onClick={handleSaveEmail}
-                      className="text-[10px] font-extrabold text-white bg-blue-600 hover:bg-blue-700 px-2 py-0.5 rounded-md transition inline-flex items-center gap-1 cursor-pointer shadow-2xs"
-                    >
-                      {emailSaving ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-                      <span>Save</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={emailSaving}
-                      onClick={() => {
-                        setNewEmail(email);
-                        setIsEditingEmail(false);
-                      }}
-                      className="text-[10px] font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={openEmailChangeModal}
+                  className="text-[11px] font-bold text-[#1E56E3] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>{email && email.includes('-otp.in') ? 'Add & Verify Email' : user?.isEmailVerified ? 'Change (Verify)' : 'Verify / Change'}</span>
+                </button>
               </div>
-              {isEditingEmail ? (
-                <input
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="Enter new email address"
-                  className="w-full px-4 py-2.5 bg-white border-2 border-blue-500 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                />
-              ) : (
-                <input
-                  type="email"
-                  disabled
-                  value={email}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-medium cursor-not-allowed"
-                />
-              )}
+              <input
+                type="email"
+                disabled
+                value={email}
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-medium cursor-not-allowed"
+              />
             </div>
 
             <div>
@@ -1473,6 +1539,194 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                     >
                       {phoneChangeLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       <span>Verify & Update Mobile Number</span>
+                    </button>
+                  </div>
+                )}
+              </form>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {showEmailChangeModal && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto select-none"
+          onClick={() => setShowEmailChangeModal(false)}
+        >
+          <div
+            className="bg-white p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200 relative my-auto max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowEmailChangeModal(false)}
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition cursor-pointer"
+              title="Close modal"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#1E56E3] flex items-center justify-center mx-auto font-bold shadow-sm">
+              <Mail className="w-6 h-6" />
+            </div>
+
+            <div className="text-center space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-wider mb-1">
+                {emailChangeStep === 1 ? 'Step 1 of 2 · Verify Current Email' : 'Verify New Email via OTP'}
+              </div>
+              <h3 className="font-extrabold text-slate-900 text-lg">
+                {emailChangeStep === 1 ? 'Verify Current Email Address' : 'Enter & Verify New Email'}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {emailChangeStep === 1
+                  ? `For your security, enter the 6-digit OTP code sent to your current registered email (${email}).`
+                  : 'Enter your new email address and verify it with a 6-digit Email OTP before updating your account.'}
+              </p>
+            </div>
+
+            {emailChangeError && (
+              <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold text-center border border-rose-200 flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{emailChangeError}</span>
+              </div>
+            )}
+            {emailChangeSuccess && (
+              <div className="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold text-center border border-emerald-200 flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{emailChangeSuccess}</span>
+              </div>
+            )}
+
+            {emailChangeStep === 1 && (
+              <form onSubmit={handleVerifyOldEmailOtp} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 text-center mb-1">
+                    Enter 6-Digit OTP Sent to Current Email
+                  </label>
+                  <FanDeckOtpInput
+                    length={6}
+                    value={oldEmailOtp}
+                    onChange={(val) => {
+                      setOldEmailOtp(val);
+                      if (emailChangeError) setEmailChangeError('');
+                    }}
+                    onComplete={(val) => {
+                      if (!emailChangeLoading && val.length === 6) {
+                        handleVerifyOldEmailOtp(null, val);
+                      }
+                    }}
+                    status={emailChangeLoading ? 'verifying' : emailChangeError ? 'error' : 'idle'}
+                    disabled={emailChangeLoading}
+                    autoFocus
+                  />
+                </div>
+
+                <div className="flex items-center justify-between text-xs px-1">
+                  <span className="text-slate-500">Didn&apos;t receive code?</span>
+                  <button
+                    type="button"
+                    disabled={emailChangeLoading || emailResendTimer > 0}
+                    onClick={sendOldEmailOtp}
+                    className={`font-bold transition ${emailResendTimer > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#1E56E3] hover:underline cursor-pointer'}`}
+                  >
+                    {emailResendTimer > 0 ? `Resend in ${emailResendTimer}s` : 'Resend OTP'}
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={emailChangeLoading || oldEmailOtp.length < 4}
+                  className="w-full py-3 bg-[#1E56E3] hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-xl font-bold text-xs shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {emailChangeLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  <span>Verify Current Email &amp; Continue →</span>
+                </button>
+              </form>
+            )}
+
+            {emailChangeStep === 2 && (
+              <form onSubmit={handleVerifyNewEmailOtp} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">New Email Address</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="email"
+                      value={newEmailInput}
+                      onChange={(e) => {
+                        setNewEmailInput(e.target.value);
+                        if (emailChangeError) setEmailChangeError('');
+                      }}
+                      placeholder="name@company.com"
+                      disabled={newEmailOtpSent}
+                      className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-[#1E56E3] focus:outline-none disabled:opacity-60"
+                    />
+                    {!newEmailOtpSent ? (
+                      <button
+                        type="button"
+                        disabled={emailChangeLoading || !newEmailInput.includes('@')}
+                        onClick={handleSendNewEmailOtp}
+                        className="px-4 py-2.5 bg-[#1E56E3] hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-xl font-bold text-xs transition shrink-0 cursor-pointer flex items-center gap-1"
+                      >
+                        {emailChangeLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                        <span>Send OTP</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => { setNewEmailOtpSent(false); setNewEmailOtp(''); }}
+                        className="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition shrink-0 cursor-pointer"
+                      >
+                        Change
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {newEmailOtpSent && (
+                  <div className="space-y-4 pt-2 border-t border-slate-100 animate-in fade-in duration-200">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 text-center mb-1">
+                        Enter 6-Digit OTP Sent to {newEmailInput}
+                      </label>
+                      <FanDeckOtpInput
+                        length={6}
+                        value={newEmailOtp}
+                        onChange={(val) => {
+                          setNewEmailOtp(val);
+                          if (emailChangeError) setEmailChangeError('');
+                        }}
+                        onComplete={(val) => {
+                          if (!emailChangeLoading && val.length === 6) {
+                            handleVerifyNewEmailOtp(null, val);
+                          }
+                        }}
+                        status={emailChangeLoading ? 'verifying' : emailChangeError ? 'error' : 'idle'}
+                        disabled={emailChangeLoading}
+                        autoFocus
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs px-1">
+                      <span className="text-slate-500">Didn&apos;t receive code?</span>
+                      <button
+                        type="button"
+                        disabled={emailChangeLoading || emailResendTimer > 0}
+                        onClick={handleSendNewEmailOtp}
+                        className={`font-bold transition ${emailResendTimer > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-[#1E56E3] hover:underline cursor-pointer'}`}
+                      >
+                        {emailResendTimer > 0 ? `Resend in ${emailResendTimer}s` : 'Resend OTP'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={emailChangeLoading || newEmailOtp.length < 4}
+                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-xl font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      {emailChangeLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                      <span>Verify &amp; Update Email</span>
                     </button>
                   </div>
                 )}
