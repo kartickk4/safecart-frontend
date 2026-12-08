@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, UserCheck } from 'lucide-react';
+import { User, Building, ShieldCheck, Mail, Phone, Save, CheckCircle2, RefreshCw, Truck, ShoppingBag, ArrowLeftRight, MapPin, Edit3, AlertCircle, AlertTriangle, Send, Trash2, LogOut, X, Download, Cookie, UserCheck, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 import { profileAPI, authAPI } from '../services/api';
 import FanDeckOtpInput from '../components/FanDeckOtpInput';
@@ -23,6 +23,20 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [emailChangeSuccess, setEmailChangeSuccess] = useState('');
   const [emailResendTimer, setEmailResendTimer] = useState(0);
   const [oldEmailToken, setOldEmailToken] = useState('');
+
+  // Account Password Change State
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [hasPasswordState, setHasPasswordState] = useState(
+    user?.hasPassword !== undefined ? Boolean(user.hasPassword) : Boolean(!user?.googleId)
+  );
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [newPhone, setNewPhone] = useState(user?.phone || '');
@@ -229,6 +243,9 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
         setEmail(user.email || '');
         setPhone(user.phone || '');
         setNewPhone(user.phone || '');
+        if (user.hasPassword !== undefined) {
+          setHasPasswordState(Boolean(user.hasPassword));
+        }
         setAddressData({
           street: user.pickupAddress?.street || user.address || '',
           city: user.pickupAddress?.city || user.city || '',
@@ -247,6 +264,50 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       return () => clearTimeout(timer);
     }
   }, [user]);
+
+  const handleChangePassword = async (e) => {
+    if (e) e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    if (hasPasswordState && !currentPasswordInput) {
+      setPasswordError('Please enter your current password.');
+      return;
+    }
+    if (!newPasswordInput || newPasswordInput.length < 6) {
+      setPasswordError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (newPasswordInput !== confirmPasswordInput) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+    if (hasPasswordState && currentPasswordInput === newPasswordInput) {
+      setPasswordError('New password must be different from your current password.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      const res = await profileAPI.changePassword({
+        ...(hasPasswordState ? { currentPassword: currentPasswordInput } : {}),
+        newPassword: newPasswordInput,
+      });
+      if (res.data?.accessToken) {
+        localStorage.setItem('securekaro_token', res.data.accessToken);
+      }
+      setHasPasswordState(true);
+      setCurrentPasswordInput('');
+      setNewPasswordInput('');
+      setConfirmPasswordInput('');
+      setPasswordSuccess(res.data?.message || 'Password updated successfully!');
+      setTimeout(() => setShowPasswordForm(false), 1200);
+    } catch (err) {
+      setPasswordError(err.response?.data?.error || 'Failed to update password. Please try again.');
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
 
   const startEmailResendTimer = () => {
     setEmailResendTimer(60);
@@ -774,6 +835,139 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                 value={phone || 'No phone set'}
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-bold cursor-not-allowed font-mono"
               />
+            </div>
+
+            {/* Account Password Security Section */}
+            <div className="md:col-span-2 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1E56E3] border border-blue-200/80 flex items-center justify-center shrink-0">
+                    <KeyRound className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-extrabold text-slate-900">Account Password</h4>
+                    <p className="text-[11px] text-slate-500">
+                      {hasPasswordState
+                        ? 'Update your login password anytime to keep your account secure.'
+                        : 'Set a login password so you can also sign in with your email and password.'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPasswordForm((prev) => !prev);
+                    setPasswordError('');
+                    setPasswordSuccess('');
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#1E56E3] border border-blue-200 text-xs font-bold shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>{showPasswordForm ? 'Close' : hasPasswordState ? 'Change Password' : 'Set Password'}</span>
+                </button>
+              </div>
+
+              {passwordSuccess && !showPasswordForm && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{passwordSuccess}</span>
+                </div>
+              )}
+
+              {showPasswordForm && (
+                <form onSubmit={handleChangePassword} className="pt-3 border-t border-slate-200/80 space-y-3">
+                  {passwordError && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{passwordError}</span>
+                    </div>
+                  )}
+                  {passwordSuccess && (
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{passwordSuccess}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {hasPasswordState && (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">Current Password</label>
+                        <div className="relative">
+                          <input
+                            type={showCurrentPwd ? 'text' : 'password'}
+                            value={currentPasswordInput}
+                            onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                            placeholder="Enter current password"
+                            className="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#1E56E3] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowCurrentPwd((prev) => !prev)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                            aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
+                          >
+                            {showCurrentPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">New Password</label>
+                      <div className="relative">
+                        <input
+                          type={showNewPwd ? 'text' : 'password'}
+                          value={newPasswordInput}
+                          onChange={(e) => setNewPasswordInput(e.target.value)}
+                          placeholder="Min. 6 characters"
+                          className="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#1E56E3] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPwd((prev) => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          aria-label={showNewPwd ? 'Hide new password' : 'Show new password'}
+                        >
+                          {showNewPwd ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">Confirm New Password</label>
+                      <input
+                        type={showNewPwd ? 'text' : 'password'}
+                        value={confirmPasswordInput}
+                        onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                        placeholder="Re-enter new password"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#1E56E3] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPasswordForm(false);
+                        setPasswordError('');
+                      }}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={passwordSaving}
+                      className="px-4 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] disabled:bg-slate-300 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {passwordSaving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                      <span>{hasPasswordState ? 'Update Password' : 'Set Password'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
             <div className="md:col-span-2 space-y-3 pt-2">

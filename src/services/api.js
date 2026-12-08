@@ -306,6 +306,7 @@ export const profileAPI = {
   verifyPhoneOtp: (phone, otp, isOldPhoneStep = false, oldPhoneToken = null) => api.post('/profile/verify-phone-otp', { phone, otp, isOldPhoneStep, ...(oldPhoneToken ? { oldPhoneToken } : {}) }),
   sendEmailOtp: (email, isOldEmailStep = false) => api.post('/profile/send-email-otp', { email, isOldEmailStep }),
   verifyEmailOtp: (email, otp, isOldEmailStep = false, oldEmailToken = null) => api.post('/profile/verify-email-otp', { email, otp, isOldEmailStep, ...(oldEmailToken ? { oldEmailToken } : {}) }),
+  changePassword: (payload) => api.put('/profile/change-password', payload),
   exportData: () => api.get('/profile/export'),
   deleteAccount: (reason) => api.delete('/profile/account', { data: { reason } }),
   getKycStatus: () => api.get('/profile/kyc/status'),
