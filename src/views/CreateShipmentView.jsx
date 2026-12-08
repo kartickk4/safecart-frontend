@@ -207,7 +207,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
     return list;
   }, [carrierQuotes, carrierTab, carrierSearch, carrierSort, onlyCloseToWeight, parcelWeight]);
 
-  const [paymentMode, setPaymentMode] = useState('prepaid');
+  const [paymentMode, setPaymentMode] = useState('');
   const [codSettlementOption, setCodSettlementOption] = useState('deduct_from_cod'); // 'deduct_from_cod' (₹0 upfront) | 'pay_upfront' // 'prepaid' (Paid in Advance) | 'cod' (Cash on Delivery)
   const [returnAllowed, setReturnAllowed] = useState(true);
   const isNonEcommerce = user?.platformType !== 'ecommerce';
@@ -504,6 +504,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
       setError(`Parcel Weight Error: ${wtVal.error}`);
       return;
     }
+    if (shipmentType !== 'reverse' && !paymentMode) {
+      setError('Please select a Payment Mode (Prepaid or Cash on Delivery) before booking.');
+      setIsPaymentDropdownOpen(true);
+      return;
+    }
 
     setShowCarrierModal(true);
     setError('');
@@ -722,6 +727,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
       setError(`Parcel Weight Error: ${wtVal.error}`);
       return;
     }
+    if (shipmentType !== 'reverse' && !paymentMode) {
+      setError('Please select a Payment Mode (Prepaid or Cash on Delivery) before booking.');
+      setIsPaymentDropdownOpen(true);
+      return;
+    }
 
     // If user selected 'auto' (Auto-Select Cheapest Courier), show preview modal with lowest rate details first!
     if (carrierSlug === 'auto' && !userConfirmedCourier) {
@@ -826,10 +836,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                 type="button"
                 onClick={() => {
                   setShipmentType('forward');
+                  setPaymentMode('');
                   setSelectedQuote(null);
                   setCarrierQuotes([]);
                   if (senderPincode && receiverPincode && receiverPincode.length === 6) {
-                    fetchQuotesForRoute(carrierSlug, paymentMode, 'forward');
+                    fetchQuotesForRoute(carrierSlug, 'prepaid', 'forward');
                   }
                 }}
                 className={`flex-1 py-3 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
@@ -1553,30 +1564,54 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     type="button"
                     onClick={() => setIsPaymentDropdownOpen(prev => !prev)}
                     className={`w-full p-3.5 text-left transition-colors flex items-center justify-between gap-3 cursor-pointer ${
-                      paymentMode === 'cod' ? 'bg-amber-50/60 hover:bg-amber-50/90' : 'bg-blue-50/60 hover:bg-blue-50/90'
+                      paymentMode === 'cod'
+                        ? 'bg-amber-50/60 hover:bg-amber-50/90'
+                        : paymentMode === 'prepaid'
+                        ? 'bg-blue-50/60 hover:bg-blue-50/90'
+                        : 'bg-slate-50/80 hover:bg-slate-100/80'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-xs ${
-                        paymentMode === 'cod' ? 'bg-amber-100' : 'bg-blue-100'
+                        paymentMode === 'cod'
+                          ? 'bg-amber-100'
+                          : paymentMode === 'prepaid'
+                          ? 'bg-blue-100'
+                          : 'bg-slate-200/70'
                       }`}>
                         {paymentMode === 'cod' ? '🚚' : '💳'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className={`text-xs sm:text-sm font-extrabold ${paymentMode === 'cod' ? 'text-amber-800' : 'text-[#1E56E3]'}`}>
-                            {paymentMode === 'cod' ? 'Cash on Delivery (COD)' : 'Prepaid (Paid in Advance)'}
+                          <p className={`text-xs sm:text-sm font-extrabold ${
+                            paymentMode === 'cod'
+                              ? 'text-amber-800'
+                              : paymentMode === 'prepaid'
+                              ? 'text-[#1E56E3]'
+                              : 'text-slate-800'
+                          }`}>
+                            {paymentMode === 'cod'
+                              ? 'Cash on Delivery (COD)'
+                              : paymentMode === 'prepaid'
+                              ? 'Prepaid (Paid in Advance)'
+                              : 'Select Payment Mode'}
                           </p>
                           <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                            paymentMode === 'cod' ? 'bg-amber-200/80 text-amber-900' : 'bg-blue-200/80 text-blue-900'
+                            paymentMode === 'cod'
+                              ? 'bg-amber-200/80 text-amber-900'
+                              : paymentMode === 'prepaid'
+                              ? 'bg-blue-200/80 text-blue-900'
+                              : 'bg-slate-200 text-slate-700'
                           }`}>
-                            Active
+                            {paymentMode ? 'Active' : 'Required'}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
                           {paymentMode === 'cod'
                             ? `Courier collects ${amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'cash'} at delivery • ${codSettlementOption === 'deduct_from_cod' ? 'Deduct fee from settlement (₹0 upfront)' : 'Pay fee now (Wallet/UPI)'}`
-                            : 'Buyer paid you directly • ₹0 collected at delivery • Freight fee deducted from wallet'}
+                            : paymentMode === 'prepaid'
+                            ? 'Buyer paid you directly • ₹0 collected at delivery • Freight fee deducted from wallet'
+                            : 'Choose Prepaid (Paid in Advance) or Cash on Delivery (COD)'}
                         </p>
                       </div>
                     </div>
