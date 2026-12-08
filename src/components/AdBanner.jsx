@@ -239,11 +239,34 @@ const RETURN_OPTIONS_OVERVIEW = [
   },
 ];
 
+const LAST_BANNER_KEY = 'securekaro_last_ad_banner_index';
+
+const getNextInitialBannerIndex = () => {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.localStorage.getItem(LAST_BANNER_KEY);
+    const parsed = raw !== null ? parseInt(raw, 10) : -1;
+    const nextIdx = Number.isFinite(parsed) && parsed >= 0 ? (parsed + 1) % PROMO_SLIDES.length : 0;
+    window.localStorage.setItem(LAST_BANNER_KEY, String(nextIdx));
+    return nextIdx;
+  } catch {
+    return 0;
+  }
+};
+
 export default function AdBanner({ onBookNow, onNavigateTrack }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(getNextInitialBannerIndex);
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
   const [showReturnInfo, setShowReturnInfo] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LAST_BANNER_KEY, String(activeIndex));
+    } catch {
+      // ignore storage errors
+    }
+  }, [activeIndex]);
 
   const goToNext = () => {
     setDirection('next');
