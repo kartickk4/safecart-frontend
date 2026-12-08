@@ -764,11 +764,11 @@ export default function WalletModal({ user, onUpdateUser }) {
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
                         <AnimatedBalance value={displayUnwithdrawable} decimals={0} />
                     </div>
-                    <p className="text-[10px] text-blue-200/90 leading-tight">
-                      {isSupplier && dailyCashback
-                        ? `Next order (#${dailyCashback.nextOrderNumber} today): ₹${dailyCashback.nextOrderCashback} • Floor ₹${dailyCashback.floorAmount ?? 3} (resets midnight IST)`
-                        : `Bonus rewards earned (${activePipelineItems.length} reward${activePipelineItems.length === 1 ? '' : 's'})`}
-                    </p>
+                    {!isSupplier && (
+                      <p className="text-[10px] text-blue-200/90 leading-tight">
+                        {`Bonus rewards earned (${activePipelineItems.length} reward${activePipelineItems.length === 1 ? '' : 's'})`}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
