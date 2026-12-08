@@ -1165,6 +1165,47 @@ export default function App() {
           {currentTab !== 'ai-agent' && (
             <main className="flex-1 pb-28 md:pb-12 overflow-y-auto overflow-x-hidden w-full min-w-0">
               <PullToRefresh onRefresh={handlePullRefresh}>
+                {/* PERSISTENT PASSWORD SETUP REMINDER (Shown after first shipment until user sets a password) */}
+                {(() => {
+                  const needsPasswordSetup =
+                    user &&
+                    (user.hasPassword === false ||
+                      (user.hasPassword === undefined &&
+                        (user.authProvider === 'google' ||
+                          user.authProvider === 'phone_otp' ||
+                          (Boolean(user.googleId) && user.authProvider !== 'local'))));
+                  const hasShippedAtLeastOnce = Number(user?.totalShipments || user?.shipmentsCount || 0) >= 1;
+                  if (!needsPasswordSetup || !hasShippedAtLeastOnce || currentTab === 'profile' || currentTab === 'admin') {
+                    return null;
+                  }
+                  return (
+                    <div className="px-4 md:px-8 pt-3 max-w-7xl mx-auto w-full">
+                      <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-amber-50/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                        <div className="flex items-start sm:items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+                            <ShieldAlert className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-xs sm:text-[13px] font-extrabold text-amber-950">
+                              Protect your account — Set a login password
+                            </p>
+                            <p className="text-[11px] text-amber-800 font-medium">
+                              You&apos;ve started shipping on SecureKaro! Set a password via email verification to keep your account and wallet protected.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentTab('profile')}
+                          className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition shrink-0 cursor-pointer"
+                        >
+                          Set Password Now →
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* TOP AD BANNER (Fixed on Home / Dashboard only; non-removable) */}
                 {isSupplier && (currentTab === 'dashboard' || currentTab === 'home') && (
                   <div className="px-4 md:px-8 pt-3 pb-1 max-w-7xl mx-auto w-full">
