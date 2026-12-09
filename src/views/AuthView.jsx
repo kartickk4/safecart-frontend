@@ -1088,10 +1088,14 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-blue-200/60 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-blue-200/60 text-xs">
                   <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
                     <span className="text-[11px] text-slate-500 block">Demo Email</span>
-                    <span className="font-mono font-semibold text-slate-800">demo@securekaro.in</span>
+                    <span className="font-mono font-semibold text-slate-800 select-all">demo@securekaro.in</span>
+                  </div>
+                  <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
+                    <span className="text-[11px] text-slate-500 block">Demo Password</span>
+                    <span className="font-mono font-semibold text-slate-800 select-all">Demo@SecureKaro2026</span>
                   </div>
                   <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
                     <span className="text-[11px] text-slate-500 block">Account Role</span>
