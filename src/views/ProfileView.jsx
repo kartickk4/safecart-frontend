@@ -10,7 +10,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
-  
+
   // Dual-OTP Email Update Modal State (Old Email OTP -> New Email OTP)
   const [showEmailChangeModal, setShowEmailChangeModal] = useState(false);
   const [emailChangeStep, setEmailChangeStep] = useState(1); // 1 = old email verify, 2 = new email verify
@@ -51,7 +51,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   const [phoneChangeSuccess, setPhoneChangeSuccess] = useState('');
   const [phoneResendTimer, setPhoneResendTimer] = useState(0);
   const [oldPhoneToken, setOldPhoneToken] = useState('');
-  
+
   const [addressData, setAddressData] = useState({
     street: user?.pickupAddress?.street || user?.address || '',
     city: user?.pickupAddress?.city || user?.city || '',
@@ -260,7 +260,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       setCurrentPasswordInput('');
       setPasswordSuccess(
         res.data?.message ||
-          'Confirmation link sent to your registered email! Click the link in your inbox within 15 minutes to set your new password.'
+        'Confirmation link sent to your registered email! Click the link in your inbox within 15 minutes to set your new password.'
       );
       setShowPasswordForm(false);
     } catch (err) {
@@ -395,7 +395,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     }
   };
 
-    const startPhoneResendTimer = () => {
+  const startPhoneResendTimer = () => {
     setPhoneResendTimer(60);
     const interval = setInterval(() => {
       setPhoneResendTimer((prev) => {
@@ -549,6 +549,9 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
     try {
       const res = await profileAPI.getProfile();
       if (res.data) {
+        if (res.data.hasPassword !== undefined) {
+          setHasPasswordState(Boolean(res.data.hasPassword));
+        }
         if (onUpdateUser) onUpdateUser(res.data);
       }
     } catch (err) {
@@ -684,9 +687,9 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       // Verification passed!
       if (securityAction === 'phone') {
         const phoneToSave = targetPhone.trim();
-        const res = await profileAPI.updateProfile({ 
-          phone: phoneToSave, 
-          isPhoneVerified: true 
+        const res = await profileAPI.updateProfile({
+          phone: phoneToSave,
+          isPhoneVerified: true
         });
         setPhone(phoneToSave);
         setNewPhone(phoneToSave);
@@ -844,7 +847,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
               )}
 
               {showPasswordForm && (
-                <form onSubmit={handleRequestPasswordChangeLink} className="pt-3 border-t border-slate-200/80 space-y-3">
+                <div className="pt-3 border-t border-slate-200/80 space-y-3">
                   {passwordError && (
                     <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0" />
@@ -870,6 +873,12 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                           type={showCurrentPwd ? 'text' : 'password'}
                           value={currentPasswordInput}
                           onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleRequestPasswordChangeLink();
+                            }
+                          }}
                           placeholder="Enter current password"
                           className="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:border-[#1E56E3] focus:outline-none"
                         />
@@ -897,7 +906,8 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                       Cancel
                     </button>
                     <button
-                      type="submit"
+                      type="button"
+                      onClick={handleRequestPasswordChangeLink}
                       disabled={passwordSaving}
                       className="px-4 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] disabled:bg-slate-300 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
                     >
@@ -905,7 +915,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                       <span>Send Confirmation Link to Email</span>
                     </button>
                   </div>
-                </form>
+                </div>
               )}
             </div>
 
@@ -919,13 +929,12 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {/* Supplier Role Card */}
-                <div 
+                <div
                   onClick={() => onSwitchRole && onSwitchRole('Supplier')}
-                  className={`p-4 rounded-2xl border-2 transition cursor-pointer relative flex flex-col justify-between ${
-                    isSupplier 
-                      ? 'border-[#1E56E3] bg-blue-50/50 shadow-sm' 
-                      : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50'
-                  }`}
+                  className={`p-4 rounded-2xl border-2 transition cursor-pointer relative flex flex-col justify-between ${isSupplier
+                    ? 'border-[#1E56E3] bg-blue-50/50 shadow-sm'
+                    : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2.5">
@@ -956,13 +965,12 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                 </div>
 
                 {/* Receiver Role Card */}
-                <div 
+                <div
                   onClick={() => onSwitchRole && onSwitchRole('Receiver')}
-                  className={`p-4 rounded-2xl border-2 transition cursor-pointer relative flex flex-col justify-between ${
-                    !isSupplier 
-                      ? 'border-emerald-500 bg-emerald-50/50 shadow-sm' 
-                      : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50'
-                  }`}
+                  className={`p-4 rounded-2xl border-2 transition cursor-pointer relative flex flex-col justify-between ${!isSupplier
+                    ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
+                    : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2.5">
@@ -1429,11 +1437,11 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       {/* ── UNIFIED SECURITY VERIFICATION MODAL ── */}
       {/* ── DUAL-OTP PHONE NUMBER CHANGE MODAL ── */}
       {showPhoneChangeModal && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           className="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto select-none"
           onClick={() => setShowPhoneChangeModal(false)}
         >
-          <div 
+          <div
             className="bg-white p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 relative my-auto max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1514,11 +1522,10 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                     type="button"
                     disabled={phoneResendTimer > 0 || phoneChangeLoading}
                     onClick={sendOldPhoneOtp}
-                    className={`font-bold transition cursor-pointer ${
-                      phoneResendTimer > 0 || phoneChangeLoading
-                        ? 'text-slate-300 cursor-not-allowed'
-                        : 'text-[#1E56E3] hover:underline'
-                    }`}
+                    className={`font-bold transition cursor-pointer ${phoneResendTimer > 0 || phoneChangeLoading
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-[#1E56E3] hover:underline'
+                      }`}
                   >
                     Resend Code
                   </button>
@@ -1611,11 +1618,10 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                         type="button"
                         disabled={phoneResendTimer > 0 || phoneChangeLoading}
                         onClick={handleSendNewPhoneOtp}
-                        className={`font-bold transition cursor-pointer ${
-                          phoneResendTimer > 0 || phoneChangeLoading
-                            ? 'text-slate-300 cursor-not-allowed'
-                            : 'text-[#1E56E3] hover:underline'
-                        }`}
+                        className={`font-bold transition cursor-pointer ${phoneResendTimer > 0 || phoneChangeLoading
+                          ? 'text-slate-300 cursor-not-allowed'
+                          : 'text-[#1E56E3] hover:underline'
+                          }`}
                       >
                         Resend OTP
                       </button>
@@ -1827,11 +1833,11 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
       )}
 
       {showSecurityModal && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto select-none"
           onClick={() => setShowSecurityModal(false)}
         >
-          <div 
+          <div
             className="bg-white p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200 relative my-auto max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1870,11 +1876,10 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                   setSecurityError('');
                   handleSendSecurityOtp('phone');
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  securityMethod === 'phone'
-                    ? 'bg-white text-[#1E56E3] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${securityMethod === 'phone'
+                  ? 'bg-white text-[#1E56E3] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Mobile SMS</span>
@@ -1888,11 +1893,10 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                   setSecurityError('');
                   handleSendSecurityOtp('email');
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  securityMethod === 'email'
-                    ? 'bg-white text-[#1E56E3] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${securityMethod === 'email'
+                  ? 'bg-white text-[#1E56E3] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Email Address</span>
@@ -1958,9 +1962,8 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                     setSecurityOtpInput('');
                     handleSendSecurityOtp();
                   }}
-                  className={`font-bold ${
-                    securityTimer > 0 ? 'text-slate-300 cursor-not-allowed' : 'text-[#1E56E3] hover:underline cursor-pointer'
-                  }`}
+                  className={`font-bold ${securityTimer > 0 ? 'text-slate-300 cursor-not-allowed' : 'text-[#1E56E3] hover:underline cursor-pointer'
+                    }`}
                 >
                   Resend OTP
                 </button>
