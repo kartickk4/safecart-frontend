@@ -291,7 +291,8 @@ export default function App() {
 
     // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /login or /dashboard),
     // but never overwrite an unknown URL when showing the 404 page
-    if (activeTab !== 'not-found') {
+    const isSpecialActionUrl = new URLSearchParams(window.location.search).get('action') === 'confirm-password-change';
+    if (activeTab !== 'not-found' && !isSpecialActionUrl) {
       const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
       const targetRoute = TAB_ROUTES[activeTab] || `/${activeTab}`;
       if (currentPath === '/' || currentPath !== targetRoute) {
@@ -875,11 +876,11 @@ export default function App() {
   const publicPayShipmentId = getPayShipmentId();
   const publicTrackParams = getPublicTrackParams();
   const qrConfirmToken = getQrConfirmToken();
-  const passwordChangeToken =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('action') === 'confirm-password-change'
-      ? new URLSearchParams(window.location.search).get('token')
-      : null;
+  const [passwordChangeToken, setPasswordChangeToken] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('action') === 'confirm-password-change' ? params.get('token') : null;
+  });
 
   if (passwordChangeToken) {
     return (
@@ -887,6 +888,7 @@ export default function App() {
         <ConfirmPasswordChangeView
           token={passwordChangeToken}
           onDone={() => {
+            setPasswordChangeToken(null);
             window.history.replaceState({}, '', '/');
             window.location.reload();
           }}
