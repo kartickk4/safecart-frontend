@@ -281,6 +281,7 @@ api.get = function (url, config) {
 
 export const authAPI = {
   login: (credentials, role) => api.post('/auth/login', typeof credentials === 'object' ? { ...credentials, role: credentials.role || role || 'Receiver' } : { email: credentials, password: role, role }),
+  demoLogin: () => api.post('/auth/demo-login'),
   signup: (userData) => api.post('/auth/signup', userData),
   sendOtp: (data, role) => api.post('/auth/send-otp', typeof data === 'object' ? { ...data, role: data.role || role || 'Receiver' } : { phone: data, role: role || 'Receiver' }),
   verifyOtp: (phone, code, role) => api.post('/auth/verify-otp', typeof phone === 'object' ? { ...phone, role: phone.role || role || 'Receiver' } : { phone, code, role: role || 'Receiver' }),
