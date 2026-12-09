@@ -11,7 +11,7 @@ import { auth, RecaptchaVerifier, googleProvider, signInWithPopup, GoogleAuthPro
 export default function AuthView({ initialMode = 'login', onModeChange, onAuthSuccess, onOpenPublicTrack }) {
   // Sign Up UI temporarily hidden — default to Sign In and offer Demo Account access
   const [isSignUp, setIsSignUp] = useState(false);
-  const [showDemoPanel, setShowDemoPanel] = useState(false);
+  const [showDemoPanel, setShowDemoPanel] = useState(true);
   const [demoLoading, setDemoLoading] = useState(false);
 
   useEffect(() => {
