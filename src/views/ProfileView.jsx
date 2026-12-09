@@ -560,7 +560,19 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
   };
 
   useEffect(() => {
-    fetchLatestProfile();
+    let active = true;
+    profileAPI.getProfile()
+      .then((res) => {
+        if (!active || !res.data) return;
+        if (res.data.hasPassword !== undefined) {
+          setHasPasswordState(Boolean(res.data.hasPassword));
+        }
+        if (onUpdateUser) onUpdateUser(res.data);
+      })
+      .catch((err) => {
+        console.warn('Failed to load profile:', err);
+      });
+    return () => { active = false; };
   }, []);
 
   const existingBankExists = !!(user?.bankDetails?.accountNumber);
