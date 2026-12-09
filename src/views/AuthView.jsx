@@ -9,17 +9,22 @@ import { auth, RecaptchaVerifier, googleProvider, signInWithPopup, GoogleAuthPro
 
 
 export default function AuthView({ initialMode = 'login', onModeChange, onAuthSuccess, onOpenPublicTrack }) {
-  // Sign Up UI temporarily hidden — default to Sign In and offer Demo Account access
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [showDemoPanel, setShowDemoPanel] = useState(true);
-  const [demoLoading, setDemoLoading] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(() => {
+    if (initialMode === 'register') return true;
+    if (typeof window === 'undefined') return false;
+    const path = window.location.pathname.toLowerCase();
+    return path.includes('register') || path.includes('signup');
+  });
 
   useEffect(() => {
-    if (isSignUp) {
+    if (initialMode === 'register' && !isSignUp) {
+      const timer = setTimeout(() => setIsSignUp(true), 0);
+      return () => clearTimeout(timer);
+    } else if (initialMode === 'login' && isSignUp) {
       const timer = setTimeout(() => setIsSignUp(false), 0);
       return () => clearTimeout(timer);
     }
-  }, [initialMode, isSignUp]);
+  }, [initialMode]);
   // Role is determined AFTER signup via the Role Identification Modal
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [roleModalStep, setRoleModalStep] = useState(1); // 1: who are you? 2: platform type? 3: pickup address?
@@ -1007,25 +1012,24 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               <button
                 type="button"
                 onClick={() => {
-                  setShowDemoPanel(false);
                   setIsSignUp(false);
                   setError('');
                   onModeChange?.('login');
                 }}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${!showDemoPanel ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${!isSignUp ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
               >
                 Sign In
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setShowDemoPanel(true);
-                  setIsSignUp(false);
+                  setIsSignUp(true);
                   setError('');
+                  onModeChange?.('register');
                 }}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${showDemoPanel ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
+                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${isSignUp ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
               >
-                Demo Account
+                Create Account
               </button>
             </div>
           </div>
@@ -1033,11 +1037,11 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           {/* Heading */}
           <div>
             <h2 className="text-2xl font-bold text-slate-900">
-              {showDemoPanel ? 'Access Demo Account' : 'Welcome back'}
+              {isSignUp ? 'Create your SecureKaro account' : 'Welcome back'}
             </h2>
             <p className="text-slate-500 text-sm mt-1">
-              {showDemoPanel
-                ? 'Explore the SecureKaro seller dashboard, courier booking, and tracking with one click.'
+              {isSignUp
+                ? 'Join thousands of businesses streamlining courier shipping & delivery protection.'
                 : 'Sign in to access your SecureKaro shipping dashboard and tracking.'}
             </p>
           </div>
@@ -1073,69 +1077,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </div>
           )}
 
-          {/* Demo Account Panel or Sign In Form */}
-          {showDemoPanel ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#1E56E3] text-white flex items-center justify-center shrink-0">
-                    <UserCheck className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">SecureKaro Demo Seller Account</p>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Instant evaluation access to inspect shipments, courier rate calculator, wallet, and tracking.
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-blue-200/60 text-xs">
-                  <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
-                    <span className="text-[11px] text-slate-500 block">Demo Email</span>
-                    <span className="font-mono font-semibold text-slate-800 select-all">demo@securekaro.in</span>
-                  </div>
-                  <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
-                    <span className="text-[11px] text-slate-500 block">Demo Password</span>
-                    <span className="font-mono font-semibold text-slate-800 select-all">Demo@SecureKaro2026</span>
-                  </div>
-                  <div className="bg-white/80 rounded-lg px-3 py-2 border border-blue-100">
-                    <span className="text-[11px] text-slate-500 block">Account Role</span>
-                    <span className="font-semibold text-slate-800">Supplier (Seller)</span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                disabled={demoLoading}
-                onClick={async () => {
-                  setError('');
-                  setDemoLoading(true);
-                  try {
-                    const res = await authAPI.demoLogin();
-                    const { accessToken, user } = res.data;
-                    user.activeRole = 'Supplier';
-                    localStorage.setItem('securekaro_token', accessToken);
-                    localStorage.setItem('securekaro_active_role', 'Supplier');
-                    onAuthSuccess(user);
-                  } catch (err) {
-                    setError(err.response?.data?.error || 'Unable to sign in to demo account. Please try again.');
-                  } finally {
-                    setDemoLoading(false);
-                  }
-                }}
-                className="w-full py-3 px-4 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-medium text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {demoLoading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                ) : (
-                  <>
-                    <span>Access Demo Account</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          ) : (
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
               type="text"
@@ -1378,7 +1320,6 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
 
           </form>
-          )}
 
           {/* Trust & Regulatory Guarantee Bar */}
           <div className="pt-2 flex items-center justify-center gap-4 text-[10px] font-semibold text-slate-500 text-center">
