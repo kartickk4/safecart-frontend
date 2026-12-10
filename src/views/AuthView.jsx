@@ -287,7 +287,13 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           setGoogleLoadingMsg('');
           return;
         }
-        if (window.location.hostname === 'localhost' && (fbErr.code === 'auth/configuration-not-found' || fbErr.code === 'auth/api-key-not-valid' || fbErr.code === 'auth/network-request-failed')) {
+        if (fbErr.code === 'auth/network-request-failed') {
+          setError('Network error connecting to Google Sign-In. Please check your internet connection, disable any VPN or ad-blocker, and try again — or sign in with Email & Password.');
+          setGoogleLoading(false);
+          setGoogleLoadingMsg('');
+          return;
+        }
+        if (window.location.hostname === 'localhost' && (fbErr.code === 'auth/configuration-not-found' || fbErr.code === 'auth/api-key-not-valid')) {
           console.warn('Local dev fallback: using demo Google user');
           googleUser = {
             email: email || 'google.user@example.com',
