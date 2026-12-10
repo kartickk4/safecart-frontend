@@ -538,7 +538,7 @@ export default function CameraCaptureModal({
 
               {!cameraError && !startingCamera && guideMode === 'selfie' && (
                 <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
-                  <div className="w-44 h-56 sm:w-48 sm:h-64 rounded-full border-2 border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(2,6,23,0.52)]" />
+                  <div className="w-60 h-80 sm:w-64 sm:h-88 max-w-[78%] max-h-[75%] rounded-full border-2 border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(2,6,23,0.52)]" />
                   <div className="mt-3 z-10">
                     <span className="bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/25">
                       Center your face inside the oval
