@@ -1034,7 +1034,7 @@ export default function KycVerificationModal({
             <div className="space-y-4">
               <div className="space-y-3">
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Enter your 12-digit Aadhaar number and capture clear photos of both sides of your Aadhaar card.
+                  Enter your 12-digit Aadhaar number and capture clear photos of both sides. Works with both <span className="font-semibold text-slate-800">small PVC/cut-out cards</span> and <span className="font-semibold text-slate-800">big Aadhaar letters</span> (switch to <span className="font-semibold">Big Letter / Full Page</span> inside the camera if needed).
                 </p>
                 <div>
                   <label htmlFor="kyc-aadhaar-num" className="block text-xs font-bold text-slate-800 mb-1">

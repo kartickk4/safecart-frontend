@@ -204,6 +204,7 @@ export default function CameraCaptureModal({
   const [torchSupported, setTorchSupported] = useState(false);
   const [shutterFlash, setShutterFlash] = useState(false);
   const [cardStatus, setCardStatus] = useState('analyzing');
+  const [fullSheetMode, setFullSheetMode] = useState(false);
 
   // Stop camera tracks cleanly
   const stopCamera = useCallback(() => {
@@ -386,7 +387,7 @@ export default function CameraCaptureModal({
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
-    if (guideMode === 'card') {
+    if (guideMode === 'card' && !fullSheetMode) {
       const { sx, sy, sw, sh } = getCoverCropRect(video, cardFrameRef.current, 0.03);
       const targetW = Math.min(1600, Math.max(960, Math.round(sw)));
       const targetH = Math.round(targetW / CARD_ASPECT_RATIO);
@@ -510,30 +511,64 @@ export default function CameraCaptureModal({
 
               {/* Viewfinder Target Guidelines */}
               {!cameraError && !startingCamera && guideMode === 'card' && (
-                <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
-                  <div
-                    ref={cardFrameRef}
-                    style={{ aspectRatio: '1.586 / 1' }}
-                    className={`relative w-[84%] max-w-[380px] max-h-[78%] rounded-xl border-2 transition-colors duration-200 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)] flex flex-col justify-between p-2 ${cardMeta.borderClass}`}
-                  >
-                    <div className="flex justify-between">
-                      <span className={`w-5 h-5 border-t-3 border-l-3 rounded-tl-lg ${cardMeta.bracketClass}`} />
-                      <span className={`w-5 h-5 border-t-3 border-r-3 rounded-tr-lg ${cardMeta.bracketClass}`} />
-                    </div>
-                    <div className="flex justify-between">
-                      <span className={`w-5 h-5 border-b-3 border-l-3 rounded-bl-lg ${cardMeta.bracketClass}`} />
-                      <span className={`w-5 h-5 border-b-3 border-r-3 rounded-br-lg ${cardMeta.bracketClass}`} />
-                    </div>
-                  </div>
-                  <div className="mt-3 z-10">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-xs transition-colors duration-200 ${cardMeta.pillClass}`}
+                <>
+                  <div className="absolute top-3 left-3 z-20 flex items-center bg-black/65 backdrop-blur-xs rounded-full p-0.5 border border-white/20">
+                    <button
+                      type="button"
+                      onClick={() => setFullSheetMode(false)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition cursor-pointer ${
+                        !fullSheetMode ? 'bg-white text-slate-900 shadow-xs' : 'text-white/80 hover:text-white'
+                      }`}
                     >
-                      {cardStatus === 'ready' && <Check className="w-3.5 h-3.5" />}
-                      {cardMeta.label}
-                    </span>
+                      Small Card
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFullSheetMode(true)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition cursor-pointer ${
+                        fullSheetMode ? 'bg-white text-slate-900 shadow-xs' : 'text-white/80 hover:text-white'
+                      }`}
+                    >
+                      Big Letter / Full Page
+                    </button>
                   </div>
-                </div>
+
+                  {fullSheetMode ? (
+                    <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-4 pt-12 pb-6">
+                      <div className="w-full h-full rounded-xl border-2 border-dashed border-white/75" />
+                      <div className="mt-2 z-10">
+                        <span className="bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold px-3 py-1 rounded-full border border-white/25">
+                          Fit your full Aadhaar letter or document clearly
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
+                      <div
+                        ref={cardFrameRef}
+                        style={{ aspectRatio: '1.586 / 1' }}
+                        className={`relative w-[84%] max-w-[380px] max-h-[78%] rounded-xl border-2 transition-colors duration-200 shadow-[0_0_0_9999px_rgba(2,6,23,0.55)] flex flex-col justify-between p-2 ${cardMeta.borderClass}`}
+                      >
+                        <div className="flex justify-between">
+                          <span className={`w-5 h-5 border-t-3 border-l-3 rounded-tl-lg ${cardMeta.bracketClass}`} />
+                          <span className={`w-5 h-5 border-t-3 border-r-3 rounded-tr-lg ${cardMeta.bracketClass}`} />
+                        </div>
+                        <div className="flex justify-between">
+                          <span className={`w-5 h-5 border-b-3 border-l-3 rounded-bl-lg ${cardMeta.bracketClass}`} />
+                          <span className={`w-5 h-5 border-b-3 border-r-3 rounded-br-lg ${cardMeta.bracketClass}`} />
+                        </div>
+                      </div>
+                      <div className="mt-3 z-10">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-xs transition-colors duration-200 ${cardMeta.pillClass}`}
+                        >
+                          {cardStatus === 'ready' && <Check className="w-3.5 h-3.5" />}
+                          {cardMeta.label}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
 
               {!cameraError && !startingCamera && guideMode === 'selfie' && (
