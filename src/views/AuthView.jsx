@@ -287,13 +287,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           setGoogleLoadingMsg('');
           return;
         }
-        if (fbErr.code === 'auth/network-request-failed') {
-          setError('Network error connecting to Google Sign-In. Please check your internet connection, disable any VPN or ad-blocker, and try again — or sign in with Email & Password.');
-          setGoogleLoading(false);
-          setGoogleLoadingMsg('');
-          return;
-        }
-        if (window.location.hostname === 'localhost' && (fbErr.code === 'auth/configuration-not-found' || fbErr.code === 'auth/api-key-not-valid')) {
+        if (window.location.hostname === 'localhost' && (fbErr.code === 'auth/configuration-not-found' || fbErr.code === 'auth/api-key-not-valid' || fbErr.code === 'auth/network-request-failed')) {
           console.warn('Local dev fallback: using demo Google user');
           googleUser = {
             email: email || 'google.user@example.com',
@@ -418,6 +412,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
   const handleSendGooglePhoneOtp = async (e) => {
     e.preventDefault();
+    if (googleProfileLoading) return;
     setGoogleProfileErr('');
 
     if (!googleProfileData.fullName) {
@@ -447,7 +442,14 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         setGoogleResendMsg('');
         setGoogleStep(2);
       } catch (bkErr) {
-        setGoogleProfileErr(bkErr.response?.data?.error || 'Failed to dispatch SMS verification code. Please check phone number.');
+        if (bkErr.response?.status === 429 && bkErr.response?.data?.retryAfterSec) {
+          // OTP was already dispatched moments ago — move directly to OTP entry so user can enter the SMS they received
+          setGoogleResendTimer(Math.min(60, Number(bkErr.response.data.retryAfterSec) || 30));
+          setGoogleResendMsg('An OTP was already sent to this number. Enter the 6-digit code from your SMS.');
+          setGoogleStep(2);
+        } else {
+          setGoogleProfileErr(bkErr.response?.data?.error || 'Failed to dispatch SMS verification code. Please check phone number.');
+        }
       }
     } catch (err) {
       setGoogleProfileErr(err.message || 'Failed to send SMS verification code.');
