@@ -3348,10 +3348,12 @@ export default function AdminView({ user, onBackToApp }) {
       </main>
 
       {/* ── MODALS SECTION ─────────────────────────────────────────────────── */}
-
-      {/* 1. SHIPMENT DEEP INSPECTION DRAWER/MODAL */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {/* 1. SHIPMENT DEEP INSPECTION DRAWER/MODAL */}
       {isShipmentDetailOpen && detailedShipment && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-2xl w-full space-y-5 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -3527,7 +3529,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 2. FORCE RELEASE MODAL */}
       {isForceReleaseOpen && selectedShipment && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center gap-3 text-emerald-600">
               <div className="p-2 rounded-2xl bg-emerald-500/10">
@@ -3582,7 +3584,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 3. FORCE REFUND MODAL */}
       {isForceRefundOpen && selectedShipment && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="p-2 rounded-2xl bg-rose-500/10">
@@ -3637,7 +3639,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 4. CANCEL SHIPMENT MODAL */}
       {isCancelShipmentOpen && selectedShipment && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertTriangle className="w-6 h-6" />
@@ -3679,7 +3681,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 5. OVERRIDE SHIPMENT STATUS MODAL */}
       {isOverrideModalOpen && selectedShipment && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Override Shipment Status</h3>
             <div>
@@ -3732,7 +3734,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 6. APPROVE RETURN MODAL */}
       {isApproveReturnOpen && selectedReturn && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Approve Return Order</h3>
             <p className="text-xs text-slate-500">Authorizes reverse logistics for shipment #{selectedReturn.shipmentId}</p>
@@ -3783,7 +3785,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 7. REJECT RETURN MODAL */}
       {isRejectReturnOpen && selectedReturn && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Reject Return Request</h3>
             <textarea
@@ -3814,7 +3816,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 8. SET RETURN AWB MODAL */}
       {isSetReturnAwbOpen && selectedReturn && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Assign Reverse Logistics AWB</h3>
             <div>
@@ -3857,7 +3859,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 9. OVERRIDE RETURN STATUS MODAL */}
       {isReturnStatusModalOpen && selectedReturn && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Override Return Status</h3>
             <select
@@ -3890,7 +3892,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 10. EDIT USER PROFILE & BANK DETAILS MODAL */}
       {isEditUserOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <h3 className="text-base font-extrabold text-slate-900">Edit Profile & Bank / UPI Information</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -3982,7 +3984,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 11. ADJUST USER BALANCES MODAL */}
       {isBalanceModalOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Adjust User Balances</h3>
             <p className="text-xs text-slate-500">Target User: {selectedUser.fullName} ({selectedUser.email})</p>
@@ -4057,7 +4059,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 12. DIRECT NOTIFICATION MODAL */}
       {isDirectNotifyOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Send Direct Notification</h3>
             <p className="text-xs text-slate-500">Recipient: {selectedUser.fullName} ({selectedUser.email})</p>
@@ -4105,7 +4107,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 13. DELETE USER MODAL */}
       {isDeleteUserOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-rose-800/80 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center gap-3 text-rose-600">
               <Trash2 className="w-6 h-6" />
@@ -4149,7 +4151,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 14. USER TRANSACTION PASSBOOK MODAL */}
       {isUserTransactionsOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-2xl w-full space-y-4 shadow-2xl animate-in zoom-in-95 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -4202,7 +4204,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 15. PAYOUT APPROVAL / REJECTION MODAL */}
       {isPayoutModalOpen && selectedWithdrawal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">
               {payoutForm.action === 'approve' ? 'Approve Withdrawal Payout' : 'Reject Withdrawal Request'}
@@ -4258,7 +4260,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 16. DISPUTE ARBITRATION MODAL */}
       {isDisputeModalOpen && selectedDispute && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">Arbitrate & Settle Claim</h3>
             <div>
@@ -4329,7 +4331,7 @@ export default function AdminView({ user, onBackToApp }) {
 
       {/* 17. SUSPEND USER MODAL */}
       {isSuspendModalOpen && selectedUser && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
             <h3 className="text-base font-extrabold text-slate-900">
               {selectedUser.isSuspended ? 'Reactivate Account' : 'Suspend User Account'}
@@ -4369,6 +4371,9 @@ export default function AdminView({ user, onBackToApp }) {
           </div>
         </div>
       )}
+          </>,
+          document.body
+        )}
 
       {/* 17B. REVOKE KYC (TRIGGER RE-KYC) MODAL */}
       {revokeKycTarget &&
@@ -4442,19 +4447,22 @@ export default function AdminView({ user, onBackToApp }) {
         )}
 
       {/* 18. IMAGE PREVIEW MODAL */}
-      {toSafeImageUrl(previewImage) && (
-        <div className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewImage(null)}>
-          <div className="max-w-2xl max-h-[85vh] relative" onClick={(e) => e.stopPropagation()}>
-            <img loading="lazy" src={toSafeImageUrl(previewImage)} alt="Preview" className="w-full h-full object-contain rounded-2xl border border-slate-200" />
-            <button
-              onClick={() => setPreviewImage(null)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-black/60 text-white hover:bg-black"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
+      {toSafeImageUrl(previewImage) &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewImage(null)}>
+            <div className="max-w-2xl max-h-[85vh] relative" onClick={(e) => e.stopPropagation()}>
+              <img loading="lazy" src={toSafeImageUrl(previewImage)} alt="Preview" className="w-full h-full object-contain rounded-2xl border border-slate-200" />
+              <button
+                onClick={() => setPreviewImage(null)}
+                className="absolute top-3 right-3 p-2 rounded-full bg-black/60 text-white hover:bg-black"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* 19. AUDIT LOG DETAIL MODAL */}
       {selectedAuditLog &&
