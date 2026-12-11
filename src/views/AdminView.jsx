@@ -2386,10 +2386,11 @@ export default function AdminView({ user, onBackToApp }) {
                                     setRevokeKycReason('');
                                     setRevokeKycError('');
                                   }}
-                                  className="p-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 shadow-xs"
+                                  className="px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300/80 shadow-xs text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap"
                                   title="Revoke KYC & Trigger Re-KYC"
                                 >
-                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>Revoke KYC</span>
                                 </button>
                               )}
 
