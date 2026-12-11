@@ -132,6 +132,10 @@ export default function AdminView({ user, onBackToApp }) {
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState('');
   const [isUserTransactionsOpen, setIsUserTransactionsOpen] = useState(false);
   const [userTransactions, setUserTransactions] = useState([]);
+  const [revokeKycTarget, setRevokeKycTarget] = useState(null);
+  const [revokeKycReason, setRevokeKycReason] = useState('');
+  const [revokeKycSubmitting, setRevokeKycSubmitting] = useState(false);
+  const [revokeKycError, setRevokeKycError] = useState('');
 
   // Shipment modals
   const [selectedShipment, setSelectedShipment] = useState(null);
@@ -860,6 +864,32 @@ export default function AdminView({ user, onBackToApp }) {
       showToast(err.response?.data?.error || 'Failed to update user status', 'error');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleRevokeUserKyc = async () => {
+    if (!revokeKycTarget) return;
+    const cleanReason = revokeKycReason.trim();
+    if (cleanReason.length < 3) {
+      setRevokeKycError('Please enter a clear Re-KYC reason (at least 3 characters).');
+      return;
+    }
+    setRevokeKycSubmitting(true);
+    setRevokeKycError('');
+    try {
+      await adminAPI.revokeUserKyc(revokeKycTarget._id, cleanReason);
+      clearApiCache('/sk-ops-console-9x');
+      showToast(`KYC revoked for ${revokeKycTarget.email}. Re-KYC triggered.`);
+      setRevokeKycTarget(null);
+      setRevokeKycReason('');
+      fetchUsers(userPage);
+      loadTabContent(true);
+    } catch (err) {
+      const msg = err.response?.data?.error || 'Failed to revoke user KYC';
+      setRevokeKycError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setRevokeKycSubmitting(false);
     }
   };
 
@@ -2342,6 +2372,26 @@ export default function AdminView({ user, onBackToApp }) {
                               >
                                 {u.isSuspended ? <Check className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                               </button>
+
+                              {/* Revoke KYC (Trigger Re-KYC) */}
+                              {(u.kycStatus === 'verified' ||
+                                u.kycStatus === 'pending_review' ||
+                                u.kycTier === 'instant' ||
+                                u.kycTier === 'full' ||
+                                u.kycFullStatus === 'approved' ||
+                                u.kycFullStatus === 'pending_review') && (
+                                <button
+                                  onClick={() => {
+                                    setRevokeKycTarget(u);
+                                    setRevokeKycReason('');
+                                    setRevokeKycError('');
+                                  }}
+                                  className="p-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 shadow-xs"
+                                  title="Revoke KYC & Trigger Re-KYC"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                </button>
+                              )}
 
                               {/* Delete User */}
                               {u._id !== user?._id && u.role !== 'super_admin' && (
@@ -4319,6 +4369,77 @@ export default function AdminView({ user, onBackToApp }) {
           </div>
         </div>
       )}
+
+      {/* 17B. REVOKE KYC (TRIGGER RE-KYC) MODAL */}
+      {revokeKycTarget &&
+        createPortal(
+          <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+                    <RotateCcw className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900">Revoke KYC & Trigger Re-KYC</h3>
+                    <p className="text-xs text-slate-500">
+                      {revokeKycTarget.fullName} ({revokeKycTarget.email})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => !revokeKycSubmitting && setRevokeKycTarget(null)}
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3 text-[11px] text-amber-900 leading-relaxed">
+                This will reset the user&apos;s Instant and Normal (Full) KYC status to <strong>Rejected</strong>, clear their
+                verified KYC hashes, delete any leftover review photos, and block new shipment bookings until they
+                complete Re-KYC.
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Reason for Re-KYC <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows="3"
+                  placeholder="e.g., PAN & Aadhaar mismatch detected during audit; please complete Re-KYC with valid originals."
+                  value={revokeKycReason}
+                  onChange={(e) => {
+                    setRevokeKycReason(e.target.value);
+                    if (revokeKycError) setRevokeKycError('');
+                  }}
+                  className="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-900 focus:outline-none focus:border-amber-500"
+                />
+                {revokeKycError && <p className="mt-1.5 text-[11px] font-semibold text-rose-600">{revokeKycError}</p>}
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={revokeKycSubmitting}
+                  onClick={() => setRevokeKycTarget(null)}
+                  className="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={revokeKycSubmitting}
+                  onClick={handleRevokeUserKyc}
+                  className="flex-1 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold disabled:opacity-60"
+                >
+                  {revokeKycSubmitting ? 'Revoking...' : 'Confirm Revoke KYC'}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* 18. IMAGE PREVIEW MODAL */}
       {toSafeImageUrl(previewImage) && (
