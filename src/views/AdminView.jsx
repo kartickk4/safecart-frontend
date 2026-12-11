@@ -4457,28 +4457,38 @@ export default function AdminView({ user, onBackToApp }) {
       )}
 
       {/* 19. AUDIT LOG DETAIL MODAL */}
-      {selectedAuditLog && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 shadow-xs rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <h3 className="text-base font-extrabold text-slate-900">Audit Event Details</h3>
-                <span className="font-mono text-xs text-blue-600">{selectedAuditLog.action}</span>
+      {selectedAuditLog &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+            onClick={() => setSelectedAuditLog(null)}
+          >
+            <div
+              className="bg-white border border-slate-200 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl my-auto animate-in zoom-in-95"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">Audit Event Details</h3>
+                  <span className="font-mono text-xs text-blue-600">{selectedAuditLog.action}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAuditLog(null)}
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                onClick={() => setSelectedAuditLog(null)}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <pre className="p-4 rounded-2xl bg-white border border-slate-200 text-[11px] font-mono text-slate-700 overflow-x-auto max-h-72">
-              {JSON.stringify(selectedAuditLog, null, 2)}
-            </pre>
-          </div>
-        </div>
-      )}
+              <pre className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 overflow-x-auto max-h-80">
+                {JSON.stringify(selectedAuditLog, null, 2)}
+              </pre>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* 20. ADMIN AUTHENTICATOR 2FA SETUP / MANAGE MODAL */}
       {show2FAModal && typeof document !== 'undefined' && createPortal(
