@@ -201,7 +201,7 @@ export default function AdminView({ user, onBackToApp }) {
   const [pendingKycReviews, setPendingKycReviews] = useState([]);
   const [selectedKycReview, setSelectedKycReview] = useState(null);
   const [isKycReviewModalOpen, setIsKycReviewModalOpen] = useState(false);
-  const [kycDocUrls, setKycDocUrls] = useState({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+  const [kycDocUrls, setKycDocUrls] = useState({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null });
   const [kycDocLoading, setKycDocLoading] = useState(false);
   const [kycDocError, setKycDocError] = useState('');
   const [kycRejectReason, setKycRejectReason] = useState('');
@@ -3182,14 +3182,14 @@ export default function AdminView({ user, onBackToApp }) {
                                 Object.values(kycDocUrls).forEach((u) => {
                                   if (u) URL.revokeObjectURL(u);
                                 });
-                                setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                                setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null });
                                 setSelectedKycReview(item);
                                 setKycRejectReason('');
                                 setKycDocError('');
                                 setIsKycReviewModalOpen(true);
                                 setKycDocLoading(true);
                                 try {
-                                  const fields = ['panDocKey', 'businessDocKey', 'bankDocKey', 'selfieDocKey'].filter(
+                                  const fields = ['panDocKey', 'businessDocKey', 'bankDocKey', 'selfieDocKey', 'maskedAadhaarDocKey'].filter(
                                     (f) => Boolean(item.kycFullDocs?.[f])
                                   );
                                   const results = await Promise.all(
@@ -3198,7 +3198,7 @@ export default function AdminView({ user, onBackToApp }) {
                                       return [f, URL.createObjectURL(res.data)];
                                     })
                                   );
-                                  const nextUrls = { panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null };
+                                  const nextUrls = { panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null };
                                   results.forEach(([f, url]) => {
                                     nextUrls[f] = url;
                                   });
@@ -4652,7 +4652,7 @@ export default function AdminView({ user, onBackToApp }) {
                   Object.values(kycDocUrls).forEach((u) => {
                     if (u) URL.revokeObjectURL(u);
                   });
-                  setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                  setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null });
                   setKycReviewActionError('');
                   setIsKycReviewModalOpen(false);
                   setSelectedKycReview(null);
@@ -4741,6 +4741,7 @@ export default function AdminView({ user, onBackToApp }) {
                   const isInstantOnly =
                     selectedKycReview.kycStatus === 'pending_review' &&
                     selectedKycReview.kycFullStatus !== 'pending_review';
+                  const hasMaskedAadhaar = Boolean(selectedKycReview.kycFullDocs?.maskedAadhaarDocKey);
                   if (
                     isInstantAuditOnly ||
                     (isInstantOnly &&
@@ -4749,7 +4750,8 @@ export default function AdminView({ user, onBackToApp }) {
                   ) {
                     return [
                       { key: 'panDocKey', label: '1. PAN Card Photo' },
-                      { key: 'selfieDocKey', label: '2. Live Face Selfie' }
+                      { key: 'selfieDocKey', label: '2. Live Face Selfie' },
+                      ...(hasMaskedAadhaar ? [{ key: 'maskedAadhaarDocKey', label: '3. Masked Aadhaar (Last 4)' }] : [])
                     ];
                   }
                   return [
@@ -4769,6 +4771,7 @@ export default function AdminView({ user, onBackToApp }) {
                       label: isInstantOnly ? '3. Aadhaar Back' : '3. Bank Passbook / Cheque',
                     },
                     { key: 'selfieDocKey', label: '4. Live Face Selfie' },
+                    ...(hasMaskedAadhaar ? [{ key: 'maskedAadhaarDocKey', label: '5. Masked Aadhaar (Last 4)' }] : [])
                   ];
                 })().map(({ key, label }) => {
                   const imgUrl = kycDocUrls[key];
@@ -4856,7 +4859,7 @@ export default function AdminView({ user, onBackToApp }) {
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
                       });
-                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null });
                       setKycRejectReason('');
                       setIsKycReviewModalOpen(false);
                       setSelectedKycReview(null);
@@ -4890,7 +4893,7 @@ export default function AdminView({ user, onBackToApp }) {
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
                       });
-                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null, maskedAadhaarDocKey: null });
                       setKycRejectReason('');
                       setIsKycReviewModalOpen(false);
                       setSelectedKycReview(null);

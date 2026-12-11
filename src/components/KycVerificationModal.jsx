@@ -46,6 +46,42 @@ const fileToCompressedDataUri = (file, maxDim = 1400, quality = 0.84) =>
     reader.readAsDataURL(file);
   });
 
+const applyMaskBoxesToDataUri = (imageDataUri, maskBoxes) =>
+  new Promise((resolve) => {
+    if (!imageDataUri || !Array.isArray(maskBoxes) || maskBoxes.length === 0) {
+      resolve('');
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        ctx.fillStyle = '#000000';
+        for (const box of maskBoxes) {
+          if (!Array.isArray(box) || box.length !== 4) continue;
+          const [ymin, xmin, ymax, xmax] = box;
+          if (ymax <= ymin || xmax <= xmin) continue;
+          const x = Math.max(0, Math.floor((xmin / 1000) * img.width) - 2);
+          const y = Math.max(0, Math.floor((ymin / 1000) * img.height) - 2);
+          const w = Math.min(img.width - x, Math.ceil(((xmax - xmin) / 1000) * img.width) + 4);
+          const h = Math.min(img.height - y, Math.ceil(((ymax - ymin) / 1000) * img.height) + 4);
+          if (w > 0 && h > 0) {
+            ctx.fillRect(x, y, w, h);
+          }
+        }
+        resolve(canvas.toDataURL('image/jpeg', 0.86));
+      } catch (_) {
+        resolve('');
+      }
+    };
+    img.onerror = () => resolve('');
+    img.src = imageDataUri;
+  });
+
 export default function KycVerificationModal({
   isOpen,
   onClose,
@@ -78,8 +114,10 @@ export default function KycVerificationModal({
   const [aadhaarNumber, setAadhaarNumber] = useState('');
   const [aadhaarFrontDataUri, setAadhaarFrontDataUri] = useState('');
   const [aadhaarBackDataUri, setAadhaarBackDataUri] = useState('');
+  const [maskedAadhaarDataUri, setMaskedAadhaarDataUri] = useState('');
   const [aadhaarPrecheck, setAadhaarPrecheck] = useState(null);
   const [aadhaarChecking, setAadhaarChecking] = useState(false);
+  const [reviewSourceStep, setReviewSourceStep] = useState(3);
 
   // Step 3: Selfie & Pickup Address
   const [selfieDataUri, setSelfieDataUri] = useState('');
@@ -160,6 +198,7 @@ export default function KycVerificationModal({
     setError('');
     setAadhaarChecking(true);
     setAadhaarPrecheck(null);
+    setMaskedAadhaarDataUri('');
     try {
       const payload = {
         aadhaarNumber: cleanedAadhaar,
@@ -170,6 +209,8 @@ export default function KycVerificationModal({
       const res = await profileAPI.precheckAadhaar(payload);
       const data = res?.data || {};
       if (data.success && data.readable) {
+        const masked = await applyMaskBoxesToDataUri(frontUri, data.maskBoxes);
+        setMaskedAadhaarDataUri(masked || '');
         setAadhaarPrecheck({
           status: 'passed',
           mode: 'photo',
@@ -178,6 +219,7 @@ export default function KycVerificationModal({
           extractedName: data.extractedName || '',
           extractedDob: data.extractedDob || '',
           extractedGender: data.extractedGender || '',
+          extractedFatherName: data.extractedFatherName || '',
           extractedAddress: data.extractedAddress || '',
           instruction: data.instruction || ''
         });
@@ -252,6 +294,7 @@ export default function KycVerificationModal({
         }
       } else if (target === 'aadhaarFront') {
         setAadhaarFrontDataUri(dataUri);
+        setMaskedAadhaarDataUri('');
         setAadhaarPrecheck(null);
         if (aadhaarBackDataUri && aadhaarNumber.replace(/\D/g, '').length === 12) {
           await runAadhaarPrecheck({
@@ -348,23 +391,8 @@ export default function KycVerificationModal({
     setStep(1);
   };
 
-  const handleSubmitKyc = async (e) => {
-    e.preventDefault();
+  const executeInstantKycSubmit = async () => {
     setError('');
-
-    if (!selfieDataUri) {
-      setError('Please capture a live selfie to match against your ID.');
-      return;
-    }
-    if (!pickupAddress.street.trim() || !pickupAddress.city.trim() || !pickupAddress.state.trim()) {
-      setError('Please confirm your street, city, and state for pickup verification.');
-      return;
-    }
-    if (!isPincodeValid) {
-      setError('Please enter a valid 6-digit Indian pincode.');
-      return;
-    }
-
     setSubmitting(true);
     try {
       const cleanedAadhaar = aadhaarNumber.replace(/\D/g, '').slice(0, 12);
@@ -377,6 +405,7 @@ export default function KycVerificationModal({
         ...(cleanedAadhaar.length === 12 ? { aadhaarNumber: cleanedAadhaar } : {}),
         aadhaarFrontImage: aadhaarFrontDataUri,
         aadhaarBackImage: aadhaarBackDataUri,
+        maskedAadhaarImage: maskedAadhaarDataUri || undefined,
         selfieImage: selfieDataUri,
         pickupAddress: {
           street: pickupAddress.street.trim(),
@@ -410,6 +439,69 @@ export default function KycVerificationModal({
     }
   };
 
+  const handleSubmitKyc = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!selfieDataUri) {
+      setError('Please capture a live selfie to match against your ID.');
+      return;
+    }
+    if (!pickupAddress.street.trim() || !pickupAddress.city.trim() || !pickupAddress.state.trim()) {
+      setError('Please confirm your street, city, and state for pickup verification.');
+      return;
+    }
+    if (!isPincodeValid) {
+      setError('Please enter a valid 6-digit Indian pincode.');
+      return;
+    }
+
+    if (selectedTier === 'instant') {
+      setReviewSourceStep(3);
+      setStep(6);
+      return;
+    }
+
+    await executeInstantKycSubmit();
+  };
+
+  const executeFullKycSubmit = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await profileAPI.submitFullKyc({
+        agreedToKycDpdpConsent: true,
+        kycDpdpConsentVersion: '2026-12-01',
+        kycDpdpConsentScope: 'full_kyc_cod',
+        panDocImage,
+        businessDocType,
+        businessDocImage,
+        bankDocImage,
+        selfieDocImage: fullSelfieImage,
+        maskedAadhaarImage: maskedAadhaarDataUri || undefined
+      });
+      const data = res.data || {};
+      const merged = {
+        ...resultData,
+        ...data,
+        kycStatus: data.kycStatus || user?.kycStatus || 'verified',
+        kycTier: data.kycTier || user?.kycTier || 'instant',
+        kycFullStatus: data.kycFullStatus || 'pending_review'
+      };
+      setResultData(merged);
+      setStep(5);
+    } catch (err) {
+      const serverMsg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        'Full KYC submission failed. Please check your documents and try again.';
+      setError(serverMsg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmitFullKyc = async (e) => {
     e.preventDefault();
     setError('');
@@ -437,38 +529,8 @@ export default function KycVerificationModal({
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await profileAPI.submitFullKyc({
-        agreedToKycDpdpConsent: true,
-        kycDpdpConsentVersion: '2026-12-01',
-        kycDpdpConsentScope: 'full_kyc_cod',
-        panDocImage,
-        businessDocType,
-        businessDocImage,
-        bankDocImage,
-        selfieDocImage: fullSelfieImage
-      });
-      const data = res.data || {};
-      const merged = {
-        ...resultData,
-        ...data,
-        kycStatus: data.kycStatus || user?.kycStatus || 'verified',
-        kycTier: data.kycTier || user?.kycTier || 'instant',
-        kycFullStatus: data.kycFullStatus || 'pending_review'
-      };
-      setResultData(merged);
-      setStep(5);
-    } catch (err) {
-      const serverMsg =
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        err.message ||
-        'Full KYC submission failed. Please check your documents and try again.';
-      setError(serverMsg);
-    } finally {
-      setSubmitting(false);
-    }
+    setReviewSourceStep(4);
+    setStep(6);
   };
 
   const getCameraConfig = () => {
@@ -692,6 +754,8 @@ export default function KycVerificationModal({
               <h2 id="kyc-modal-title" className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
                 {step === 0
                   ? 'KYC Verification & Data Disclosure'
+                  : step === 6
+                  ? 'Final Review & Confirm Submission'
                   : selectedTier === 'full'
                   ? 'Full KYC Verification (COD + Prepaid)'
                   : 'Instant KYC Verification (Prepaid Only)'}
@@ -699,6 +763,8 @@ export default function KycVerificationModal({
               <p className="text-[11px] text-slate-500 font-medium truncate">
                 {step === 0
                   ? 'Choose your verification tier · DPDP Act compliant'
+                  : step === 6
+                  ? 'Verify your extracted details and review photos before submitting'
                   : selectedTier === 'full'
                   ? 'Business & bank review · Max 10-12 hrs Admin approval'
                   : 'PAN + Aadhaar + Live Selfie · Completes in ~60s'}
@@ -843,7 +909,7 @@ export default function KycVerificationModal({
                     <span className="font-extrabold text-slate-900">What We Store: </span>
                     <span>
                       Masked PAN, Aadhaar last-4 digits &amp; cryptographic hashes only —{' '}
-                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence, Bank Passbook &amp; Live Selfie photos are stored only for Full KYC admin review.
+                      <strong className="text-slate-900">Raw unmasked Aadhaar photos are NEVER stored</strong>. Only if AI masking succeeds is a permanently masked Aadhaar (first 8 digits redacted) stored temporarily alongside PAN &amp; Live Selfie (plus Business/Bank docs for Full KYC) for Admin review and auto-deleted upon decision.
                     </span>
                   </div>
                   <div>
@@ -1403,6 +1469,132 @@ export default function KycVerificationModal({
             </form>
           )}
 
+          {/* STEP 6: FINAL REVIEW & CONFIRM BEFORE SUBMIT */}
+          {step === 6 && (() => {
+            const isFullReview = reviewSourceStep === 4;
+            const reviewPhotos = isFullReview
+              ? [
+                  { label: 'PAN Card', src: panDocImage },
+                  { label: businessDocType === 'udyam' ? 'Udyam Registration' : 'Trade Licence', src: businessDocImage },
+                  { label: 'Bank Proof', src: bankDocImage },
+                  { label: 'Live Selfie', src: fullSelfieImage },
+                  ...(maskedAadhaarDataUri ? [{ label: 'Masked Aadhaar (Last 4 Only)', src: maskedAadhaarDataUri, isMasked: true }] : [])
+                ]
+              : [
+                  { label: 'PAN Card', src: panImageDataUri },
+                  { label: 'Live Selfie', src: selfieDataUri },
+                  ...(maskedAadhaarDataUri ? [{ label: 'Masked Aadhaar (Last 4 Only)', src: maskedAadhaarDataUri, isMasked: true }] : [])
+                ];
+
+            const extractedName =
+              panPrecheck?.extractedName ||
+              aadhaarPrecheck?.extractedName ||
+              user?.kycVerifiedName ||
+              user?.fullName ||
+              '';
+            const extractedFather = aadhaarPrecheck?.extractedFatherName || '';
+            const extractedDob = aadhaarPrecheck?.extractedDob || '';
+            const maskedPan =
+              panPrecheck?.extractedPanMasked ||
+              (panNormalized ? `${panNormalized.slice(0, 2)}******${panNormalized.slice(-2)}` : user?.kycPanMasked || '');
+            const maskedAadhaarText =
+              aadhaarPrecheck?.extractedAadhaarMasked ||
+              (user?.kycAadhaarLast4 ? `XXXX-XXXX-${user.kycAadhaarLast4}` : '');
+            const formattedAddress = [
+              pickupAddress.street,
+              pickupAddress.landmark,
+              pickupAddress.city,
+              pickupAddress.state,
+              pickupAddress.pincode
+            ]
+              .filter(Boolean)
+              .join(', ');
+
+            return (
+              <div className="space-y-4">
+                <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#1E56E3] shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-blue-950 leading-relaxed">
+                    Please verify the extracted details and the exact review photos below before final submission.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Extracted Document Details
+                  </p>
+                  {extractedName && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">Full Name</span>
+                      <span className="font-bold text-slate-900 text-right">{extractedName}</span>
+                    </div>
+                  )}
+                  {extractedFather && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">Father / Care-Of Name</span>
+                      <span className="font-semibold text-slate-900 text-right">{extractedFather}</span>
+                    </div>
+                  )}
+                  {extractedDob && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">Date of Birth</span>
+                      <span className="font-semibold text-slate-900">{extractedDob}</span>
+                    </div>
+                  )}
+                  {maskedPan && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">PAN</span>
+                      <span className="font-mono font-bold text-slate-900">{maskedPan}</span>
+                    </div>
+                  )}
+                  {maskedAadhaarText && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">Aadhaar</span>
+                      <span className="font-mono font-bold text-slate-900">{maskedAadhaarText}</span>
+                    </div>
+                  )}
+                  {!isFullReview && formattedAddress && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium shrink-0">Pickup Address</span>
+                      <span className="font-medium text-slate-800 text-right">{formattedAddress}</span>
+                    </div>
+                  )}
+                  {isFullReview && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-slate-500 font-medium">Business Proof</span>
+                      <span className="font-bold text-slate-900">
+                        {businessDocType === 'udyam' ? 'Udyam Registration' : 'Trade Licence'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Photos Sent for Admin Review ({reviewPhotos.length})
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {reviewPhotos.map((p) => (
+                      <div key={p.label} className="p-2 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+                        <div className="h-24 rounded-xl bg-slate-50 overflow-hidden flex items-center justify-center">
+                          <img src={p.src} alt={p.label} className="w-full h-full object-contain" />
+                        </div>
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold text-slate-800 truncate">{p.label}</span>
+                          {p.isMasked && (
+                            <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full shrink-0">
+                              Masked
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* STEP 5: RESULT & TWO-TIER STATUS */}
           {step === 5 &&
             ((activeResult) => {
@@ -1757,6 +1949,41 @@ export default function KycVerificationModal({
                   <>
                     <ShieldCheck className="w-4 h-4" />
                     <span>Submit Full KYC</span>
+                  </>
+                )}
+              </button>
+            </>
+          )}
+
+          {step === 6 && (
+            <>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => {
+                  setError('');
+                  setStep(reviewSourceStep);
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => (reviewSourceStep === 4 ? executeFullKycSubmit() : executeInstantKycSubmit())}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.97]"
+              >
+                {submitting ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Submitting...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>{reviewSourceStep === 4 ? 'Confirm & Submit Full KYC' : 'Confirm & Submit Instant KYC'}</span>
                   </>
                 )}
               </button>
