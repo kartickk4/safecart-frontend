@@ -667,7 +667,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         setShowCheckoutModal(true);
         setError(data.message || 'Please complete shipping payment via PhonePe.');
       } else if (err.response?.status === 403 && (err.response?.data?.requiresFullKyc || err.response?.data?.code === 'FULL_KYC_REQUIRED_FOR_COD')) {
-        const msg = err.response?.data?.error || 'COD orders require Normal (Full) KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Normal KYC to unlock COD.';
+        const msg = err.response?.data?.error || 'COD orders require Full KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Full KYC to unlock COD.';
         setError(msg);
         setShowKycUpgradeModal(true);
       } else {
@@ -1715,8 +1715,8 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                           <div className="flex-1">
                             <p className="font-extrabold text-amber-950">
                               {isFullKycPending
-                                ? 'Normal (Full) KYC Under Review (Max 10-12 hrs) — COD Pending'
-                                : 'COD Requires Normal (Full) KYC (Max 10-12 hrs Review)'}
+                                ? 'Full KYC Under Review (Max 10-12 hrs) — COD Pending'
+                                : 'COD Requires Full KYC (Max 10-12 hrs Review)'}
                             </p>
                             <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
                               {isFullKycPending
@@ -1732,7 +1732,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                             className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
+                            <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Full KYC (Unlock COD)'}</span>
                           </button>
                         </div>
                       </div>
@@ -3229,7 +3229,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         }}
       />
 
-      {/* Normal (Full) KYC Upgrade Modal */}
+      {/* Full KYC Upgrade Modal */}
       <KycVerificationModal
         isOpen={showKycUpgradeModal}
         onClose={() => setShowKycUpgradeModal(false)}

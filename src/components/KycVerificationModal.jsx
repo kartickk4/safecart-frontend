@@ -60,7 +60,7 @@ export default function KycVerificationModal({
   const isFullApproved = user?.kycTier === 'full' || user?.kycFullStatus === 'approved';
   const isLockedInStatusView = isInstantPending || isFullPending || isFullApproved;
 
-  const [rawStep, setStep] = useState(() => (isLockedInStatusView ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Normal KYC Docs, 5: Result
+  const [rawStep, setStep] = useState(() => (isLockedInStatusView ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Full KYC Docs, 5: Result
   const step = isLockedInStatusView ? 5 : rawStep;
   const [selectedTier, setSelectedTier] = useState(() => {
     if (initialTier === 'full' || initialTier === 'instant') return initialTier;
@@ -91,7 +91,7 @@ export default function KycVerificationModal({
     landmark: initialAddress?.landmark || user?.pickupAddress?.landmark || ''
   }));
 
-  // Step 4: Normal KYC Documents (for COD unlock)
+  // Step 4: Full KYC Documents (for COD unlock)
   const [panDocImage, setPanDocImage] = useState('');
   const [businessDocType, setBusinessDocType] = useState('udyam');
   const [businessDocImage, setBusinessDocImage] = useState('');
@@ -390,9 +390,6 @@ export default function KycVerificationModal({
       const res = await profileAPI.verifyKyc(payload);
       const data = res.data || {};
       setResultData(data);
-      if (onVerified) {
-        onVerified(data);
-      }
       if (selectedTier === 'full' && data.kycStatus === 'verified') {
         if (panImageDataUri && !panDocImage) {
           setPanDocImage(panImageDataUri);
@@ -418,7 +415,7 @@ export default function KycVerificationModal({
     setError('');
 
     if (!dpdpConsent) {
-      setError('DPDP consent is required to submit Normal KYC documents.');
+      setError('DPDP consent is required to submit Full KYC documents.');
       return;
     }
     if (!panDocImage) {
@@ -436,7 +433,7 @@ export default function KycVerificationModal({
       return;
     }
     if (!fullSelfieImage) {
-      setError('Please capture a live face selfie to complete Normal KYC.');
+      setError('Please capture a live face selfie to complete Full KYC.');
       return;
     }
 
@@ -462,15 +459,12 @@ export default function KycVerificationModal({
       };
       setResultData(merged);
       setStep(5);
-      if (onVerified) {
-        onVerified(merged);
-      }
     } catch (err) {
       const serverMsg =
         err.response?.data?.error ||
         err.response?.data?.message ||
         err.message ||
-        'Normal KYC submission failed. Please check your documents and try again.';
+        'Full KYC submission failed. Please check your documents and try again.';
       setError(serverMsg);
     } finally {
       setSubmitting(false);
@@ -699,7 +693,7 @@ export default function KycVerificationModal({
                 {step === 0
                   ? 'KYC Verification & Data Disclosure'
                   : selectedTier === 'full'
-                  ? 'Normal KYC Verification (COD + Prepaid)'
+                  ? 'Full KYC Verification (COD + Prepaid)'
                   : 'Instant KYC Verification (Prepaid Only)'}
               </h2>
               <p className="text-[11px] text-slate-500 font-medium truncate">
@@ -714,7 +708,13 @@ export default function KycVerificationModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              if (resultData && onVerified) {
+                onVerified(resultData);
+              } else {
+                onClose?.();
+              }
+            }}
             aria-label="Close verification modal"
             className="min-w-[44px] min-h-[44px] rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 flex items-center justify-center transition cursor-pointer active:scale-95"
           >
@@ -807,7 +807,7 @@ export default function KycVerificationModal({
                     </p>
                   </button>
 
-                  {/* Tier 2: Normal KYC */}
+                  {/* Tier 2: Full KYC */}
                   <button
                     type="button"
                     onClick={() => setSelectedTier('full')}
@@ -818,7 +818,7 @@ export default function KycVerificationModal({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-slate-900">2. Normal KYC</span>
+                      <span className="text-xs font-extrabold text-slate-900">2. Full KYC</span>
                       <span className="text-[10px] font-extrabold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
                         Max 10-12 hrs
                       </span>
@@ -843,7 +843,7 @@ export default function KycVerificationModal({
                     <span className="font-extrabold text-slate-900">What We Store: </span>
                     <span>
                       Masked PAN, Aadhaar last-4 digits &amp; cryptographic hashes only —{' '}
-                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence, Bank Passbook &amp; Live Selfie photos are stored only for Normal KYC admin review.
+                      <strong className="text-slate-900">Aadhaar photos are NEVER stored</strong>. Temporary PAN, Udyam/Trade Licence, Bank Passbook &amp; Live Selfie photos are stored only for Full KYC admin review.
                     </span>
                   </div>
                   <div>
@@ -855,13 +855,13 @@ export default function KycVerificationModal({
                   <div>
                     <span className="font-extrabold text-slate-900">Retention Period: </span>
                     <span>
-                      Normal KYC review photos are deleted immediately upon Admin Approve/Reject (within 10-12 hrs–30d). Your verification record is kept while your account is active or until DPDP deletion.
+                      Full KYC review photos are deleted immediately upon Admin Approve/Reject (within 10-12 hrs–30d). Your verification record is kept while your account is active or until DPDP deletion.
                     </span>
                   </div>
                   <div>
                     <span className="font-extrabold text-slate-900">Whom We Share With: </span>
                     <span>
-                      Deepvue AI (PAN check), AI OCR (in-memory only), courier partners (pickup address), and SecureKaro Admins (Normal KYC document review).
+                      Deepvue AI (PAN check), AI OCR (in-memory only), courier partners (pickup address), and SecureKaro Admins (Full KYC document review).
                     </span>
                   </div>
                 </div>
@@ -1272,13 +1272,13 @@ export default function KycVerificationModal({
             </form>
           )}
 
-          {/* STEP 4: NORMAL KYC UPLOAD (PAN, UDYAM / TRADE LICENCE, BANK PASSBOOK / CHEQUE) */}
+          {/* STEP 4: Full KYC UPLOAD (PAN, UDYAM / TRADE LICENCE, BANK PASSBOOK / CHEQUE) */}
           {step === 4 && (
             <form id="kyc-step4-form" onSubmit={handleSubmitFullKyc} className="space-y-4">
               <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#1E56E3] shrink-0 mt-0.5" />
                 <div className="text-[11px] text-slate-700 leading-relaxed">
-                  <p className="font-extrabold text-slate-900">Normal KYC · Max 10-12 hrs Admin Review</p>
+                  <p className="font-extrabold text-slate-900">Full KYC · Max 10-12 hrs Admin Review</p>
                   <p>
                     Upload clear photos of your original PAN card, business proof, and bank proof to unlock{' '}
                     <strong>Cash on Delivery (COD)</strong>. Photos are stored in private Admin-only R2 and deleted automatically after review.
@@ -1442,13 +1442,13 @@ export default function KycVerificationModal({
                 <div className="space-y-1">
                   <h3 className="text-base font-extrabold text-slate-900">
                     {codUnlocked
-                      ? 'Normal KYC Approved · COD + Prepaid Unlocked'
+                      ? `Congratulations, ${resultData.kycVerifiedName || user?.fullName || 'Partner'}! Full KYC Approved`
                       : codPending
-                      ? 'Normal KYC Submitted · Max 10-12 hrs Review'
+                      ? 'Full KYC Submitted · Max 10-12 hrs Review'
                       : codRejected
-                      ? 'Normal KYC Declined'
+                      ? 'Full KYC Declined'
                       : resultData.kycStatus === 'verified'
-                      ? 'Instant KYC Verified · Prepaid Unlocked'
+                      ? `Congratulations, ${resultData.kycVerifiedName || user?.fullName || 'Partner'}! Instant KYC Verified`
                       : resultData.kycStatus === 'rejected'
                       ? 'Verification Declined'
                       : 'Submitted for Quick Review'}
@@ -1461,10 +1461,30 @@ export default function KycVerificationModal({
                       : codRejected
                       ? resultData.kycFullReviewReason || 'Please resubmit clear photos of your original documents.'
                       : resultData.kycStatus === 'verified'
-                      ? 'Your PAN, Aadhaar, selfie, and pickup address are verified. Prepaid orders are unlocked.'
+                      ? 'Your PAN, Aadhaar, selfie, and pickup address matched successfully. Prepaid orders are now unlocked!'
                       : resultData.kycReviewReason || 'Our compliance team will review your submission shortly.'}
                   </p>
                 </div>
+
+                {resultData.kycStatus === 'verified' && !codUnlocked && !codPending && !codRejected && (
+                  <div className="space-y-2.5 text-left">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
+                      <p className="text-xs font-extrabold text-emerald-900">What you can do now</p>
+                      <ul className="text-[11px] text-emerald-800 space-y-1 list-disc list-inside leading-snug">
+                        <li>Book <strong>Prepaid</strong> shipments immediately across 29,000+ Indian pincodes</li>
+                        <li>Generate instant AWB &amp; shipping labels and track deliveries live</li>
+                        <li>Use wallet recharges, cashback rewards, and standard payouts</li>
+                      </ul>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-1">
+                      <p className="text-xs font-extrabold text-blue-950">Unlock Cash on Delivery (COD) &amp; More</p>
+                      <p className="text-[11px] text-blue-900 leading-relaxed">
+                        To get the benefit of <strong>Cash on Delivery (COD)</strong> orders, 24-hour COD settlements, and higher seller limits, please complete your <strong>Full KYC</strong> (Max 10-12 hrs review).
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Payment Mode Unlock Breakdown */}
                 <div className="grid grid-cols-2 gap-2.5 text-left">
@@ -1556,7 +1576,7 @@ export default function KycVerificationModal({
                   )}
                   {resultData.kycFullSubmittedAt && (
                     <div className="flex justify-between">
-                      <span className="text-slate-500 font-medium">Normal KYC Submitted</span>
+                      <span className="text-slate-500 font-medium">Full KYC Submitted</span>
                       <span className="font-semibold text-slate-900">
                         {new Date(resultData.kycFullSubmittedAt).toLocaleString()}
                       </span>
@@ -1609,8 +1629,8 @@ export default function KycVerificationModal({
                 <span>
                   {selectedTier === 'full'
                     ? isInstantVerified
-                      ? 'Continue to Normal KYC Docs'
-                      : 'Begin Normal KYC'
+                      ? 'Continue to Full KYC Docs'
+                      : 'Begin Full KYC'
                     : 'Begin Instant KYC'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
@@ -1736,22 +1756,57 @@ export default function KycVerificationModal({
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Submit Normal KYC</span>
+                    <span>Submit Full KYC</span>
                   </>
                 )}
               </button>
             </>
           )}
 
-          {step === 5 && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer active:scale-[0.98]"
-            >
-              Done
-            </button>
-          )}
+          {step === 5 && (() => {
+            const activeRes = resultData || {};
+            const isInstantDoneOnly =
+              (activeRes.kycStatus === 'verified' || user?.kycStatus === 'verified' || isInstantVerified) &&
+              !isFullApproved &&
+              !isFullPending &&
+              activeRes.kycTier !== 'full' &&
+              activeRes.kycFullStatus !== 'approved' &&
+              activeRes.kycFullStatus !== 'pending_review';
+            return (
+              <div className="w-full flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (resultData && onVerified) {
+                      onVerified(resultData);
+                    } else {
+                      onClose?.();
+                    }
+                  }}
+                  className={`${isInstantDoneOnly ? 'flex-1' : 'w-full'} min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer active:scale-[0.98]`}
+                >
+                  Done
+                </button>
+                {isInstantDoneOnly && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setSelectedTier('full');
+                      if (panImageDataUri && !panDocImage) {
+                        setPanDocImage(panImageDataUri);
+                      }
+                      setStep(4);
+                    }}
+                    className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
+                  >
+                    <span>Complete Full KYC</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
 

@@ -639,11 +639,11 @@ export default function DashboardView({
               <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-900">
                   {isFullPending
-                    ? 'Normal KYC Under Review (Max 10-12 hrs) — Prepaid Active, COD Pending'
+                    ? 'Full KYC Under Review (Max 10-12 hrs) — Prepaid Active, COD Pending'
                     : isFullRejected
-                    ? 'Normal KYC Declined — Action Required to Unlock COD'
+                    ? 'Full KYC Declined — Action Required to Unlock COD'
                     : isInstantVerified
-                    ? 'Instant KYC Active (Prepaid) — Unlock COD with Normal KYC'
+                    ? 'Instant KYC Active (Prepaid) — Unlock COD with Full KYC'
                     : user.kycStatus === 'rejected'
                     ? 'KYC Verification Rejected — Action Required'
                     : user.kycStatus === 'pending_review'
@@ -661,7 +661,7 @@ export default function DashboardView({
                     ? user.kycReviewReason || 'Please re-verify your PAN, Aadhaar & pickup address to unlock shipment booking.'
                     : user.kycStatus === 'pending_review'
                     ? 'Your PAN & Aadhaar details are under review. Once approved, you can book your first shipment.'
-                    : 'Verify Instant KYC (~60s) for Prepaid orders, or Normal KYC (Max 10-12 hrs review) for both COD & Prepaid.'}
+                    : 'Verify Instant KYC (~60s) for Prepaid orders, or Full KYC (Max 10-12 hrs review) for both COD & Prepaid.'}
                 </p>
               </div>
             </div>
@@ -680,9 +680,9 @@ export default function DashboardView({
                 {isFullPending
                   ? 'View 10-12h Review Status'
                   : isFullRejected
-                  ? 'Resubmit Normal KYC'
+                  ? 'Resubmit Full KYC'
                   : isInstantVerified
-                  ? 'Unlock COD (Normal KYC)'
+                  ? 'Unlock COD (Full KYC)'
                   : user.kycStatus === 'rejected'
                   ? 'Re-verify KYC'
                   : user.kycStatus === 'pending_review'

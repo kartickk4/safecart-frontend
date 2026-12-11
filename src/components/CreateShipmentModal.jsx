@@ -442,7 +442,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
         return;
       }
       if (err.response?.status === 403 && (err.response?.data?.requiresFullKyc || err.response?.data?.code === 'FULL_KYC_REQUIRED_FOR_COD')) {
-        setError(err.response?.data?.error || 'COD orders require Normal (Full) KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Normal KYC to unlock COD.');
+        setError(err.response?.data?.error || 'COD orders require Full KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Full KYC to unlock COD.');
         setShowKycUpgradeModal(true);
         return;
       }
@@ -908,12 +908,12 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                         <div className="flex-1">
                           <p className="font-extrabold text-amber-950 text-[11px]">
                             {isFullKycPending
-                              ? 'Normal (Full) KYC Under Review (Max 10-12 hrs) — COD Pending'
-                              : 'COD Requires Normal (Full) KYC (Max 10-12 hrs Review)'}
+                              ? 'Full KYC Under Review (Max 10-12 hrs) — COD Pending'
+                              : 'COD Requires Full KYC (Max 10-12 hrs Review)'}
                           </p>
                           <p className="text-[10px] text-amber-800 mt-0.5 leading-relaxed">
                             {isFullKycPending
-                              ? 'Your Normal KYC documents are under review (Max 10-12 hrs). Prepaid shipments are available now; COD unlocks upon approval.'
+                              ? 'Your Full KYC documents are under review (Max 10-12 hrs). Prepaid shipments are available now; COD unlocks upon approval.'
                               : 'Instant KYC unlocks Prepaid only. Upload PAN, Udyam/Trade Licence & Bank Passbook to unlock Cash on Delivery.'}
                           </p>
                         </div>
@@ -924,7 +924,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                         className="ml-6 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
+                        <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Full KYC (Unlock COD)'}</span>
                       </button>
                     </div>
                   )}
@@ -1143,8 +1143,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                   <Lock className="w-4 h-4 text-amber-700 shrink-0" />
                   <span className="text-[11px] text-amber-950 font-bold">
                     {isFullKycPending
-                      ? 'Normal KYC under review (Max 10-12 hrs) — COD will unlock once approved.'
-                      : 'Instant KYC (Prepaid Only): COD requires Normal (Full) KYC (Max 10-12 hrs review).'}
+                      ? 'Full KYC under review (Max 10-12 hrs) — COD will unlock once approved.'
+                      : 'Instant KYC (Prepaid Only): COD requires Full KYC (Max 10-12 hrs review).'}
                   </span>
                 </div>
                 <button
@@ -1153,7 +1153,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                   className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{isFullKycPending ? 'View 10-12h Status' : 'Upgrade to Normal KYC'}</span>
+                  <span>{isFullKycPending ? 'View 10-12h Status' : 'Upgrade to Full KYC'}</span>
                 </button>
               </div>
             )}
@@ -1916,7 +1916,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
           }}
         />
 
-        {/* Normal (Full) KYC Upgrade Modal */}
+        {/* Full KYC Upgrade Modal */}
         <KycVerificationModal
           isOpen={showKycUpgradeModal}
           onClose={() => setShowKycUpgradeModal(false)}

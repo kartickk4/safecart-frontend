@@ -197,7 +197,7 @@ export default function AdminView({ user, onBackToApp }) {
   const [previewImage, setPreviewImage] = useState(null);
   const [selectedAuditLog, setSelectedAuditLog] = useState(null);
 
-  // Normal (Full) KYC 24h Reviews
+  // Full KYC 24h Reviews
   const [pendingKycReviews, setPendingKycReviews] = useState([]);
   const [selectedKycReview, setSelectedKycReview] = useState(null);
   const [isKycReviewModalOpen, setIsKycReviewModalOpen] = useState(false);
@@ -3106,7 +3106,7 @@ export default function AdminView({ user, onBackToApp }) {
           </div>
         )}
 
-        {/* TAB: NORMAL KYC REVIEWS (24h) */}
+        {/* TAB: Full KYC REVIEWS (24h) */}
         {activeTab === 'kyc_reviews' && (
           <div className="space-y-6 animate-in fade-in duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3225,7 +3225,7 @@ export default function AdminView({ user, onBackToApp }) {
                         <td colSpan="5" className="p-10 text-center text-slate-500">
                           <div className="flex flex-col items-center gap-2">
                             <ShieldCheck className="w-8 h-8 text-emerald-500/70" />
-                            <p className="font-semibold text-slate-700">No pending Normal KYC reviews</p>
+                            <p className="font-semibold text-slate-700">No pending Full KYC reviews</p>
                             <p className="text-[11px] text-slate-400">All KYC reviews and Instant KYC audits have been reviewed.</p>
                           </div>
                         </td>
@@ -4402,7 +4402,7 @@ export default function AdminView({ user, onBackToApp }) {
               </div>
 
               <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3 text-[11px] text-amber-900 leading-relaxed">
-                This will reset the user&apos;s Instant and Normal (Full) KYC status to <strong>Rejected</strong>, clear their
+                This will reset the user&apos;s Instant and Full KYC status to <strong>Rejected</strong>, clear their
                 verified KYC hashes, delete any leftover review photos, and block new shipment bookings until they
                 complete Re-KYC.
               </div>
@@ -4628,7 +4628,7 @@ export default function AdminView({ user, onBackToApp }) {
         document.body
       )}
 
-      {/* NORMAL KYC INSPECT & APPROVE/REJECT MODAL */}
+      {/* Full KYC INSPECT & APPROVE/REJECT MODAL */}
       {isKycReviewModalOpen && selectedKycReview && createPortal(
         <div className="fixed inset-0 z-[130] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
@@ -4639,7 +4639,7 @@ export default function AdminView({ user, onBackToApp }) {
                   <span>
                     {selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review'
                       ? 'Inspect Instant KYC Submission'
-                      : 'Inspect Normal KYC Submission'}
+                      : 'Inspect Full KYC Submission'}
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -4681,9 +4681,9 @@ export default function AdminView({ user, onBackToApp }) {
                   <div className="flex items-start gap-2.5">
                     <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-bold">Instant KYC Privacy Notice (No Raw Images Stored)</p>
+                      <p className="font-bold">Instant KYC Review (Aadhaar Photos Never Stored)</p>
                       <p className="text-[11px] text-blue-800 mt-0.5">
-                        Instant KYC (PAN + Aadhaar + Live Selfie) does not persist raw ID photos or selfies in R2 storage for user privacy. Only Normal (Full) KYC submissions store R2 document photos for manual inspection.
+                        Aadhaar images are never stored in R2 for user privacy. Only the PAN Card photo and Live Selfie are attached for review and auto-deleted upon decision.
                       </p>
                     </div>
                   </div>
@@ -4724,9 +4724,11 @@ export default function AdminView({ user, onBackToApp }) {
               ) : (
               <div
                 className={`grid grid-cols-1 md:grid-cols-2 ${
-                  selectedKycReview.kycInstantAuditStatus === 'pending_review' &&
-                  selectedKycReview.kycFullStatus !== 'pending_review' &&
-                  selectedKycReview.kycStatus !== 'pending_review'
+                  (selectedKycReview.kycInstantAuditStatus === 'pending_review' ||
+                    (selectedKycReview.kycStatus === 'pending_review' &&
+                      !selectedKycReview.kycFullDocs?.businessDocKey &&
+                      !selectedKycReview.kycFullDocs?.bankDocKey)) &&
+                  selectedKycReview.kycFullStatus !== 'pending_review'
                     ? 'lg:grid-cols-2'
                     : 'lg:grid-cols-4'
                 } gap-4`}
@@ -4739,7 +4741,12 @@ export default function AdminView({ user, onBackToApp }) {
                   const isInstantOnly =
                     selectedKycReview.kycStatus === 'pending_review' &&
                     selectedKycReview.kycFullStatus !== 'pending_review';
-                  if (isInstantAuditOnly) {
+                  if (
+                    isInstantAuditOnly ||
+                    (isInstantOnly &&
+                      !selectedKycReview.kycFullDocs?.businessDocKey &&
+                      !selectedKycReview.kycFullDocs?.bankDocKey)
+                  ) {
                     return [
                       { key: 'panDocKey', label: '1. PAN Card Photo' },
                       { key: 'selfieDocKey', label: '2. Live Face Selfie' }
@@ -4905,7 +4912,7 @@ export default function AdminView({ user, onBackToApp }) {
                     ? 'Processing...'
                     : selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review'
                     ? 'Approve Instant KYC (Unlock Prepaid)'
-                    : 'Approve Normal KYC (Unlock COD)'}
+                    : 'Approve Full KYC (Unlock COD)'}
                 </span>
               </button>
             </div>

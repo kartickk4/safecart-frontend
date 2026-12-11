@@ -496,7 +496,7 @@ export const adminAPI = {
   verify2FA: (token) => api.post(`${ADMIN_2FA_PREFIX}/verify`, { token }),
   disable2FA: (token) => api.post(`${ADMIN_2FA_PREFIX}/disable`, { token }),
 
-  // Normal (Full) KYC 24h Admin Review
+  // Full KYC 24h Admin Review
   getPendingKycReviews: () => api.get(`${ADMIN_API_PREFIX}/kyc/pending`),
   getKycReviewDocBlob: (userId, docField) => api.get(`${ADMIN_API_PREFIX}/kyc/doc/${userId}/${docField}`, { responseType: 'blob' }),
   reviewFullKyc: (userId, data) => api.post(`${ADMIN_API_PREFIX}/kyc/${userId}/review`, data),
