@@ -55,10 +55,13 @@ export default function KycVerificationModal({
   onVerified
 }) {
   const isInstantVerified = user?.kycStatus === 'verified' || user?.kycTier === 'instant' || user?.kycTier === 'full';
+  const isInstantPending = user?.kycStatus === 'pending_review';
   const isFullPending = user?.kycFullStatus === 'pending_review';
   const isFullApproved = user?.kycTier === 'full' || user?.kycFullStatus === 'approved';
+  const isLockedInStatusView = isInstantPending || isFullPending || isFullApproved;
 
-  const [step, setStep] = useState(() => (isFullPending || isFullApproved ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Normal KYC Docs, 5: Result
+  const [rawStep, setStep] = useState(() => (isLockedInStatusView ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Normal KYC Docs, 5: Result
+  const step = isLockedInStatusView ? 5 : rawStep;
   const [selectedTier, setSelectedTier] = useState(() => {
     if (initialTier === 'full' || initialTier === 'instant') return initialTier;
     return isInstantVerified ? 'full' : 'instant';
@@ -100,10 +103,11 @@ export default function KycVerificationModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [resultData, setResultData] = useState(() =>
-    isFullPending || isFullApproved
+    isLockedInStatusView
       ? {
-          kycStatus: user?.kycStatus || 'verified',
-          kycTier: user?.kycTier || 'instant',
+          kycStatus: user?.kycStatus || (isFullApproved ? 'verified' : 'pending_review'),
+          kycTier: user?.kycTier || 'none',
+          kycReviewReason: user?.kycReviewReason || '',
           kycFullStatus: user?.kycFullStatus || 'none',
           kycFullSubmittedAt: user?.kycFullSubmittedAt || null,
           kycFullReviewReason: user?.kycFullReviewReason || '',
@@ -1400,8 +1404,11 @@ export default function KycVerificationModal({
           )}
 
           {/* STEP 5: RESULT & TWO-TIER STATUS */}
-          {step === 5 && resultData && (() => {
-            const prepaidUnlocked =
+          {step === 5 &&
+            ((activeResult) => {
+              if (!activeResult) return null;
+              const resultData = activeResult;
+              const prepaidUnlocked =
               resultData.kycStatus === 'verified' ||
               resultData.kycTier === 'instant' ||
               resultData.kycTier === 'full';
@@ -1564,7 +1571,22 @@ export default function KycVerificationModal({
                 </div>
               </div>
             );
-          })()}
+          })(
+            resultData ||
+              (isLockedInStatusView
+                ? {
+                    kycStatus: user?.kycStatus || (isFullApproved ? 'verified' : 'pending_review'),
+                    kycTier: user?.kycTier || 'none',
+                    kycReviewReason: user?.kycReviewReason || '',
+                    kycFullStatus: user?.kycFullStatus || 'none',
+                    kycFullSubmittedAt: user?.kycFullSubmittedAt || null,
+                    kycFullReviewReason: user?.kycFullReviewReason || '',
+                    kycVerifiedName: user?.kycVerifiedName || '',
+                    kycPanMasked: user?.kycPanMasked || '',
+                    kycAadhaarLast4: user?.kycAadhaarLast4 || ''
+                  }
+                : null)
+          )}
         </div>
 
         {/* Sticky Footer Actions */}

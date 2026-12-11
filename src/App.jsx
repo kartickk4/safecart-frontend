@@ -585,6 +585,38 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    let lastSyncAt = 0;
+    const syncProfileOnFocus = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (!localStorage.getItem('securekaro_token')) return;
+      const now = Date.now();
+      if (now - lastSyncAt < 10000) return;
+      lastSyncAt = now;
+      try {
+        clearApiCache('/profile');
+        const res = await profileAPI.getProfile();
+        if (!res?.data) return;
+        const savedRole = localStorage.getItem('securekaro_active_role');
+        const syncedUser = { ...res.data };
+        if (savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
+          syncedUser.activeRole = savedRole;
+          syncedUser.role = savedRole;
+        }
+        setUser(syncedUser);
+        localStorage.setItem('securekaro_user', JSON.stringify(syncedUser));
+      } catch (_) {
+        // Ignore transient background sync errors
+      }
+    };
+    window.addEventListener('focus', syncProfileOnFocus);
+    document.addEventListener('visibilitychange', syncProfileOnFocus);
+    return () => {
+      window.removeEventListener('focus', syncProfileOnFocus);
+      document.removeEventListener('visibilitychange', syncProfileOnFocus);
+    };
+  }, []);
+
   const handleAuthSuccess = async (userData, newUserFlag) => {
     if (isUnverifiedGoogleSignupUser(userData)) {
       authAPI.logout().catch(() => { });
