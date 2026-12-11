@@ -4495,7 +4495,11 @@ export default function AdminView({ user, onBackToApp }) {
               <div>
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-blue-600" />
-                  <span>Inspect Normal KYC Submission</span>
+                  <span>
+                    {selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review'
+                      ? 'Inspect Instant KYC Submission'
+                      : 'Inspect Normal KYC Submission'}
+                  </span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {selectedKycReview.fullName || 'Merchant'} · {selectedKycReview.email} · PAN: <span className="font-mono font-bold">{selectedKycReview.kycPanMasked || 'N/A'}</span> · Aadhaar: <span className="font-mono font-bold">{selectedKycReview.kycAadhaarLast4 ? `XXXX-${selectedKycReview.kycAadhaarLast4}` : 'N/A'}</span>
@@ -4518,6 +4522,25 @@ export default function AdminView({ user, onBackToApp }) {
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">
+              {selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review' ? (
+                <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
+                  <div className="flex items-start gap-2.5">
+                    <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">Instant KYC Privacy Notice (No Raw Images Stored)</p>
+                      <p className="text-[11px] text-blue-800 mt-0.5">
+                        Instant KYC (PAN + Aadhaar + Live Selfie) does not persist raw ID photos or selfies in R2 storage for user privacy. Only Normal (Full) KYC submissions store R2 document photos for manual inspection.
+                      </p>
+                    </div>
+                  </div>
+                  {selectedKycReview.kycReviewReason && (
+                    <div className="pt-2 border-t border-blue-200/70">
+                      <p className="text-[11px] font-bold text-blue-900">Review Reason:</p>
+                      <p className="text-[11px] text-blue-800 mt-0.5">{selectedKycReview.kycReviewReason}</p>
+                    </div>
+                  )}
+                </div>
+              ) : (
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
@@ -4527,6 +4550,7 @@ export default function AdminView({ user, onBackToApp }) {
                   </p>
                 </div>
               </div>
+              )}
 
               {kycDocError && (
                 <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
@@ -4665,7 +4689,13 @@ export default function AdminView({ user, onBackToApp }) {
                 className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle className="w-4 h-4" />
-                <span>{kycReviewSubmitting ? 'Processing...' : 'Approve Normal KYC (Unlock COD)'}</span>
+                <span>
+                  {kycReviewSubmitting
+                    ? 'Processing...'
+                    : selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review'
+                    ? 'Approve Instant KYC (Unlock Prepaid)'
+                    : 'Approve Normal KYC (Unlock COD)'}
+                </span>
               </button>
             </div>
           </div>
