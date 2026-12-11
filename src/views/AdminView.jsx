@@ -1400,7 +1400,7 @@ export default function AdminView({ user, onBackToApp }) {
             { id: 'disputes', label: 'Disputes & Claims', icon: Scale, badge: analytics?.disputes?.openClaimsCount, badgeColor: 'bg-rose-500' },
             { id: 'support_tickets', label: 'Support Tickets', icon: HelpCircle, badge: openTicketsCount > 0 ? openTicketsCount : undefined, badgeColor: 'bg-blue-500' },
             { id: 'users', label: 'Users & Merchants', icon: Users, badge: analytics?.users?.total },
-            { id: 'kyc_reviews', label: 'KYC Reviews (24h)', icon: ShieldCheck, badge: pendingKycReviews.length > 0 ? pendingKycReviews.length : undefined, badgeColor: 'bg-amber-500' },
+            { id: 'kyc_reviews', label: 'KYC Reviews (10-12h)', icon: ShieldCheck, badge: pendingKycReviews.length > 0 ? pendingKycReviews.length : undefined, badgeColor: 'bg-amber-500' },
             { id: 'finance', label: 'Finance & Payouts', icon: DollarSign, badge: withdrawals.filter(w => w.status === 'PENDING').length || undefined, badgeColor: 'bg-amber-500' },
             { id: 'system', label: 'System & Config', icon: Settings },
             { id: 'broadcast', label: 'Broadcast Hub', icon: Send },
@@ -3111,7 +3111,7 @@ export default function AdminView({ user, onBackToApp }) {
           <div className="space-y-6 animate-in fade-in duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-slate-900">Normal (Full) KYC Reviews (24h SLA)</h2>
+                <h2 className="text-base font-extrabold text-slate-900">KYC Reviews &amp; Instant Audits (Max 10-12 hrs SLA)</h2>
                 <p className="text-xs text-slate-500">
                   Inspect private PAN, Udyam/Trade Licence, and Bank Passbook photos to verify genuine originals (not printed photocopies) before unlocking COD. Review photos are auto-deleted from R2 immediately upon decision.
                 </p>
@@ -3226,7 +3226,7 @@ export default function AdminView({ user, onBackToApp }) {
                           <div className="flex flex-col items-center gap-2">
                             <ShieldCheck className="w-8 h-8 text-emerald-500/70" />
                             <p className="font-semibold text-slate-700">No pending Normal KYC reviews</p>
-                            <p className="text-[11px] text-slate-400">All 24h COD KYC submissions have been reviewed.</p>
+                            <p className="text-[11px] text-slate-400">All KYC reviews and Instant KYC audits have been reviewed.</p>
                           </div>
                         </td>
                       </tr>
@@ -4664,7 +4664,19 @@ export default function AdminView({ user, onBackToApp }) {
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">
-              {selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review' ? (
+              {selectedKycReview.kycInstantAuditStatus === 'pending_review' &&
+              selectedKycReview.kycFullStatus !== 'pending_review' &&
+              selectedKycReview.kycStatus !== 'pending_review' ? (
+                <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 flex items-start gap-2.5">
+                  <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Instant KYC Post-Approval Audit (Prepaid Already Active)</p>
+                    <p className="text-[11px] text-blue-800 mt-0.5">
+                      Profile, PAN, Aadhaar, and Father&apos;s names matched automatically. Inspect the PAN Card and Live Selfie below. Approving or rejecting permanently deletes both R2 photos without notifying the user.
+                    </p>
+                  </div>
+                </div>
+              ) : selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review' ? (
                 <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
                   <div className="flex items-start gap-2.5">
                     <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
@@ -4710,11 +4722,29 @@ export default function AdminView({ user, onBackToApp }) {
                   No temporary review photos were attached to this older submission. Approve/reject based on the review reason above, or ask the merchant to re-submit KYC to attach live review photos.
                 </div>
               ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div
+                className={`grid grid-cols-1 md:grid-cols-2 ${
+                  selectedKycReview.kycInstantAuditStatus === 'pending_review' &&
+                  selectedKycReview.kycFullStatus !== 'pending_review' &&
+                  selectedKycReview.kycStatus !== 'pending_review'
+                    ? 'lg:grid-cols-2'
+                    : 'lg:grid-cols-4'
+                } gap-4`}
+              >
                 {(() => {
+                  const isInstantAuditOnly =
+                    selectedKycReview.kycInstantAuditStatus === 'pending_review' &&
+                    selectedKycReview.kycFullStatus !== 'pending_review' &&
+                    selectedKycReview.kycStatus !== 'pending_review';
                   const isInstantOnly =
                     selectedKycReview.kycStatus === 'pending_review' &&
                     selectedKycReview.kycFullStatus !== 'pending_review';
+                  if (isInstantAuditOnly) {
+                    return [
+                      { key: 'panDocKey', label: '1. PAN Card Photo' },
+                      { key: 'selfieDocKey', label: '2. Live Face Selfie' }
+                    ];
+                  }
                   return [
                     { key: 'panDocKey', label: '1. PAN Card Photo' },
                     {

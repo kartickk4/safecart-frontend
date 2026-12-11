@@ -1715,13 +1715,13 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                           <div className="flex-1">
                             <p className="font-extrabold text-amber-950">
                               {isFullKycPending
-                                ? 'Normal (Full) KYC Under 24h Review — COD Pending'
-                                : 'COD Requires Normal (Full) KYC (24h Review)'}
+                                ? 'Normal (Full) KYC Under Review (Max 10-12 hrs) — COD Pending'
+                                : 'COD Requires Normal (Full) KYC (Max 10-12 hrs Review)'}
                             </p>
                             <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
                               {isFullKycPending
-                                ? 'Your PAN, Udyam/Trade Licence & Bank Passbook are being reviewed by our team (up to 24h). You can book Prepaid shipments now; COD will unlock once approved.'
-                                : 'Your account has Instant KYC (Prepaid Only). Upload your PAN, Udyam/Trade Licence & Bank Passbook for 24h Admin review to unlock Cash on Delivery.'}
+                                ? 'Your PAN, Udyam/Trade Licence & Bank Passbook are being reviewed by our team (Max 10-12 hrs). You can book Prepaid shipments now; COD will unlock once approved.'
+                                : 'Your account has Instant KYC (Prepaid Only). Upload your PAN, Udyam/Trade Licence & Bank Passbook for Admin review (Max 10-12 hrs) to unlock Cash on Delivery.'}
                             </p>
                           </div>
                         </div>
@@ -1732,7 +1732,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                             className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>{isFullKycPending ? 'View 24h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
+                            <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Normal KYC (Unlock COD)'}</span>
                           </button>
                         </div>
                       </div>

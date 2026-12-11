@@ -639,7 +639,7 @@ export default function DashboardView({
               <div className="min-w-0">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-900">
                   {isFullPending
-                    ? 'Normal KYC Under 24h Review — Prepaid Active, COD Pending'
+                    ? 'Normal KYC Under Review (Max 10-12 hrs) — Prepaid Active, COD Pending'
                     : isFullRejected
                     ? 'Normal KYC Declined — Action Required to Unlock COD'
                     : isInstantVerified
@@ -652,16 +652,16 @@ export default function DashboardView({
                 </h4>
                 <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                   {isFullPending
-                    ? 'Your PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie are under 24h admin review. You can book Prepaid shipments now.'
+                    ? 'Your PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie are under admin review (Max 10-12 hrs). You can book Prepaid shipments now.'
                     : isFullRejected
                     ? user.kycFullReviewReason || 'Please re-submit clear PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie to unlock COD.'
                     : isInstantVerified
-                    ? 'Prepaid bookings are unlocked. Upload PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie (24h review) to unlock COD.'
+                    ? 'Prepaid bookings are unlocked. Upload PAN, Udyam/Trade Licence, Bank Passbook & Live Selfie (Max 10-12 hrs review) to unlock COD.'
                     : user.kycStatus === 'rejected'
                     ? user.kycReviewReason || 'Please re-verify your PAN, Aadhaar & pickup address to unlock shipment booking.'
                     : user.kycStatus === 'pending_review'
                     ? 'Your PAN & Aadhaar details are under review. Once approved, you can book your first shipment.'
-                    : 'Verify Instant KYC (~60s) for Prepaid orders, or Normal KYC (24h review) for both COD & Prepaid.'}
+                    : 'Verify Instant KYC (~60s) for Prepaid orders, or Normal KYC (Max 10-12 hrs review) for both COD & Prepaid.'}
                 </p>
               </div>
             </div>
@@ -678,7 +678,7 @@ export default function DashboardView({
             >
               <span>
                 {isFullPending
-                  ? 'View 24h Review Status'
+                  ? 'View 10-12h Review Status'
                   : isFullRejected
                   ? 'Resubmit Normal KYC'
                   : isInstantVerified

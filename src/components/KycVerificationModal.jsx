@@ -706,7 +706,7 @@ export default function KycVerificationModal({
                 {step === 0
                   ? 'Choose your verification tier · DPDP Act compliant'
                   : selectedTier === 'full'
-                  ? 'Business & bank review · Up to 24h Admin approval'
+                  ? 'Business & bank review · Max 10-12 hrs Admin approval'
                   : 'PAN + Aadhaar + Live Selfie · Completes in ~60s'}
               </p>
             </div>
@@ -820,7 +820,7 @@ export default function KycVerificationModal({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-extrabold text-slate-900">2. Normal KYC</span>
                       <span className="text-[10px] font-extrabold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
-                        Up to 24h
+                        Max 10-12 hrs
                       </span>
                     </div>
                     <p className="text-[11px] font-bold text-emerald-700">COD + Prepaid Unlocked</p>
@@ -855,7 +855,7 @@ export default function KycVerificationModal({
                   <div>
                     <span className="font-extrabold text-slate-900">Retention Period: </span>
                     <span>
-                      Normal KYC review photos are deleted immediately upon Admin Approve/Reject (within 24h–30d). Your verification record is kept while your account is active or until DPDP deletion.
+                      Normal KYC review photos are deleted immediately upon Admin Approve/Reject (within 10-12 hrs–30d). Your verification record is kept while your account is active or until DPDP deletion.
                     </span>
                   </div>
                   <div>
@@ -1278,7 +1278,7 @@ export default function KycVerificationModal({
               <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#1E56E3] shrink-0 mt-0.5" />
                 <div className="text-[11px] text-slate-700 leading-relaxed">
-                  <p className="font-extrabold text-slate-900">Normal KYC · Up to 24h Admin Review</p>
+                  <p className="font-extrabold text-slate-900">Normal KYC · Max 10-12 hrs Admin Review</p>
                   <p>
                     Upload clear photos of your original PAN card, business proof, and bank proof to unlock{' '}
                     <strong>Cash on Delivery (COD)</strong>. Photos are stored in private Admin-only R2 and deleted automatically after review.
@@ -1444,7 +1444,7 @@ export default function KycVerificationModal({
                     {codUnlocked
                       ? 'Normal KYC Approved · COD + Prepaid Unlocked'
                       : codPending
-                      ? 'Normal KYC Submitted · 24h Admin Review'
+                      ? 'Normal KYC Submitted · Max 10-12 hrs Review'
                       : codRejected
                       ? 'Normal KYC Declined'
                       : resultData.kycStatus === 'verified'
@@ -1457,7 +1457,7 @@ export default function KycVerificationModal({
                     {codUnlocked
                       ? 'Both Prepaid and Cash on Delivery (COD) shipments are now unlocked for your account.'
                       : codPending
-                      ? 'Prepaid shipments are active now. Our team is reviewing your PAN, business proof, and bank proof (up to 24 hours) to unlock COD. Review photos are deleted automatically once reviewed.'
+                      ? 'Prepaid shipments are active now. Our team is reviewing your PAN, business proof, and bank proof (Max 10-12 hrs) to unlock COD. Review photos are deleted automatically once reviewed.'
                       : codRejected
                       ? resultData.kycFullReviewReason || 'Please resubmit clear photos of your original documents.'
                       : resultData.kycStatus === 'verified'
@@ -1731,7 +1731,7 @@ export default function KycVerificationModal({
                 {submitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Submitting for 24h Review...</span>
+                    <span>Submitting for Review (Max 10-12 hrs)...</span>
                   </>
                 ) : (
                   <>
