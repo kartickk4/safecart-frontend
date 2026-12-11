@@ -201,6 +201,7 @@ export default function AdminView({ user, onBackToApp }) {
   const [kycDocLoading, setKycDocLoading] = useState(false);
   const [kycDocError, setKycDocError] = useState('');
   const [kycRejectReason, setKycRejectReason] = useState('');
+  const [kycReviewActionError, setKycReviewActionError] = useState('');
   const [kycReviewSubmitting, setKycReviewSubmitting] = useState(false);
 
   // Check admin rights (strictly primary owner email only)
@@ -4511,7 +4512,8 @@ export default function AdminView({ user, onBackToApp }) {
                   Object.values(kycDocUrls).forEach((u) => {
                     if (u) URL.revokeObjectURL(u);
                   });
-                  setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                  setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                  setKycReviewActionError('');
                   setIsKycReviewModalOpen(false);
                   setSelectedKycReview(null);
                 }}
@@ -4638,10 +4640,19 @@ export default function AdminView({ user, onBackToApp }) {
                 <textarea
                   rows={2}
                   value={kycRejectReason}
-                  onChange={(e) => setKycRejectReason(e.target.value)}
+                  onChange={(e) => {
+                    setKycRejectReason(e.target.value);
+                    if (kycReviewActionError) setKycReviewActionError('');
+                  }}
                   placeholder="e.g., PAN card appears to be a printed photocopy; please upload original document photo."
                   className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
+                {kycReviewActionError && (
+                  <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{kycReviewActionError}</span>
+                  </p>
+                )}
               </div>
             </div>
 
@@ -4652,9 +4663,11 @@ export default function AdminView({ user, onBackToApp }) {
                 onClick={async () => {
                   const reason = kycRejectReason.trim();
                   if (!reason) {
+                    setKycReviewActionError('Please enter a rejection reason above before clicking Reject.');
                     showToast('Please enter a rejection reason before rejecting.', 'error');
                     return;
                   }
+                  setKycReviewActionError('');
                   setKycReviewSubmitting(true);
                   try {
                     const res = await adminAPI.reviewFullKyc(selectedKycReview._id, {
@@ -4662,17 +4675,20 @@ export default function AdminView({ user, onBackToApp }) {
                       reason,
                     });
                     if (res.data?.success) {
-                      showToast('Normal KYC rejected and R2 review documents deleted.', 'success');
+                      showToast('KYC rejected and temporary review documents deleted.', 'success');
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
                       });
-                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                      setKycRejectReason('');
                       setIsKycReviewModalOpen(false);
                       setSelectedKycReview(null);
-                      await loadTabContent();
+                      await loadTabContent(true);
                     }
                   } catch (err) {
-                    showToast(err.response?.data?.error || 'Failed to reject Normal KYC.', 'error');
+                    const errMsg = err.response?.data?.error || 'Failed to reject KYC.';
+                    setKycReviewActionError(errMsg);
+                    showToast(errMsg, 'error');
                   } finally {
                     setKycReviewSubmitting(false);
                   }
@@ -4680,29 +4696,33 @@ export default function AdminView({ user, onBackToApp }) {
                 className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
-                <span>Reject &amp; Delete Docs</span>
+                <span>{kycReviewSubmitting ? 'Processing...' : 'Reject & Delete Docs'}</span>
               </button>
               <button
                 type="button"
                 disabled={kycReviewSubmitting}
                 onClick={async () => {
+                  setKycReviewActionError('');
                   setKycReviewSubmitting(true);
                   try {
                     const res = await adminAPI.reviewFullKyc(selectedKycReview._id, {
                       decision: 'approve',
                     });
                     if (res.data?.success) {
-                      showToast('Normal KYC approved! COD unlocked & R2 review docs deleted.', 'success');
+                      showToast('KYC approved & temporary review docs deleted.', 'success');
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
                       });
-                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null });
+                      setKycDocUrls({ panDocKey: null, businessDocKey: null, bankDocKey: null, selfieDocKey: null });
+                      setKycRejectReason('');
                       setIsKycReviewModalOpen(false);
                       setSelectedKycReview(null);
-                      await loadTabContent();
+                      await loadTabContent(true);
                     }
                   } catch (err) {
-                    showToast(err.response?.data?.error || 'Failed to approve Normal KYC.', 'error');
+                    const errMsg = err.response?.data?.error || 'Failed to approve KYC.';
+                    setKycReviewActionError(errMsg);
+                    showToast(errMsg, 'error');
                   } finally {
                     setKycReviewSubmitting(false);
                   }
