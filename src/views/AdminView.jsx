@@ -4558,20 +4558,40 @@ export default function AdminView({ user, onBackToApp }) {
                 </div>
               )}
 
+              {selectedKycReview.kycStatus === 'pending_review' &&
+              selectedKycReview.kycFullStatus !== 'pending_review' &&
+              !selectedKycReview.kycFullDocs?.panDocKey &&
+              !selectedKycReview.kycFullDocs?.businessDocKey &&
+              !selectedKycReview.kycFullDocs?.bankDocKey &&
+              !selectedKycReview.kycFullDocs?.selfieDocKey ? (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+                  No temporary review photos were attached to this older submission. Approve/reject based on the review reason above, or ask the merchant to re-submit KYC to attach live review photos.
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { key: 'panDocKey', label: '1. PAN Card Photo' },
-                  {
-                    key: 'businessDocKey',
-                    label: selectedKycReview.businessDocType === 'udyam'
-                      ? '2. Udyam Registration'
-                      : selectedKycReview.businessDocType === 'trade_licence'
-                      ? '2. Trade Licence'
-                      : '2. Business Proof',
-                  },
-                  { key: 'bankDocKey', label: '3. Bank Passbook / Cheque' },
-                  { key: 'selfieDocKey', label: '4. Live Face Selfie' },
-                ].map(({ key, label }) => {
+                {(() => {
+                  const isInstantOnly =
+                    selectedKycReview.kycStatus === 'pending_review' &&
+                    selectedKycReview.kycFullStatus !== 'pending_review';
+                  return [
+                    { key: 'panDocKey', label: '1. PAN Card Photo' },
+                    {
+                      key: 'businessDocKey',
+                      label: isInstantOnly
+                        ? '2. Aadhaar Front'
+                        : selectedKycReview.businessDocType === 'udyam'
+                        ? '2. Udyam Registration'
+                        : selectedKycReview.businessDocType === 'trade_licence'
+                        ? '2. Trade Licence'
+                        : '2. Business Proof',
+                    },
+                    {
+                      key: 'bankDocKey',
+                      label: isInstantOnly ? '3. Aadhaar Back' : '3. Bank Passbook / Cheque',
+                    },
+                    { key: 'selfieDocKey', label: '4. Live Face Selfie' },
+                  ];
+                })().map(({ key, label }) => {
                   const imgUrl = kycDocUrls[key];
                   return (
                     <div key={key} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col">
@@ -4609,6 +4629,7 @@ export default function AdminView({ user, onBackToApp }) {
                   );
                 })}
               </div>
+              )}
 
               <div className="pt-2 border-t border-slate-200 space-y-2">
                 <label className="block text-xs font-bold text-slate-700">
