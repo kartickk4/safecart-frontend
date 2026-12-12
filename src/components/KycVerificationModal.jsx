@@ -99,10 +99,11 @@ export default function KycVerificationModal({
   const [hasSubmittedInSession, setHasSubmittedInSession] = useState(false);
   const [rawStep, setStep] = useState(0); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Full KYC Docs, 5: Result, 6: Final Review
   const step = isLockedInStatusView ? 5 : (rawStep === 5 && !hasSubmittedInSession ? 0 : rawStep);
-  const [selectedTier, setSelectedTier] = useState(() => {
+  const [selectedTierState, setSelectedTier] = useState(() => {
     if (initialTier === 'full' || initialTier === 'instant') return initialTier;
     return isInstantVerified ? 'full' : 'instant';
   });
+  const selectedTier = isInstantVerified ? 'full' : selectedTierState;
   const [dpdpConsent, setDpdpConsent] = useState(false);
 
   // Step 1: PAN
@@ -851,11 +852,16 @@ export default function KycVerificationModal({
                   {/* Tier 1: Instant KYC */}
                   <button
                     type="button"
-                    onClick={() => setSelectedTier('instant')}
-                    className={`p-3.5 rounded-2xl border-2 text-left transition cursor-pointer space-y-2 ${
-                      selectedTier === 'instant'
-                        ? 'border-[#1E56E3] bg-blue-50/50 ring-2 ring-blue-500/15'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    disabled={isInstantVerified}
+                    onClick={() => {
+                      if (!isInstantVerified) setSelectedTier('instant');
+                    }}
+                    className={`p-3.5 rounded-2xl border-2 text-left transition space-y-2 ${
+                      isInstantVerified
+                        ? 'border-emerald-200 bg-emerald-50/40 opacity-80 cursor-not-allowed'
+                        : selectedTier === 'instant'
+                        ? 'border-[#1E56E3] bg-blue-50/50 ring-2 ring-blue-500/15 cursor-pointer'
+                        : 'border-slate-200 bg-white hover:border-slate-300 cursor-pointer'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
