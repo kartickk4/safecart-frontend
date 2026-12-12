@@ -96,8 +96,9 @@ export default function KycVerificationModal({
   const isFullApproved = user?.kycTier === 'full' || user?.kycFullStatus === 'approved';
   const isLockedInStatusView = isInstantPending || isFullPending || isFullApproved;
 
-  const [rawStep, setStep] = useState(() => (isLockedInStatusView ? 5 : 0)); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Full KYC Docs, 5: Result
-  const step = isLockedInStatusView ? 5 : rawStep;
+  const [hasSubmittedInSession, setHasSubmittedInSession] = useState(false);
+  const [rawStep, setStep] = useState(0); // 0: Disclosure & Tier, 1: PAN, 2: Aadhaar, 3: Selfie & Address, 4: Full KYC Docs, 5: Result, 6: Final Review
+  const step = isLockedInStatusView ? 5 : (rawStep === 5 && !hasSubmittedInSession ? 0 : rawStep);
   const [selectedTier, setSelectedTier] = useState(() => {
     if (initialTier === 'full' || initialTier === 'instant') return initialTier;
     return isInstantVerified ? 'full' : 'instant';
@@ -419,6 +420,7 @@ export default function KycVerificationModal({
       const res = await profileAPI.verifyKyc(payload);
       const data = res.data || {};
       setResultData(data);
+      setHasSubmittedInSession(true);
       if (selectedTier === 'full' && data.kycStatus === 'verified') {
         if (panImageDataUri && !panDocImage) {
           setPanDocImage(panImageDataUri);
@@ -489,6 +491,7 @@ export default function KycVerificationModal({
         kycFullStatus: data.kycFullStatus || 'pending_review'
       };
       setResultData(merged);
+      setHasSubmittedInSession(true);
       setStep(5);
     } catch (err) {
       const serverMsg =
