@@ -44,9 +44,10 @@ export default function PaymentCheckoutModal({
   const welcomeDiscount = isServerWelcomeEligible ? Math.min(Number(user?.welcomeOffer?.amount || 50), rawPayableAmount) : 0;
   const payableAmount = Math.max(0, parseFloat((rawPayableAmount - welcomeDiscount).toFixed(2)));
   const currentWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
-  const hasSufficientWallet = currentWallet >= payableAmount && (payableAmount > 0 || isServerWelcomeEligible);
+  const hasSufficientWallet = currentWallet > 0 && currentWallet >= payableAmount;
   const isRawWalletInsufficient = currentWallet < rawPayableAmount && rawPayableAmount > 0;
   const shortfall = Math.max(0, parseFloat((payableAmount - currentWallet).toFixed(2)));
+  const rechargeAmount = Math.max(200, shortfall > 0 ? shortfall : payableAmount);
 
   const [selectedMethod, setSelectedMethod] = useState(isDeductFromSettlement || hasSufficientWallet ? 'WALLET' : 'UPI');
   const [showReview, setShowReview] = useState(true);
@@ -122,7 +123,6 @@ export default function PaymentCheckoutModal({
 
     try {
       const paymentModeKey = selectedMethod === 'UPI' ? 'upi' : 'card';
-      const rechargeAmount = shortfall > 0 ? shortfall : payableAmount;
 
       // 1. Create order on PhonePe gateway
       const orderRes = await walletAPI.createRechargeOrder({
@@ -457,10 +457,10 @@ export default function PaymentCheckoutModal({
                   <span>Pay ₹{payableAmount.toFixed(2)} from Wallet &amp; Book</span>
                 )
               ) : (
-                <span>Pay ₹{payableAmount.toFixed(2)} with PhonePe</span>
+                <span>{rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via PhonePe` : `Pay ₹${payableAmount.toFixed(2)} with PhonePe`}</span>
               )
             ) : selectedMethod === 'UPI' ? (
-              <span>Pay ₹{payableAmount.toFixed(2)} via UPI (PhonePe)</span>
+              <span>{!hasSufficientWallet && rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via UPI (PhonePe)` : `Pay ₹${payableAmount.toFixed(2)} via UPI (PhonePe)`}</span>
             ) : (
               <span>Pay Using Other Methods</span>
             )}
