@@ -3162,13 +3162,26 @@ export default function AdminView({ user, onBackToApp }) {
                             </div>
                           </td>
                           <td className="p-4">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase">
-                              {item.businessDocType === 'udyam'
-                                ? 'Udyam Registration'
-                                : item.businessDocType === 'trade_licence'
-                                ? 'Trade Licence'
-                                : 'Business Doc'}
-                            </span>
+                            {item.kycInstantAuditStatus === 'pending_review' &&
+                            item.kycFullStatus !== 'pending_review' &&
+                            item.kycStatus !== 'pending_review' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                                Instant KYC Audit (Prepaid Active)
+                              </span>
+                            ) : item.kycStatus === 'pending_review' && item.kycFullStatus !== 'pending_review' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 uppercase">
+                                Instant KYC (Pending)
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 uppercase">
+                                Full KYC ·{' '}
+                                {item.businessDocType === 'udyam'
+                                  ? 'Udyam Registration'
+                                  : item.businessDocType === 'trade_licence'
+                                  ? 'Trade Licence'
+                                  : 'Business Doc'}
+                              </span>
+                            )}
                           </td>
                           <td className="p-4 text-slate-600 font-mono text-[11px]">
                             {item.kycFullSubmittedAt
@@ -4855,6 +4868,9 @@ export default function AdminView({ user, onBackToApp }) {
                       reason,
                     });
                     if (res.data?.success) {
+                      clearApiCache('/sk-ops-console-9x');
+                      const reviewedId = selectedKycReview._id;
+                      setPendingKycReviews((prev) => prev.filter((x) => x._id !== reviewedId));
                       showToast('KYC rejected and temporary review documents deleted.', 'success');
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
@@ -4889,6 +4905,9 @@ export default function AdminView({ user, onBackToApp }) {
                       decision: 'approve',
                     });
                     if (res.data?.success) {
+                      clearApiCache('/sk-ops-console-9x');
+                      const reviewedId = selectedKycReview._id;
+                      setPendingKycReviews((prev) => prev.filter((x) => x._id !== reviewedId));
                       showToast('KYC approved & temporary review docs deleted.', 'success');
                       Object.values(kycDocUrls).forEach((u) => {
                         if (u) URL.revokeObjectURL(u);
@@ -4913,6 +4932,10 @@ export default function AdminView({ user, onBackToApp }) {
                 <span>
                   {kycReviewSubmitting
                     ? 'Processing...'
+                    : selectedKycReview.kycInstantAuditStatus === 'pending_review' &&
+                      selectedKycReview.kycFullStatus !== 'pending_review' &&
+                      selectedKycReview.kycStatus !== 'pending_review'
+                    ? 'Approve Audit & Delete Photos'
                     : selectedKycReview.kycStatus === 'pending_review' && selectedKycReview.kycFullStatus !== 'pending_review'
                     ? 'Approve Instant KYC (Unlock Prepaid)'
                     : 'Approve Full KYC (Unlock COD)'}
