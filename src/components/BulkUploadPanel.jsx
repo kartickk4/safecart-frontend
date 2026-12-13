@@ -1,5 +1,4 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
-import * as XLSX from 'xlsx';
 import {
   Upload, FileSpreadsheet, Download, CheckCircle2,
   AlertTriangle, X, RefreshCw, Send, BarChart2,
@@ -63,7 +62,8 @@ const OPTIONAL_SCHEMA = [
 const TEMPLATE_SCHEMA = [...REQUIRED_SCHEMA, ...OPTIONAL_SCHEMA];
 
 /* ── Download the synchronized v2 template ────────────────────────────────── */
-const downloadTemplate = () => {
+const downloadTemplate = async () => {
+  const XLSX = await import('xlsx');
   // Row 1: Column headers (Bold, cleanly synchronized)
   const headers = TEMPLATE_SCHEMA.map(s => s.col);
   // Row 2: Friendly labels & column letter indicator
@@ -226,9 +226,10 @@ const downloadTemplate = () => {
 };
 
 /* ── Download only error rows for fixing (Synchronized structure) ─────────── */
-const downloadErrorRows = (parsedRows) => {
+const downloadErrorRows = async (parsedRows) => {
   const bad = parsedRows.filter(r => !r.isValid);
   if (!bad.length) return;
+  const XLSX = await import('xlsx');
   const data = bad.map(r => ({
     'Row #':              r.rowNumber,
     '⚠ ERRORS TO FIX':    r.errors?.join(' | ') || '',

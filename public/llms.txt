@@ -1,0 +1,22 @@
+# SecureKaro
+
+> SecureKaro is an Indian B2C courier booking, multi-carrier shipping aggregator, and parcel delivery verification platform serving 29,000+ pincodes with 24-hour COD settlements and QR/OTP delivery proof.
+
+## Public Tools & Calculators
+
+- [Shipping Rate Calculator](https://securekaro.in/rate-calculator): Compare live courier tariffs across Delhivery, Shadowfax, Ekart, and DTDC.
+- [ROI & RTO Savings Calculator](https://securekaro.in/roi-calculator): Estimate COD and RTO fraud savings.
+- [Track Parcel](https://securekaro.in/track): Live AWB shipment tracking and delivery journey.
+
+## Pricing & Support
+
+- [Courier Pricing & Plans](https://securekaro.in/pricing): Transparent B2C shipping tariffs and platform plans.
+- [Customer Support](https://securekaro.in/support): Help center and ticket support.
+- [Contact Us](https://securekaro.in/contact): Grievance officer and support contact details.
+
+## Policies
+
+- [Terms & Conditions](https://securekaro.in/terms)
+- [Privacy Policy](https://securekaro.in/privacy)
+- [Shipping Policy](https://securekaro.in/shipping)
+- [Refund & Cancellation Policy](https://securekaro.in/refunds)

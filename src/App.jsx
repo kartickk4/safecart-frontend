@@ -40,7 +40,7 @@ const ViewLoadingFallback = () => (
     <span className="text-xs font-bold text-slate-500 tracking-wide mt-3">Loading SecureKaro...</span>
   </div>
 );
-import AgentWidget from './components/AgentWidget';
+const AgentWidget = lazyWithRetry(() => import('./components/AgentWidget'));
 import ChatwootWidget from './components/ChatwootWidget';
 import SplashScreen from './components/SplashScreen';
 import AdBanner from './components/AdBanner';
@@ -1558,7 +1558,9 @@ export default function App() {
       {/* FLOATING AI AGENT WIDGET (Available for logged-in users on desktop when not in full-screen ai-agent view and no modal/drawer is active) */}
       {user && currentTab !== 'ai-agent' && !selectedShipment && !isCreateModalOpen && (
         <div className="hidden md:block">
-          <AgentWidget key={user?._id || 'user'} isSupplier={isSupplier} onNavigate={(tab) => setCurrentTab(tab || 'ai-agent')} />
+          <Suspense fallback={null}>
+            <AgentWidget key={user?._id || 'user'} isSupplier={isSupplier} onNavigate={(tab) => setCurrentTab(tab || 'ai-agent')} />
+          </Suspense>
         </div>
       )}
 

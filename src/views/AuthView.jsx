@@ -1198,8 +1198,9 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -1298,7 +1299,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
             <div className="relative flex py-2 items-center">
               <div className="flex-grow border-t border-slate-200"></div>
-              <span className="flex-shrink mx-3 text-xs text-slate-400 font-normal">or</span>
+              <span className="flex-shrink mx-3 text-xs text-slate-600 font-normal">or</span>
               <div className="flex-grow border-t border-slate-200"></div>
             </div>
 
