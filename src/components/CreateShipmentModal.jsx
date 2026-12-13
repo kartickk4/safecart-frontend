@@ -55,7 +55,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
     return () => { isMounted = false; };
   }, [isOpen]);
 
-  const isFirstShipment = modalShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
+  const welcomeSlotsRemaining = user?.welcomeOffer ? (user.welcomeOffer.enabled !== false && Number(user.welcomeOffer.remainingSlots ?? 0) > 0) : true;
+  const isFirstShipment = welcomeSlotsRemaining && modalShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
   const welcomeDiscount = isFirstShipment ? 50 : 0;
 
   // Form Fields
@@ -572,7 +573,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                   ₹50
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-emerald-950 text-xs">🎉 Welcome Offer — ₹50 OFF on Your First Shipment!</h4>
+                  <h4 className="font-extrabold text-emerald-950 text-xs">🎉 Welcome Offer (First 100 Users) — ₹50 OFF on Your First Shipment!</h4>
                   <p className="text-[11px] text-emerald-700/90 font-medium">
                     Automatically deducted at checkout on your first order.
                   </p>

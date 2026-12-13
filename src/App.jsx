@@ -1244,6 +1244,7 @@ export default function App() {
                 {isSupplier && (currentTab === 'dashboard' || currentTab === 'home') && (
                   <div className="px-4 md:px-8 pt-3 pb-1 max-w-7xl mx-auto w-full">
                     <AdBanner
+                      user={user}
                       onBookNow={() => setCurrentTab('create-shipment')}
                       onNavigateTrack={() => setCurrentTab('track')}
                     />

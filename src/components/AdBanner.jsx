@@ -3,6 +3,34 @@ import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrell
 
 const PROMO_SLIDES = [
   {
+    id: 'welcome-offer-50',
+    sticker: '🎁',
+    stickerLabel: 'First 100 Users Only',
+    primaryTag: {
+      icon: Sparkles,
+      label: '🎁 ₹50 Welcome Offer',
+      className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      iconClassName: 'text-emerald-600',
+    },
+    secondaryTag: {
+      icon: Timer,
+      label: 'First 100 Users Only',
+      className: 'bg-amber-50 text-amber-800 border-amber-200/80',
+      iconClassName: 'text-amber-500',
+    },
+    headline: (
+      <>
+        &ldquo;Get <span className="text-emerald-600">₹50 Welcome Bonus</span> on your{' '}
+        <span className="text-[#1E56E3]">First Shipment</span> — First 100 Users Only!&rdquo; 🎁⚡
+      </>
+    ),
+    description:
+      'Limited launch offer exclusively for the first 100 SecureKaro users! Book your first shipment today and claim ₹50 Welcome Offer before slots fill up.',
+    ctaLabel: 'Claim ₹50 Welcome Offer',
+    imageSrc: '/promo-cashback-art.jpg',
+    imageAlt: 'SecureKaro ₹50 Welcome Offer for First 100 Users',
+  },
+  {
     id: 'express-booking',
     sticker: '🍜',
     stickerLabel: 'Fast like Maggi',
@@ -241,46 +269,39 @@ const RETURN_OPTIONS_OVERVIEW = [
 
 const LAST_BANNER_KEY = 'securekaro_last_ad_banner_index';
 
-const getNextInitialBannerIndex = () => {
-  if (typeof window === 'undefined') return 0;
-  try {
-    const raw = window.localStorage.getItem(LAST_BANNER_KEY);
-    const parsed = raw !== null ? parseInt(raw, 10) : -1;
-    const nextIdx = Number.isFinite(parsed) && parsed >= 0 ? (parsed + 1) % PROMO_SLIDES.length : 0;
-    window.localStorage.setItem(LAST_BANNER_KEY, String(nextIdx));
-    return nextIdx;
-  } catch {
-    return 0;
-  }
-};
+export default function AdBanner({ onBookNow, onNavigateTrack, user }) {
+  const welcomeOffer = user?.welcomeOffer;
+  const isWelcomeAvailable = !welcomeOffer || (welcomeOffer.enabled !== false && Number(welcomeOffer.remainingSlots ?? 100) > 0);
+  const slides = isWelcomeAvailable ? PROMO_SLIDES : PROMO_SLIDES.filter((s) => s.id !== 'welcome-offer-50');
 
-export default function AdBanner({ onBookNow, onNavigateTrack }) {
-  const [activeIndex, setActiveIndex] = useState(getNextInitialBannerIndex);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
   const [showReturnInfo, setShowReturnInfo] = useState(false);
 
+  const safeIndex = activeIndex % slides.length;
+
   useEffect(() => {
     try {
-      window.localStorage.setItem(LAST_BANNER_KEY, String(activeIndex));
+      window.localStorage.setItem(LAST_BANNER_KEY, String(safeIndex));
     } catch {
       // ignore storage errors
     }
-  }, [activeIndex]);
+  }, [safeIndex]);
 
   const goToNext = () => {
     setDirection('next');
-    setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+    setActiveIndex((prev) => (prev + 1) % slides.length);
   };
 
   const goToPrev = () => {
     setDirection('prev');
-    setActiveIndex((prev) => (prev - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
   const goToIndex = (idx) => {
-    if (idx === activeIndex) return;
-    setDirection(idx > activeIndex ? 'next' : 'prev');
+    if (idx === safeIndex) return;
+    setDirection(idx > safeIndex ? 'next' : 'prev');
     setActiveIndex(idx);
   };
 
@@ -288,10 +309,10 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
     if (isPaused || showReturnInfo) return undefined;
     const timer = setInterval(() => {
       setDirection('next');
-      setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+      setActiveIndex((prev) => (prev + 1) % slides.length);
     }, 6500);
     return () => clearInterval(timer);
-  }, [isPaused, showReturnInfo]);
+  }, [isPaused, showReturnInfo, slides.length]);
 
   useEffect(() => {
     if (!showReturnInfo) return undefined;
@@ -313,9 +334,13 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
     }
   };
 
-  const slide = PROMO_SLIDES[activeIndex];
+  const slide = slides[safeIndex];
   const PrimaryIcon = slide.primaryTag.icon;
   const SecondaryIcon = slide.secondaryTag.icon;
+  const secondaryLabel =
+    slide.id === 'welcome-offer-50' && welcomeOffer?.remainingSlots !== undefined
+      ? `First ${welcomeOffer.maxUsers || 100} Users · ${welcomeOffer.remainingSlots} Spots Left`
+      : slide.secondaryTag.label;
   const slideAnimClass = direction === 'prev' ? 'ad-banner-enter-prev' : 'ad-banner-enter-next';
 
   return (
@@ -357,7 +382,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
                 className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${slide.secondaryTag.className}`}
               >
                 <SecondaryIcon className={`w-3.5 h-3.5 ${slide.secondaryTag.iconClassName}`} />
-                <span>{slide.secondaryTag.label}</span>
+                <span>{secondaryLabel}</span>
               </span>
             </div>
 
@@ -375,13 +400,13 @@ export default function AdBanner({ onBookNow, onNavigateTrack }) {
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
               <div className="flex items-center gap-1 px-1">
-                {PROMO_SLIDES.map((item, idx) => (
+                {slides.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => goToIndex(idx)}
                     aria-label={`Show benefit ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === activeIndex ? 'w-5 bg-[#1E56E3]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === safeIndex ? 'w-5 bg-[#1E56E3]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
                       }`}
                   />
                 ))}

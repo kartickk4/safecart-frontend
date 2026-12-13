@@ -46,7 +46,8 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
     return () => { isMounted = false; };
   }, []);
 
-  const isFirstShipment = userShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
+  const welcomeSlotsRemaining = user?.welcomeOffer ? (user.welcomeOffer.enabled !== false && Number(user.welcomeOffer.remainingSlots ?? 0) > 0) : true;
+  const isFirstShipment = welcomeSlotsRemaining && userShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
   const welcomeDiscount = isFirstShipment ? 50 : 0;
   const [cashbackEarned, setCashbackEarned] = useState(0);
   const [cashbackDetails, setCashbackDetails] = useState(null);
@@ -806,7 +807,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                 <Zap className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-emerald-900">🎉 Welcome Offer — ₹50 OFF on Your First Shipment!</p>
+                <p className="text-sm font-extrabold text-emerald-900">🎉 Welcome Offer (First 100 Users) — ₹50 OFF on Your First Shipment!</p>
                 <p className="text-xs text-emerald-700 mt-0.5">Discount is automatically applied at checkout. Ships with zero extra charge from your first booking.</p>
               </div>
             </div>
