@@ -4,7 +4,7 @@ import {
   ShieldCheck, CheckCircle2, ArrowRight, Download, Copy, Printer, Package, 
   Truck, ArrowLeft, Building, AlertTriangle, AlertCircle, ExternalLink, Link as LinkIcon, 
   Check, RotateCcw, MessageSquare, Camera, Sparkles, Bot, MapPin, Edit3, 
-  Phone, Send, RefreshCw, Wallet, CreditCard, Banknote, QrCode, Landmark, Lock, X,
+  Phone, Send, RefreshCw, Wallet, CreditCard, Banknote, QrCode, Landmark, Lock, X, ClipboardPaste,
   Star, ChevronRight, ChevronDown, ChevronUp, Zap, Award, Clock, Search, SlidersHorizontal, TrendingDown, Plane, Layers,
   LayoutGrid, List, Scale
 } from 'lucide-react';
@@ -17,6 +17,7 @@ import { getSafeCarrierRates } from '../utils/carrierRateFallback';
 import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
 import { addShipmentToCache } from '../utils/shipmentCache';
+import { getCopiedShipmentForm, saveCopiedShipmentForm } from '../utils/shipmentFormClipboard';
 
 
 
@@ -353,6 +354,71 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
   const [createdData, setCreatedData] = useState(null);
   const [editingSpec, setEditingSpec] = useState(null); // 'originPin' | 'destPin' | 'weight' | 'amount' | null
   const [specDraft, setSpecDraft] = useState('');
+  const [hasCopiedForm, setHasCopiedForm] = useState(() => Boolean(getCopiedShipmentForm(user)));
+  const [formCopyFeedback, setFormCopyFeedback] = useState(''); // 'copied' | 'pasted' | ''
+
+  useEffect(() => {
+    const syncCopied = () => setHasCopiedForm(Boolean(getCopiedShipmentForm(user)));
+    syncCopied();
+    window.addEventListener('securekaro_shipment_form_copied', syncCopied);
+    return () => window.removeEventListener('securekaro_shipment_form_copied', syncCopied);
+  }, [user]);
+
+  const handleCopyFill = () => {
+    const ok = saveCopiedShipmentForm(user, {
+      shipmentType,
+      senderAddress,
+      senderPincode,
+      receiverName,
+      receiverPhone,
+      receiverAddress,
+      receiverPincode,
+      parcelWeight,
+      parcelLength,
+      parcelWidth,
+      parcelHeight,
+      description,
+      amount,
+      cityRoute,
+      paymentMode,
+      codSettlementOption,
+      returnAllowed,
+      photoReviewEnabled,
+      rtoProtectionEnabled
+    });
+    if (ok) {
+      setHasCopiedForm(true);
+      setFormCopyFeedback('copied');
+      setTimeout(() => setFormCopyFeedback(''), 2000);
+    }
+  };
+
+  const handlePasteFill = () => {
+    const saved = getCopiedShipmentForm(user);
+    if (!saved) return;
+    if (saved.shipmentType) setShipmentType(saved.shipmentType);
+    if (saved.senderAddress !== undefined) setSenderAddress(saved.senderAddress);
+    if (saved.senderPincode !== undefined) setSenderPincode(saved.senderPincode);
+    if (saved.receiverName !== undefined) setReceiverName(saved.receiverName);
+    if (saved.receiverPhone !== undefined) setReceiverPhone(saved.receiverPhone);
+    if (saved.receiverAddress !== undefined) setReceiverAddress(saved.receiverAddress);
+    if (saved.receiverPincode !== undefined) setReceiverPincode(saved.receiverPincode);
+    if (saved.parcelWeight !== undefined) setParcelWeight(String(saved.parcelWeight));
+    if (saved.parcelLength !== undefined) setParcelLength(String(saved.parcelLength));
+    if (saved.parcelWidth !== undefined) setParcelWidth(String(saved.parcelWidth));
+    if (saved.parcelHeight !== undefined) setParcelHeight(String(saved.parcelHeight));
+    if (saved.description !== undefined) setDescription(saved.description);
+    if (saved.amount !== undefined) setAmount(String(saved.amount));
+    if (saved.cityRoute !== undefined) setCityRoute(saved.cityRoute);
+    if (saved.paymentMode !== undefined) setPaymentMode(saved.paymentMode);
+    if (saved.codSettlementOption !== undefined) setCodSettlementOption(saved.codSettlementOption);
+    if (typeof saved.returnAllowed === 'boolean') setReturnAllowed(saved.returnAllowed);
+    if (typeof saved.photoReviewEnabled === 'boolean') setPhotoReviewEnabled(saved.photoReviewEnabled);
+    if (typeof saved.rtoProtectionEnabled === 'boolean') setRtoProtectionEnabled(saved.rtoProtectionEnabled);
+    setError('');
+    setFormCopyFeedback('pasted');
+    setTimeout(() => setFormCopyFeedback(''), 2000);
+  };
 
   const fetchQuotesForRoute = async (
     preferredSlug = null, 
@@ -797,13 +863,38 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
       {/* STEP 1: MULTI-STEP CREATION WIZARD */}
       {step === 1 && (
         <div className="space-y-5 sm:space-y-6">
-          <div className="flex items-center gap-3">
-            <button onClick={onBack} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h1 className="text-xl md:text-2xl font-extrabold text-slate-900">Create Courier Shipment Booking</h1>
-              <p className="text-xs text-slate-500">Fill in the order details to book pickup with Indian carrier partners and Delivery Protection.</p>
+          <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3">
+              <button onClick={onBack} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div>
+                <h1 className="text-xl md:text-2xl font-extrabold text-slate-900">Create Courier Shipment Booking</h1>
+                <p className="text-xs text-slate-500">Fill in the order details to book pickup with Indian carrier partners and Delivery Protection.</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              {hasCopiedForm && (
+                <button
+                  type="button"
+                  onClick={handlePasteFill}
+                  title="Paste previously copied form fields & settings"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shadow-2xs transition active:scale-[0.97] cursor-pointer"
+                >
+                  {formCopyFeedback === 'pasted' ? <Check className="w-3.5 h-3.5" /> : <ClipboardPaste className="w-3.5 h-3.5" />}
+                  <span>{formCopyFeedback === 'pasted' ? 'Pasted!' : 'Paste Fill'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyFill}
+                title="Copy all current form fields & settings"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-2xs transition active:scale-[0.97] cursor-pointer"
+              >
+                {formCopyFeedback === 'copied' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-blue-600" />}
+                <span>{formCopyFeedback === 'copied' ? 'Copied!' : 'Copy Fill'}</span>
+              </button>
             </div>
           </div>
 

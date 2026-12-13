@@ -4,7 +4,7 @@ import {
   X, ShieldCheck, ArrowRight, ArrowLeft, AlertTriangle, RotateCcw,
   Camera, Phone, Truck, Star, Zap, Check, Lock, RefreshCw, Clock, Award,
   CreditCard, Banknote, Search, Sparkles, TrendingDown, Plane, LayoutGrid, List, Scale,
-  CheckCircle2, AlertCircle, Eye, Download
+  CheckCircle2, AlertCircle, Eye, Download, Copy, ClipboardPaste
 } from 'lucide-react';
 import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api';
 import CarrierLogo from './CarrierLogo';
@@ -15,6 +15,7 @@ import { getSafeCarrierRates } from '../utils/carrierRateFallback';
 import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
 import { addShipmentToCache } from '../utils/shipmentCache';
+import { getCopiedShipmentForm, saveCopiedShipmentForm } from '../utils/shipmentFormClipboard';
 
 export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, initialData, onUpdateUser }) {
   // Modal Step: 1 = Details Form | 2 = Courier Rates & Ratings Selection | 3 = Booking Confirmation
@@ -84,6 +85,67 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   const [selectedQuote, setSelectedQuote] = useState(null);
   const [editingSpec, setEditingSpec] = useState(null); // 'originPin' | 'destPin' | 'weight' | 'amount' | null
   const [specDraft, setSpecDraft] = useState('');
+  const [hasCopiedForm, setHasCopiedForm] = useState(() => Boolean(getCopiedShipmentForm(user)));
+  const [formCopyFeedback, setFormCopyFeedback] = useState('');
+
+  useEffect(() => {
+    const syncCopied = () => setHasCopiedForm(Boolean(getCopiedShipmentForm(user)));
+    window.addEventListener('securekaro_shipment_form_copied', syncCopied);
+    return () => window.removeEventListener('securekaro_shipment_form_copied', syncCopied);
+  }, [user]);
+
+  const showPasteFill = hasCopiedForm || Boolean(isOpen && getCopiedShipmentForm(user));
+
+  const [customSenderPincode, setCustomSenderPincode] = useState('');
+  const senderPincode = customSenderPincode || user?.pickupAddress?.pincode || user?.pincode || '560001';
+
+  const handleCopyFill = () => {
+    const ok = saveCopiedShipmentForm(user, {
+      shipmentType,
+      senderPincode,
+      receiverName,
+      receiverPhone,
+      receiverAddress,
+      receiverPincode,
+      parcelWeight,
+      description,
+      amount,
+      cityRoute,
+      paymentMode,
+      codSettlementOption,
+      returnAllowed,
+      photoReviewEnabled,
+      rtoProtectionEnabled
+    });
+    if (ok) {
+      setHasCopiedForm(true);
+      setFormCopyFeedback('copied');
+      setTimeout(() => setFormCopyFeedback(''), 2000);
+    }
+  };
+
+  const handlePasteFill = () => {
+    const saved = getCopiedShipmentForm(user);
+    if (!saved) return;
+    if (saved.shipmentType) setShipmentType(saved.shipmentType);
+    if (saved.senderPincode) setCustomSenderPincode(saved.senderPincode);
+    if (saved.receiverName !== undefined) setReceiverName(saved.receiverName);
+    if (saved.receiverPhone !== undefined) setReceiverPhone(saved.receiverPhone);
+    if (saved.receiverAddress !== undefined) setReceiverAddress(saved.receiverAddress);
+    if (saved.receiverPincode !== undefined) setReceiverPincode(saved.receiverPincode);
+    if (saved.parcelWeight !== undefined) setParcelWeight(String(saved.parcelWeight));
+    if (saved.description !== undefined) setDescription(saved.description);
+    if (saved.amount !== undefined) setAmount(String(saved.amount));
+    if (saved.cityRoute !== undefined) setCityRoute(saved.cityRoute);
+    if (saved.paymentMode) setPaymentMode(saved.paymentMode);
+    if (saved.codSettlementOption) setCodSettlementOption(saved.codSettlementOption);
+    if (typeof saved.returnAllowed === 'boolean') setReturnAllowed(saved.returnAllowed);
+    if (typeof saved.photoReviewEnabled === 'boolean') setPhotoReviewEnabled(saved.photoReviewEnabled);
+    if (typeof saved.rtoProtectionEnabled === 'boolean') setRtoProtectionEnabled(saved.rtoProtectionEnabled);
+    setError('');
+    setFormCopyFeedback('pasted');
+    setTimeout(() => setFormCopyFeedback(''), 2000);
+  };
 
   // Synchronize state when initialData is passed (e.g., Repeat Shipment)
   useEffect(() => {
@@ -110,8 +172,6 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   }, [initialData, isOpen]);
 
   // Courier comparison state
-  const [customSenderPincode, setCustomSenderPincode] = useState('');
-  const senderPincode = customSenderPincode || user?.pickupAddress?.pincode || user?.pincode || '560001';
   const senderAddress = user?.pickupAddress?.street || user?.address || 'Supplier Pickup Location';
   const [smartRecommendation, setSmartRecommendation] = useState(null);
   const [fetchingQuotes, setFetchingQuotes] = useState(false);
@@ -503,31 +563,58 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#1E56E3] flex items-center justify-center font-bold shrink-0">
-            {modalStep === 1 ? <ShieldCheck className="w-5 h-5" /> : modalStep === 2 ? <Truck className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-black text-slate-900">
-                {modalStep === 1
-                  ? 'Create Courier Shipment Booking'
-                  : modalStep === 2
-                    ? 'Select Delivery Courier & Review Rates'
-                    : 'Shipment Booked Successfully! 🎉'}
-              </h2>
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                Step {modalStep} of {modalStep === 3 ? '3' : '2'}
-              </span>
+        <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 pr-10 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#1E56E3] flex items-center justify-center font-bold shrink-0">
+              {modalStep === 1 ? <ShieldCheck className="w-5 h-5" /> : modalStep === 2 ? <Truck className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
             </div>
-            <p className="text-xs text-slate-500">
-              {modalStep === 1
-                ? 'Fill recipient details to compare real-time delivery rates'
-                : modalStep === 2
-                  ? `Live rates & ratings for delivery to receiver pincode ${receiverPincode}`
-                  : 'Courier pickup has been scheduled and your tracking waybill is active'}
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-black text-slate-900">
+                  {modalStep === 1
+                    ? 'Create Courier Shipment Booking'
+                    : modalStep === 2
+                      ? 'Select Delivery Courier & Review Rates'
+                      : 'Shipment Booked Successfully! 🎉'}
+                </h2>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                  Step {modalStep} of {modalStep === 3 ? '3' : '2'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                {modalStep === 1
+                  ? 'Fill recipient details to compare real-time delivery rates'
+                  : modalStep === 2
+                    ? `Live rates & ratings for delivery to receiver pincode ${receiverPincode}`
+                    : 'Courier pickup has been scheduled and your tracking waybill is active'}
+              </p>
+            </div>
           </div>
+
+          {modalStep === 1 && (
+            <div className="flex items-center gap-1.5 ml-auto">
+              {showPasteFill && (
+                <button
+                  type="button"
+                  onClick={handlePasteFill}
+                  title="Paste previously copied form fields & settings"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold shadow-2xs transition active:scale-[0.97] cursor-pointer"
+                >
+                  {formCopyFeedback === 'pasted' ? <Check className="w-3.5 h-3.5" /> : <ClipboardPaste className="w-3.5 h-3.5" />}
+                  <span>{formCopyFeedback === 'pasted' ? 'Pasted!' : 'Paste Fill'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyFill}
+                title="Copy all current form fields & settings"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-bold shadow-2xs transition active:scale-[0.97] cursor-pointer"
+              >
+                {formCopyFeedback === 'copied' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-blue-600" />}
+                <span>{formCopyFeedback === 'copied' ? 'Copied!' : 'Copy Fill'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {error && (
@@ -1207,9 +1294,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                         setSpecDraft(String(parcelWeight || '0.5'));
                       }
                     }}
-                    className={`flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs cursor-pointer transition ${
-                      editingSpec === 'weight' ? 'border-blue-500 ring-2 ring-blue-500/15 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-300'
-                    }`}
+                    className={`flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs cursor-pointer transition ${editingSpec === 'weight' ? 'border-blue-500 ring-2 ring-blue-500/15 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-300'
+                      }`}
                   >
                     <span className="text-slate-400 font-medium">Weight:</span>
                     <strong className="text-slate-900 font-mono">{parcelWeight} kg</strong>
@@ -1252,11 +1338,10 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                               setEditingSpec(null);
                               await fetchQuotes(paymentMode, shipmentType, { parcelWeight: wStr });
                             }}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
-                              Number(specDraft) === w
-                                ? 'bg-blue-600 text-white border-blue-600'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
-                            }`}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${Number(specDraft) === w
+                              ? 'bg-blue-600 text-white border-blue-600'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
+                              }`}
                           >
                             {w} kg
                           </button>
