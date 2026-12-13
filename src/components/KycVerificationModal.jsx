@@ -779,8 +779,11 @@ export default function KycVerificationModal({
           <button
             type="button"
             onClick={() => {
-              if (resultData && onVerified) {
-                onVerified(resultData);
+              const submitted = resultData;
+              setHasSubmittedInSession(false);
+              setStep(0);
+              if (submitted && onVerified) {
+                onVerified(submitted);
               } else {
                 onClose?.();
               }
@@ -2013,8 +2016,11 @@ export default function KycVerificationModal({
                 <button
                   type="button"
                   onClick={() => {
-                    if (resultData && onVerified) {
-                      onVerified(resultData);
+                    const submitted = resultData;
+                    setHasSubmittedInSession(false);
+                    setStep(0);
+                    if (submitted && onVerified) {
+                      onVerified(submitted);
                     } else {
                       onClose?.();
                     }
