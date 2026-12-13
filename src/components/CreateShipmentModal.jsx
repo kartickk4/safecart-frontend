@@ -82,6 +82,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
 
   const [carrierQuotes, setCarrierQuotes] = useState([]);
   const [selectedQuote, setSelectedQuote] = useState(null);
+  const [editingSpec, setEditingSpec] = useState(null); // 'originPin' | 'destPin' | 'weight' | 'amount' | null
+  const [specDraft, setSpecDraft] = useState('');
 
   // Synchronize state when initialData is passed (e.g., Repeat Shipment)
   useEffect(() => {
@@ -108,7 +110,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   }, [initialData, isOpen]);
 
   // Courier comparison state
-  const senderPincode = user?.pickupAddress?.pincode || user?.pincode || '560001';
+  const [customSenderPincode, setCustomSenderPincode] = useState('');
+  const senderPincode = customSenderPincode || user?.pickupAddress?.pincode || user?.pincode || '560001';
   const senderAddress = user?.pickupAddress?.street || user?.address || 'Supplier Pickup Location';
   const [smartRecommendation, setSmartRecommendation] = useState(null);
   const [fetchingQuotes, setFetchingQuotes] = useState(false);
@@ -303,20 +306,24 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
     setModalStep(2);
   };
 
-  const fetchQuotes = async (targetMode = paymentMode, forcedShipmentType = shipmentType) => {
+  const fetchQuotes = async (targetMode = paymentMode, forcedShipmentType = shipmentType, overrides = {}) => {
     setFetchingQuotes(true);
     setError('');
     const isReverse = forcedShipmentType === 'reverse';
-    const originPin = isReverse ? receiverPincode : senderPincode;
-    const destPin = isReverse ? senderPincode : receiverPincode;
+    const nextSenderPin = overrides.senderPincode ?? senderPincode;
+    const nextReceiverPin = overrides.receiverPincode ?? receiverPincode;
+    const nextWeight = overrides.parcelWeight ?? parcelWeight;
+    const nextAmount = overrides.amount ?? amount;
+    const originPin = isReverse ? nextReceiverPin : nextSenderPin;
+    const destPin = isReverse ? nextSenderPin : nextReceiverPin;
 
     try {
       const isCod = !isReverse && targetMode === 'cod';
-      const decVal = parseFloat(amount) || 2500;
+      const decVal = parseFloat(nextAmount) || 2500;
       const resData = await getSafeCarrierRates({
         fromPincode: originPin,
         toPincode: destPin,
-        weightKg: parseFloat(parcelWeight) || 0.5,
+        weightKg: parseFloat(nextWeight) || 0.5,
         paymentMode: isReverse ? 'prepaid' : targetMode,
         cod: isCod ? 1 : 0,
         amount: decVal,
@@ -1064,29 +1071,261 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
           <div className="min-h-0 overflow-y-auto space-y-4 pr-1 flex-1">
             {/* Unified Route & Controls Toolbar */}
             <div className="bg-gradient-to-r from-slate-50 via-blue-50/30 to-indigo-50/30 rounded-2xl border border-slate-200/90 p-3 sm:p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-              {/* Route & Package Specs */}
-              <div className="flex items-center gap-2 flex-wrap">
+              {/* Route & Package Specs (Click any pill to edit & recalculate rates) */}
+              <div className="flex items-center gap-2 flex-wrap relative">
+                {/* Origin -> Destination Pincodes */}
                 <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-blue-200/90 shadow-2xs font-mono text-xs font-bold text-slate-800">
-                  <span className="flex items-center gap-1.5 text-slate-700">
-                    <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                    <span>{shipmentType === 'reverse' ? receiverPincode : senderPincode}</span>
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-blue-500" />
-                  <span className="flex items-center gap-1.5 text-blue-700 font-extrabold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>{shipmentType === 'reverse' ? senderPincode : receiverPincode}</span>
-                  </span>
+                  {editingSpec === 'originPin' ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoFocus
+                        value={specDraft}
+                        onChange={(e) => setSpecDraft(sanitizePincode(e.target.value))}
+                        onKeyDown={async (e) => {
+                          if (e.key === 'Escape') { setEditingSpec(null); return; }
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const pinVal = validatePincode(specDraft);
+                            if (!pinVal.isValid) { setError(pinVal.error); return; }
+                            setEditingSpec(null);
+                            if (shipmentType === 'reverse') {
+                              setReceiverPincode(pinVal.sanitized);
+                              await fetchQuotes(paymentMode, shipmentType, { receiverPincode: pinVal.sanitized });
+                            } else {
+                              setCustomSenderPincode(pinVal.sanitized);
+                              await fetchQuotes(paymentMode, shipmentType, { senderPincode: pinVal.sanitized });
+                            }
+                          }
+                        }}
+                        onBlur={async () => {
+                          const pinVal = validatePincode(specDraft);
+                          setEditingSpec(null);
+                          if (!pinVal.isValid) return;
+                          const currentOrigin = shipmentType === 'reverse' ? receiverPincode : senderPincode;
+                          if (pinVal.sanitized === currentOrigin) return;
+                          if (shipmentType === 'reverse') {
+                            setReceiverPincode(pinVal.sanitized);
+                            await fetchQuotes(paymentMode, shipmentType, { receiverPincode: pinVal.sanitized });
+                          } else {
+                            setCustomSenderPincode(pinVal.sanitized);
+                            await fetchQuotes(paymentMode, shipmentType, { senderPincode: pinVal.sanitized });
+                          }
+                        }}
+                        className="w-16 px-1.5 py-0.5 rounded-md border border-blue-400 bg-blue-50/50 text-slate-900 font-mono text-xs font-bold outline-none"
+                      />
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      title="Click to edit origin pincode"
+                      onClick={() => {
+                        setEditingSpec('originPin');
+                        setSpecDraft(shipmentType === 'reverse' ? receiverPincode : senderPincode);
+                      }}
+                      className="flex items-center gap-1.5 text-slate-700 hover:text-blue-700 cursor-pointer transition rounded px-0.5"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                      <span className="underline decoration-dotted decoration-slate-300 underline-offset-2">{shipmentType === 'reverse' ? receiverPincode : senderPincode}</span>
+                    </button>
+                  )}
+
+                  <ArrowRight className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+
+                  {editingSpec === 'destPin' ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoFocus
+                        value={specDraft}
+                        onChange={(e) => setSpecDraft(sanitizePincode(e.target.value))}
+                        onKeyDown={async (e) => {
+                          if (e.key === 'Escape') { setEditingSpec(null); return; }
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const pinVal = validatePincode(specDraft);
+                            if (!pinVal.isValid) { setError(pinVal.error); return; }
+                            setEditingSpec(null);
+                            if (shipmentType === 'reverse') {
+                              setCustomSenderPincode(pinVal.sanitized);
+                              await fetchQuotes(paymentMode, shipmentType, { senderPincode: pinVal.sanitized });
+                            } else {
+                              setReceiverPincode(pinVal.sanitized);
+                              await fetchQuotes(paymentMode, shipmentType, { receiverPincode: pinVal.sanitized });
+                            }
+                          }
+                        }}
+                        onBlur={async () => {
+                          const pinVal = validatePincode(specDraft);
+                          setEditingSpec(null);
+                          if (!pinVal.isValid) return;
+                          const currentDest = shipmentType === 'reverse' ? senderPincode : receiverPincode;
+                          if (pinVal.sanitized === currentDest) return;
+                          if (shipmentType === 'reverse') {
+                            setCustomSenderPincode(pinVal.sanitized);
+                            await fetchQuotes(paymentMode, shipmentType, { senderPincode: pinVal.sanitized });
+                          } else {
+                            setReceiverPincode(pinVal.sanitized);
+                            await fetchQuotes(paymentMode, shipmentType, { receiverPincode: pinVal.sanitized });
+                          }
+                        }}
+                        className="w-16 px-1.5 py-0.5 rounded-md border border-blue-400 bg-blue-50/50 text-blue-800 font-mono text-xs font-extrabold outline-none"
+                      />
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      title="Click to edit destination pincode"
+                      onClick={() => {
+                        setEditingSpec('destPin');
+                        setSpecDraft(shipmentType === 'reverse' ? senderPincode : receiverPincode);
+                      }}
+                      className="flex items-center gap-1.5 text-blue-700 font-extrabold hover:text-blue-900 cursor-pointer transition rounded px-0.5"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span className="underline decoration-dotted decoration-blue-300 underline-offset-2">{shipmentType === 'reverse' ? senderPincode : receiverPincode}</span>
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-600 font-semibold shadow-2xs">
-                  <span className="text-slate-400 font-medium">Weight:</span>
-                  <strong className="text-slate-900 font-mono">{parcelWeight} kg</strong>
+                {/* Weight Pill (Click to swipe .5, 1, 2, 3... kg) */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    title="Click to adjust weight (kg)"
+                    onClick={() => {
+                      if (editingSpec === 'weight') {
+                        setEditingSpec(null);
+                      } else {
+                        setEditingSpec('weight');
+                        setSpecDraft(String(parcelWeight || '0.5'));
+                      }
+                    }}
+                    className={`flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs cursor-pointer transition ${
+                      editingSpec === 'weight' ? 'border-blue-500 ring-2 ring-blue-500/15 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-300'
+                    }`}
+                  >
+                    <span className="text-slate-400 font-medium">Weight:</span>
+                    <strong className="text-slate-900 font-mono">{parcelWeight} kg</strong>
+                  </button>
+
+                  {editingSpec === 'weight' && (
+                    <div className="absolute left-0 top-full mt-2 z-30 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Swipe Weight (kg)</span>
+                        <span className="text-sm font-black font-mono text-blue-700">{specDraft || parcelWeight} kg</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0.5"
+                        max="20"
+                        step="0.5"
+                        value={Math.min(20, Math.max(0.5, parseFloat(specDraft) || 0.5))}
+                        onChange={(e) => setSpecDraft(e.target.value)}
+                        onMouseUp={async (e) => {
+                          const w = e.currentTarget.value;
+                          setParcelWeight(w);
+                          await fetchQuotes(paymentMode, shipmentType, { parcelWeight: w });
+                        }}
+                        onTouchEnd={async (e) => {
+                          const w = e.currentTarget.value;
+                          setParcelWeight(w);
+                          await fetchQuotes(paymentMode, shipmentType, { parcelWeight: w });
+                        }}
+                        className="w-full accent-blue-600 cursor-pointer"
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {[0.5, 1, 2, 3, 5, 10].map((w) => (
+                          <button
+                            key={w}
+                            type="button"
+                            onClick={async () => {
+                              const wStr = String(w);
+                              setSpecDraft(wStr);
+                              setParcelWeight(wStr);
+                              setEditingSpec(null);
+                              await fetchQuotes(paymentMode, shipmentType, { parcelWeight: wStr });
+                            }}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                              Number(specDraft) === w
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
+                            }`}
+                          >
+                            {w} kg
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => setEditingSpec(null)}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-600 font-semibold shadow-2xs">
-                  <span className="text-slate-400 font-medium">{paymentMode === 'cod' ? 'COD Value:' : 'Declared:'}</span>
-                  <strong className="text-slate-900 font-mono">₹{Number(amount || 2500).toLocaleString('en-IN')}</strong>
-                </div>
+                {/* Amount Pill (Click to type Amount) */}
+                {editingSpec === 'amount' ? (
+                  <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-blue-400 text-xs text-slate-600 font-semibold shadow-2xs">
+                    <span className="text-slate-400 font-medium">Amount:</span>
+                    <span className="text-slate-500 font-mono">₹</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max="1000000"
+                      autoFocus
+                      value={specDraft}
+                      onChange={(e) => setSpecDraft(e.target.value)}
+                      onKeyDown={async (e) => {
+                        if (e.key === 'Escape') { setEditingSpec(null); return; }
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const amtVal = validateAmount(specDraft, { min: 1, max: 1000000 });
+                          if (!amtVal.isValid) { setError(amtVal.error); return; }
+                          const nextAmt = String(amtVal.value);
+                          setAmount(nextAmt);
+                          setEditingSpec(null);
+                          await fetchQuotes(paymentMode, shipmentType, { amount: nextAmt });
+                        }
+                      }}
+                      onBlur={async () => {
+                        const amtVal = validateAmount(specDraft, { min: 1, max: 1000000 });
+                        setEditingSpec(null);
+                        if (!amtVal.isValid) return;
+                        const nextAmt = String(amtVal.value);
+                        if (nextAmt === String(amount)) return;
+                        setAmount(nextAmt);
+                        await fetchQuotes(paymentMode, shipmentType, { amount: nextAmt });
+                      }}
+                      className="w-20 px-1 py-0.5 rounded-md border border-blue-200 bg-blue-50/40 text-slate-900 font-mono text-xs font-bold outline-none"
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    title="Click to edit amount"
+                    onClick={() => {
+                      setEditingSpec('amount');
+                      setSpecDraft(String(amount || ''));
+                    }}
+                    className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-blue-300 text-xs text-slate-600 font-semibold shadow-2xs cursor-pointer transition"
+                  >
+                    <span className="text-slate-400 font-medium">Amount:</span>
+                    <strong className="text-slate-900 font-mono underline decoration-dotted decoration-slate-300 underline-offset-2">₹{Number(amount || 2500).toLocaleString('en-IN')}</strong>
+                  </button>
+                )}
               </div>
 
               {/* Mode Selector */}
