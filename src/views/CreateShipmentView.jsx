@@ -4,7 +4,7 @@ import {
   ShieldCheck, CheckCircle2, ArrowRight, Download, Copy, Printer, Package, 
   Truck, ArrowLeft, Building, AlertTriangle, AlertCircle, ExternalLink, Link as LinkIcon, 
   Check, RotateCcw, MessageSquare, Camera, Sparkles, Bot, MapPin, Edit3, 
-  Phone, Send, RefreshCw, Wallet, CreditCard, QrCode, Landmark, Lock, X,
+  Phone, Send, RefreshCw, Wallet, CreditCard, Banknote, QrCode, Landmark, Lock, X,
   Star, ChevronRight, ChevronDown, ChevronUp, Zap, Award, Clock, Search, SlidersHorizontal, TrendingDown, Plane, Layers,
   LayoutGrid, List, Scale
 } from 'lucide-react';
@@ -351,17 +351,22 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
   // Success state
   const [createdData, setCreatedData] = useState(null);
+  const [editingSpec, setEditingSpec] = useState(null); // 'originPin' | 'destPin' | 'weight' | 'amount' | null
+  const [specDraft, setSpecDraft] = useState('');
 
   const fetchQuotesForRoute = async (
     preferredSlug = null, 
     targetMode = paymentMode, 
     forcedShipmentType = shipmentType,
     forcedReceiverPin = null,
-    forcedSenderPin = null
+    forcedSenderPin = null,
+    overrides = {}
   ) => {
     const isReverse = forcedShipmentType === 'reverse';
     const effectiveReceiverPin = forcedReceiverPin !== null ? forcedReceiverPin : receiverPincode;
     const effectiveSenderPin = forcedSenderPin !== null ? forcedSenderPin : senderPincode;
+    const effectiveWeight = overrides.weight !== undefined ? overrides.weight : parcelWeight;
+    const effectiveAmount = overrides.amount !== undefined ? overrides.amount : amount;
     const originPin = isReverse ? effectiveReceiverPin : effectiveSenderPin;
     const destPin = isReverse ? effectiveSenderPin : effectiveReceiverPin;
 
@@ -381,11 +386,11 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
     try {
       const isCod = !isReverse && targetMode === 'cod';
-      const decVal = parseFloat(amount) || 2500;
+      const decVal = parseFloat(effectiveAmount) || 2500;
       const resData = await getSafeCarrierRates({
         fromPincode: originPin,
         toPincode: destPin,
-        weightKg: parseFloat(parcelWeight) || 0.5,
+        weightKg: parseFloat(effectiveWeight) || 0.5,
         length: parseFloat(parcelLength) || 15,
         width: parseFloat(parcelWidth) || 10,
         height: parseFloat(parcelHeight) || 5,
@@ -2010,8 +2015,8 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
             {/* Courier Rates & Customer Ratings Comparison Modal */}
             {showCarrierModal && typeof document !== 'undefined' && createPortal(
-              <div className="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center sm:p-4 overflow-hidden animate-in fade-in duration-200">
-                <div className="bg-white rounded-none sm:rounded-3xl w-full sm:w-[96vw] max-w-7xl h-[100dvh] sm:h-auto sm:max-h-[94vh] shadow-2xl border-0 sm:border border-slate-200 flex flex-col overflow-hidden">
+              <div className="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-0 overflow-hidden animate-in fade-in duration-200">
+                <div className="bg-white rounded-none w-screen h-[100dvh] max-w-none max-h-none shadow-2xl border-0 flex flex-col overflow-hidden">
                   
                   {/* Modal Header */}
                   <div className="p-4 sm:p-6 bg-gradient-to-b from-slate-50/90 to-white border-b border-slate-100">
@@ -2041,39 +2046,313 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                       </button>
                     </div>
 
-                    {/* Route & Shipment Meta Bar */}
+                    {/* Route & Shipment Meta Bar (Click any pill to edit & recalculate rates) */}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium">
-                          📍 {shipmentType === 'reverse' ? 'Customer Pickup: ' : 'Origin: '}
-                          <strong className="text-slate-900 font-mono">
-                            {shipmentType === 'reverse' ? (receiverPincode || 'Customer') : (senderPincode || 'Sender')}
-                          </strong>
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-900 px-2.5 py-1 rounded-lg font-medium border border-blue-100">
-                          🎯 {shipmentType === 'reverse' ? 'Seller Hub: ' : 'Destination: '}
-                          <strong className="text-blue-700 font-mono">
-                            {shipmentType === 'reverse' ? (senderPincode || 'Warehouse') : receiverPincode}
-                          </strong>
-                        </span>
+                      <div className="flex items-center gap-2 flex-wrap relative">
+                        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-blue-200/90 shadow-2xs font-mono text-xs font-bold text-slate-800">
+                          {editingSpec === 'originPin' ? (
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={6}
+                                autoFocus
+                                value={specDraft}
+                                onChange={(e) => setSpecDraft(sanitizePincode(e.target.value))}
+                                onKeyDown={async (e) => {
+                                  if (e.key === 'Escape') { setEditingSpec(null); return; }
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    const pinVal = validatePincode(specDraft);
+                                    if (!pinVal.isValid) { setError(pinVal.error); return; }
+                                    setEditingSpec(null);
+                                    if (shipmentType === 'reverse') {
+                                      setReceiverPincode(pinVal.sanitized);
+                                      await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, pinVal.sanitized, senderPincode);
+                                    } else {
+                                      setSenderPincode(pinVal.sanitized);
+                                      await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, pinVal.sanitized);
+                                    }
+                                  }
+                                }}
+                                onBlur={async () => {
+                                  const pinVal = validatePincode(specDraft);
+                                  setEditingSpec(null);
+                                  if (!pinVal.isValid) return;
+                                  const currentOrigin = shipmentType === 'reverse' ? receiverPincode : senderPincode;
+                                  if (pinVal.sanitized === currentOrigin) return;
+                                  if (shipmentType === 'reverse') {
+                                    setReceiverPincode(pinVal.sanitized);
+                                    await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, pinVal.sanitized, senderPincode);
+                                  } else {
+                                    setSenderPincode(pinVal.sanitized);
+                                    await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, pinVal.sanitized);
+                                  }
+                                }}
+                                className="w-16 px-1.5 py-0.5 rounded-md border border-blue-400 bg-blue-50/50 text-slate-900 font-mono text-xs font-bold outline-none"
+                              />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              title="Click to edit origin pincode"
+                              onClick={() => {
+                                setEditingSpec('originPin');
+                                setSpecDraft(shipmentType === 'reverse' ? (receiverPincode || '') : (senderPincode || ''));
+                              }}
+                              className="flex items-center gap-1.5 text-slate-700 hover:text-blue-700 cursor-pointer transition rounded px-0.5"
+                            >
+                              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                              <span className="underline decoration-dotted decoration-slate-300 underline-offset-2">
+                                {shipmentType === 'reverse' ? (receiverPincode || 'Customer') : (senderPincode || 'Sender')}
+                              </span>
+                            </button>
+                          )}
+
+                          <ArrowRight className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+
+                          {editingSpec === 'destPin' ? (
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={6}
+                                autoFocus
+                                value={specDraft}
+                                onChange={(e) => setSpecDraft(sanitizePincode(e.target.value))}
+                                onKeyDown={async (e) => {
+                                  if (e.key === 'Escape') { setEditingSpec(null); return; }
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    const pinVal = validatePincode(specDraft);
+                                    if (!pinVal.isValid) { setError(pinVal.error); return; }
+                                    setEditingSpec(null);
+                                    if (shipmentType === 'reverse') {
+                                      setSenderPincode(pinVal.sanitized);
+                                      await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, pinVal.sanitized);
+                                    } else {
+                                      setReceiverPincode(pinVal.sanitized);
+                                      await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, pinVal.sanitized, senderPincode);
+                                    }
+                                  }
+                                }}
+                                onBlur={async () => {
+                                  const pinVal = validatePincode(specDraft);
+                                  setEditingSpec(null);
+                                  if (!pinVal.isValid) return;
+                                  const currentDest = shipmentType === 'reverse' ? senderPincode : receiverPincode;
+                                  if (pinVal.sanitized === currentDest) return;
+                                  if (shipmentType === 'reverse') {
+                                    setSenderPincode(pinVal.sanitized);
+                                    await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, pinVal.sanitized);
+                                  } else {
+                                    setReceiverPincode(pinVal.sanitized);
+                                    await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, pinVal.sanitized, senderPincode);
+                                  }
+                                }}
+                                className="w-16 px-1.5 py-0.5 rounded-md border border-blue-400 bg-blue-50/50 text-blue-800 font-mono text-xs font-extrabold outline-none"
+                              />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              title="Click to edit destination pincode"
+                              onClick={() => {
+                                setEditingSpec('destPin');
+                                setSpecDraft(shipmentType === 'reverse' ? (senderPincode || '') : (receiverPincode || ''));
+                              }}
+                              className="flex items-center gap-1.5 text-blue-700 font-extrabold hover:text-blue-900 cursor-pointer transition rounded px-0.5"
+                            >
+                              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                              <span className="underline decoration-dotted decoration-blue-300 underline-offset-2">
+                                {shipmentType === 'reverse' ? (senderPincode || 'Warehouse') : receiverPincode}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Weight Pill (Click to swipe .5, 1, 2, 3... kg) */}
+                        <div className="relative">
+                          <button
+                            type="button"
+                            title="Click to adjust weight (kg)"
+                            onClick={() => {
+                              if (editingSpec === 'weight') {
+                                setEditingSpec(null);
+                              } else {
+                                setEditingSpec('weight');
+                                setSpecDraft(String(parcelWeight || '0.5'));
+                              }
+                            }}
+                            className={`flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs cursor-pointer transition ${
+                              editingSpec === 'weight' ? 'border-blue-500 ring-2 ring-blue-500/15 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-300'
+                            }`}
+                          >
+                            <span className="text-slate-400 font-medium">Weight:</span>
+                            <strong className="text-slate-900 font-mono">{activeBillableWeight} kg</strong>
+                          </button>
+
+                          {editingSpec === 'weight' && (
+                            <div className="absolute left-0 top-full mt-2 z-30 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5 space-y-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Swipe Weight (kg)</span>
+                                <span className="text-sm font-black font-mono text-blue-700">{specDraft || parcelWeight} kg</span>
+                              </div>
+                              <input
+                                type="range"
+                                min="0.5"
+                                max="20"
+                                step="0.5"
+                                value={Math.min(20, Math.max(0.5, parseFloat(specDraft) || 0.5))}
+                                onChange={(e) => setSpecDraft(e.target.value)}
+                                onMouseUp={async (e) => {
+                                  const w = e.currentTarget.value;
+                                  setParcelWeight(w);
+                                  await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, senderPincode, { weight: w });
+                                }}
+                                onTouchEnd={async (e) => {
+                                  const w = e.currentTarget.value;
+                                  setParcelWeight(w);
+                                  await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, senderPincode, { weight: w });
+                                }}
+                                className="w-full accent-blue-600 cursor-pointer"
+                              />
+                              <div className="flex flex-wrap gap-1.5">
+                                {[0.5, 1, 2, 3, 5, 10].map((w) => (
+                                  <button
+                                    key={w}
+                                    type="button"
+                                    onClick={async () => {
+                                      const wStr = String(w);
+                                      setSpecDraft(wStr);
+                                      setParcelWeight(wStr);
+                                      setEditingSpec(null);
+                                      await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, senderPincode, { weight: wStr });
+                                    }}
+                                    className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition ${
+                                      Number(specDraft) === w
+                                        ? 'bg-blue-600 text-white border-blue-600'
+                                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
+                                    }`}
+                                  >
+                                    {w} kg
+                                  </button>
+                                ))}
+                              </div>
+                              <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingSpec(null)}
+                                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                                >
+                                  Done
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Amount Pill (Click to type Amount) */}
+                        {editingSpec === 'amount' ? (
+                          <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-blue-400 text-xs text-slate-600 font-semibold shadow-2xs">
+                            <span className="text-slate-400 font-medium">Amount:</span>
+                            <span className="text-slate-500 font-mono">₹</span>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min="1"
+                              max="1000000"
+                              autoFocus
+                              value={specDraft}
+                              onChange={(e) => setSpecDraft(e.target.value)}
+                              onKeyDown={async (e) => {
+                                if (e.key === 'Escape') { setEditingSpec(null); return; }
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  const amtVal = validateAmount(specDraft, { min: 1, max: 1000000 });
+                                  if (!amtVal.isValid) { setError(amtVal.error); return; }
+                                  const nextAmt = String(amtVal.value);
+                                  setAmount(nextAmt);
+                                  setEditingSpec(null);
+                                  await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, senderPincode, { amount: nextAmt });
+                                }
+                              }}
+                              onBlur={async () => {
+                                const amtVal = validateAmount(specDraft, { min: 1, max: 1000000 });
+                                setEditingSpec(null);
+                                if (!amtVal.isValid) return;
+                                const nextAmt = String(amtVal.value);
+                                if (nextAmt === String(amount)) return;
+                                setAmount(nextAmt);
+                                await fetchQuotesForRoute(carrierSlug, paymentMode, shipmentType, receiverPincode, senderPincode, { amount: nextAmt });
+                              }}
+                              className="w-20 px-1 py-0.5 rounded-md border border-blue-200 bg-blue-50/40 text-slate-900 font-mono text-xs font-bold outline-none"
+                            />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            title="Click to edit amount"
+                            onClick={() => {
+                              setEditingSpec('amount');
+                              setSpecDraft(String(amount || ''));
+                            }}
+                            className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-blue-300 text-xs text-slate-600 font-semibold shadow-2xs cursor-pointer transition"
+                          >
+                            <span className="text-slate-400 font-medium">Amount:</span>
+                            <strong className="text-slate-900 font-mono underline decoration-dotted decoration-slate-300 underline-offset-2">
+                              ₹{Number(amount || 2500).toLocaleString('en-IN')}
+                            </strong>
+                          </button>
+                        )}
                       </div>
+
                       <div className="flex items-center gap-2 font-medium">
-                        <span className="bg-slate-100 px-2.5 py-1 rounded-lg">
-                          Weight: <strong className="text-slate-900 font-mono">{activeBillableWeight} kg</strong>
-                        </span>
                         {shipmentType === 'reverse' ? (
                           <span className="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-lg font-bold">
                             ↩️ Reverse Pickup (Doorstep QC)
                           </span>
-                        ) : paymentMode === 'cod' ? (
-                          <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg font-bold">
-                            Cash on Delivery (COD)
-                          </span>
                         ) : (
-                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg font-bold">
-                            Prepaid Delivery
-                          </span>
+                          <div className="inline-flex items-center p-0.5 bg-white rounded-xl border border-slate-200 shadow-2xs gap-1">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (paymentMode !== 'prepaid') {
+                                  setPaymentMode('prepaid');
+                                  await fetchQuotesForRoute(carrierSlug, 'prepaid', shipmentType);
+                                }
+                              }}
+                              disabled={fetchingQuotes}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                                paymentMode === 'prepaid'
+                                  ? 'bg-blue-600 text-white shadow-xs'
+                                  : 'text-slate-600 hover:bg-slate-100'
+                              }`}
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                              <span>Prepaid</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (paymentMode !== 'cod') {
+                                  setPaymentMode('cod');
+                                  await fetchQuotesForRoute(carrierSlug, 'cod', shipmentType);
+                                }
+                              }}
+                              disabled={fetchingQuotes}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                                paymentMode === 'cod'
+                                  ? 'bg-amber-600 text-white shadow-xs'
+                                  : 'text-slate-600 hover:bg-slate-100'
+                              }`}
+                            >
+                              <Banknote className="w-3.5 h-3.5" />
+                              <span>Cash on Delivery (COD)</span>
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
