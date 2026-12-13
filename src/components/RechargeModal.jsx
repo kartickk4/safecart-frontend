@@ -21,6 +21,8 @@ import {
 import { walletAPI } from '../services/api';
 import { validateAmount } from '../utils/validators';
 
+const MIN_RECHARGE_AMOUNT = 200;
+
 export default function RechargeModal({ isOpen, onClose, currentBalance = 0, initialAmount = null, onSuccess }) {
   const currentNum = Number(currentBalance) || 0;
   const isNegative = currentNum < 0;
@@ -28,8 +30,8 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
 
   // Suggested amounts
   const defaultAmount = initialAmount && Number(initialAmount) > 0 
-    ? Math.max(10, Math.ceil(Number(initialAmount))) 
-    : (isNegative ? Math.ceil(absDue + 200) : 500);
+    ? Math.max(MIN_RECHARGE_AMOUNT, Math.ceil(Number(initialAmount))) 
+    : (isNegative ? Math.max(MIN_RECHARGE_AMOUNT, Math.ceil(absDue + 200)) : 500);
   const [amount, setAmount] = useState(defaultAmount.toString());
   const [paymentMode, setPaymentMode] = useState('UPI'); // 'UPI' | 'CARD' | 'NETBANKING'
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
@@ -57,8 +59,8 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
     e.preventDefault();
     setError('');
 
-    if (numAmount < 10) {
-      setError('Minimum recharge amount is ₹10.');
+    if (numAmount < MIN_RECHARGE_AMOUNT) {
+      setError(`Minimum recharge amount is ₹${MIN_RECHARGE_AMOUNT}.`);
       return;
     }
     if (numAmount > 100000) {
@@ -289,15 +291,15 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                   </label>
                   {amount && (
                     <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
-                      validateAmount(amount, { min: 10, max: 100000 }).isValid ? 'text-emerald-600' : 'text-rose-500'
+                      validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid ? 'text-emerald-600' : 'text-rose-500'
                     }`}>
-                      {validateAmount(amount, { min: 10, max: 100000 }).isValid ? (
+                      {validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid ? (
                         <>
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                           <span>Valid Amount ✓</span>
                         </>
                       ) : (
-                        <span>{validateAmount(amount, { min: 10, max: 100000 }).error}</span>
+                        <span>{validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).error}</span>
                       )}
                     </span>
                   )}
@@ -308,7 +310,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                   </span>
                   <input
                     type="number"
-                    min="10"
+                    min={MIN_RECHARGE_AMOUNT}
                     max="100000"
                     step="1"
                     value={amount}
@@ -316,11 +318,11 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                       setAmount(e.target.value);
                       setError('');
                     }}
-                    placeholder="Enter amount (e.g. 500)"
+                    placeholder="Enter amount (min ₹200)"
                     className={`w-full pl-9 pr-4 py-3.5 rounded-2xl border-2 font-black text-xl text-slate-900 outline-none transition ${
-                      amount && validateAmount(amount, { min: 10, max: 100000 }).isValid
+                      amount && validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid
                         ? 'border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100'
-                        : amount && !validateAmount(amount, { min: 10, max: 100000 }).isValid
+                        : amount && !validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid
                         ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100 bg-rose-50/20'
                         : 'border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100'
                     }`}

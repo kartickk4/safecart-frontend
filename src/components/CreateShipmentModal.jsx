@@ -1912,7 +1912,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
           isOpen={showRechargeModal}
           onClose={() => setShowRechargeModal(false)}
           currentBalance={user?.walletBalance || 0}
-          initialAmount={shortfallAmount || 100}
+          initialAmount={shortfallAmount || 200}
           onSuccess={(newBalance) => {
             setShowRechargeModal(false);
             setError('');
