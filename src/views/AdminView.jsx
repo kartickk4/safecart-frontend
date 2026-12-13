@@ -1386,7 +1386,7 @@ export default function AdminView({ user, onBackToApp }) {
             </button>
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="text-slate-700 font-medium">{user.email}</span>
+              <span className="text-slate-700 font-medium">Owner Active</span>
             </div>
           </div>
         </div>
