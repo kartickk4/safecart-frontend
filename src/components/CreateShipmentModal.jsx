@@ -55,7 +55,9 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
     return () => { isMounted = false; };
   }, [isOpen]);
 
-  const welcomeSlotsRemaining = user?.welcomeOffer ? (user.welcomeOffer.enabled !== false && Number(user.welcomeOffer.remainingSlots ?? 0) > 0) : true;
+  const welcomeSlotsRemaining = user?.welcomeOffer
+    ? (user.welcomeOffer.eligible !== undefined ? user.welcomeOffer.eligible === true : (user.welcomeOffer.enabled !== false && Number(user.welcomeOffer.remainingSlots ?? 0) > 0))
+    : false;
   const isFirstShipment = welcomeSlotsRemaining && modalShipmentsCount === 0 && (!user?.totalShipments || Number(user.totalShipments) === 0) && (!user?.shipmentsCount || Number(user.shipmentsCount) === 0);
   const welcomeDiscount = isFirstShipment ? 50 : 0;
 

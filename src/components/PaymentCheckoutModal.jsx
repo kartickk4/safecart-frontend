@@ -39,9 +39,13 @@ export default function PaymentCheckoutModal({
   onUpdateUser,
   user
 }) {
-  const payableAmount = parseFloat((Number(amount) || 0).toFixed(2));
+  const rawPayableAmount = parseFloat((Number(amount) || 0).toFixed(2));
+  const isServerWelcomeEligible = user?.welcomeOffer?.eligible === true && !isDeductFromSettlement && rawPayableAmount > 0;
+  const welcomeDiscount = isServerWelcomeEligible ? Math.min(Number(user?.welcomeOffer?.amount || 50), rawPayableAmount) : 0;
+  const payableAmount = Math.max(0, parseFloat((rawPayableAmount - welcomeDiscount).toFixed(2)));
   const currentWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
-  const hasSufficientWallet = currentWallet >= payableAmount && payableAmount > 0;
+  const hasSufficientWallet = currentWallet >= payableAmount && (payableAmount > 0 || isServerWelcomeEligible);
+  const isRawWalletInsufficient = currentWallet < rawPayableAmount && rawPayableAmount > 0;
   const shortfall = Math.max(0, parseFloat((payableAmount - currentWallet).toFixed(2)));
 
   const [selectedMethod, setSelectedMethod] = useState(isDeductFromSettlement || hasSufficientWallet ? 'WALLET' : 'UPI');
@@ -248,6 +252,13 @@ export default function PaymentCheckoutModal({
               </div>
             )}
 
+            {isServerWelcomeEligible && welcomeDiscount > 0 && (
+              <div className="flex justify-between items-center text-xs bg-emerald-50/80 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200/70">
+                <span className="font-semibold">🎁 Welcome Offer (First 100 Users)</span>
+                <span className="font-bold tabular-nums">-₹{welcomeDiscount.toFixed(2)}</span>
+              </div>
+            )}
+
             <div className="pt-2.5 border-t border-dashed border-slate-200 flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-900">
                 {isDeductFromSettlement ? 'Amount to Pay Now' : 'Total Shipping Fee'}
@@ -308,9 +319,19 @@ export default function PaymentCheckoutModal({
                     >
                       <span>+ Add Money</span>
                     </button>
+                    {isServerWelcomeEligible && (
+                      <span className="mt-1 inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        First 100 Users: Add balance &amp; get ₹50 OFF!
+                      </span>
+                    )}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-col items-end gap-1">
+                    {isRawWalletInsufficient && isServerWelcomeEligible && (
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        First 100 Users: ₹50 OFF Applied!
+                      </span>
+                    )}
                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
                       selectedMethod === 'WALLET' ? 'border-[#0B7A66] bg-[#0B7A66] text-white' : 'border-slate-300'
                     }`}>
