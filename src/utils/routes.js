@@ -177,7 +177,7 @@ export function getTabFromLocation() {
   const hasToken = Boolean(localStorage.getItem('securekaro_token'));
   const queryOrHashTab = resolveQueryOrHashTab(hasToken);
 
-  // If user visits root '/' or empty path
+  // If user visits root '/' or empty path, always start from Seller Dashboard when authenticated
   if (pathname === '' || pathname === '/') {
     if (queryOrHashTab) {
       return queryOrHashTab;
@@ -185,19 +185,7 @@ export function getTabFromLocation() {
     if (!hasToken) {
       return 'login';
     }
-    try {
-      const lastTab = localStorage.getItem('securekaro_last_tab');
-      if (lastTab && lastTab !== 'login' && lastTab !== 'register' && TAB_ROUTES[lastTab]) {
-        const savedRole = localStorage.getItem('securekaro_active_role');
-        const isSupp = savedRole === 'Supplier';
-        if (!isSupp && (lastTab === 'dashboard' || lastTab === 'create-shipment' || lastTab === 'return-orders' || lastTab === 'ai-agent')) {
-          return 'shipments-list';
-        }
-        return lastTab;
-      }
-    } catch (_) { }
-    const savedRole = localStorage.getItem('securekaro_active_role');
-    return savedRole === 'Receiver' ? 'shipments-list' : 'dashboard';
+    return 'dashboard';
   }
 
   if (ROUTE_TABS[pathname]) {

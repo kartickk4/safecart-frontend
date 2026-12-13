@@ -153,7 +153,11 @@ export default function App() {
         localStorage.removeItem('securekaro_token');
         return null;
       }
-      const savedRole = localStorage.getItem('securekaro_active_role');
+      const isRootOpen = typeof window !== 'undefined' && (window.location.pathname === '' || window.location.pathname === '/');
+      if (isRootOpen) {
+        localStorage.setItem('securekaro_active_role', 'Supplier');
+      }
+      const savedRole = isRootOpen ? 'Supplier' : localStorage.getItem('securekaro_active_role');
       if (parsed && savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
         parsed.activeRole = savedRole;
         parsed.role = savedRole;
@@ -646,7 +650,7 @@ export default function App() {
         }
       }
     } catch (_) { }
-    const savedRole = localStorage.getItem('securekaro_active_role') || (userData.activeRole === 'Receiver' ? 'Receiver' : 'Supplier');
+    const savedRole = 'Supplier';
     userData.activeRole = savedRole;
     localStorage.setItem('securekaro_active_role', savedRole);
     setUser(userData);
@@ -661,8 +665,7 @@ export default function App() {
     setShowWelcomeModal(true);
 
     // Navigate directly to Seller Hub (Dashboard) on successful login
-    const isSupp = savedRole === 'Supplier';
-    const destinationTab = isSupp ? 'dashboard' : 'shipments-list';
+    const destinationTab = 'dashboard';
     localStorage.setItem('securekaro_last_tab', destinationTab);
     setCurrentTab(destinationTab, { replace: true });
 
