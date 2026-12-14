@@ -69,6 +69,13 @@
   </head>
   <body class="bg-[#F7F9FC] text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
     <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#F7F9FC;font-family:system-ui,-apple-system,sans-serif;">
+        <div style="width:36px;height:36px;border:3px solid #DBEAFE;border-top-color:#1E56E3;border-radius:9999px;animation:sk-spin 0.8s linear infinite;"></div>
+        <span style="font-size:12px;font-weight:700;color:#475569;letter-spacing:0.02em;">Loading SecureKaro...</span>
+      </div>
+      <style>@keyframes sk-spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <noscript>
       <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1e293b;line-height:1.6;">
         <h1>SecureKaro — B2C Courier Booking, Shipping Aggregator &amp; Delivery Verification</h1>
         <p>
@@ -86,7 +93,7 @@
           </ul>
         </nav>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
