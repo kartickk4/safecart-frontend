@@ -191,6 +191,7 @@ export default function BottomNavEditSheet({
   const [activeSlots, setActiveSlots] = useState(() => sanitizeBuyerSlots([...currentSlots]));
   const [selectedSlotIndex, setSelectedSlotIndex] = useState(initialSlotIndex || 0);
   const [isEditMode, setIsEditMode] = useState(initialIsEditMode);
+  const [isClosing, setIsClosing] = useState(false);
 
   const sheetRef = useRef(null);
   const touchStartY = useRef(0);
@@ -203,6 +204,7 @@ export default function BottomNavEditSheet({
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
+        setIsClosing(false);
         setActiveSlots(sanitizeBuyerSlots([...currentSlots]));
         setSelectedSlotIndex(initialSlotIndex || 0);
         setIsEditMode(initialIsEditMode);
@@ -226,7 +228,7 @@ export default function BottomNavEditSheet({
   const handleTouchEnd = () => {
     // Swipe down to dismiss
     if (touchDeltaY.current > 60) {
-      handleDone();
+      handleCloseWithSlide();
     }
   };
 
@@ -314,6 +316,14 @@ export default function BottomNavEditSheet({
     onClose();
   };
 
+  const handleCloseWithSlide = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    setTimeout(() => {
+      handleDone();
+    }, 180);
+  };
+
   const isOptionActive = (opt) => {
     const targetKey = (!isSupplier && opt.receiverId) ? opt.receiverId : opt.id;
     return activeSlots.some(s => s === targetKey || s === opt.id || (opt.receiverId && s === opt.receiverId));
@@ -323,8 +333,8 @@ export default function BottomNavEditSheet({
     <div className="fixed inset-0 z-50 flex flex-col justify-end select-none animate-in fade-in duration-200">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-        onClick={handleDone}
+        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-200 ${isClosing ? 'opacity-0' : 'opacity-100'}`}
+        onClick={handleCloseWithSlide}
       />
 
       {/* Main Drawer Sheet */}
@@ -333,12 +343,17 @@ export default function BottomNavEditSheet({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200/90 max-h-[88vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 pb-safe z-10"
+        className={`relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200/90 max-h-[88vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 pb-safe z-10 transition-transform duration-200 ease-out ${isClosing ? 'translate-y-full' : 'translate-y-0'}`}
       >
-        {/* Drag handle */}
-        <div className="w-full pt-3 pb-1 flex justify-center cursor-grab active:cursor-grabbing">
+        {/* Drag handle (tap or swipe down to close) */}
+        <button
+          type="button"
+          onClick={handleCloseWithSlide}
+          aria-label="Close bottom menu"
+          className="w-full pt-3 pb-2 flex justify-center cursor-pointer active:opacity-70 focus:outline-none"
+        >
           <div className="w-12 h-1.5 bg-slate-300 rounded-full hover:bg-slate-400 transition-colors" />
-        </div>
+        </button>
 
         {/* Header with Mode Toggle & Action Buttons */}
         <div className="px-5 py-2.5 flex items-center justify-between border-b border-slate-100">
