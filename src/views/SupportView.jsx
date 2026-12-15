@@ -29,7 +29,7 @@ const FAQ_DATA = [
     id: 4,
     category: 'Disputes & Refunds',
     question: 'What is the policy for shipment cancellations and refunds?',
-    answer: 'You can cancel any shipment booking prior to physical courier pickup for an instant 100% full refund credited back to your wallet. Unutilized wallet recharges can also be withdrawn or refunded to your original payment method within 5–7 business days.'
+    answer: 'You can cancel any shipment booking prior to physical courier pickup for an instant 100% full refund credited back to your Closed Wallet for future bookings. Refunds for accidental or unutilized recharges can be requested back to your original payment method via Support.'
   },
   {
     id: 5,

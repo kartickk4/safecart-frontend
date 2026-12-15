@@ -486,7 +486,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
       setDispatched(true);
       setIsEditingCourier(false);
       setDispatchSuccessMsg(
-        `Courier tracking ID (${courierAwb}) registered! Parcel photo uploaded. Parcel value (₹${Number(trackingResult?.amount || 0).toLocaleString('en-IN')}) and cash reward have been credited to your Supplier Wallet. Funds will become withdrawable automatically once the 24-hour buyer confirmation window closes.`
+        `Courier tracking ID (${courierAwb}) registered! Parcel photo uploaded. Parcel value (₹${Number(trackingResult?.amount || 0).toLocaleString('en-IN')}) will be settled directly to your verified Bank account once the 24-hour buyer confirmation window closes.`
       );
       if (trackingResult) {
         setTrackingResult(prev => ({

@@ -1181,10 +1181,10 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-bold text-slate-900 text-sm">Payout Disbursal Bank Account & UPI</h2>
+                  <h2 className="font-bold text-slate-900 text-sm">COD Settlement &amp; Refund Bank Account / UPI</h2>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Optional</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Optional for both suppliers & receivers. Adding this auto-fills your withdrawal destination so you don't need to enter UPI or Bank details on every withdrawal.</p>
+                <p className="text-[11px] text-slate-500">Used for direct COD bank settlements (sellers) and direct order refund payouts (buyers). Prepaid wallet credits remain Closed Wallet funds for booking on SecureKaro.</p>
               </div>
             </div>
 
@@ -1248,7 +1248,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
                 onChange={(e) => setBankDetails({ ...bankDetails, upiId: e.target.value })}
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500"
               />
-              <span className="text-[11px] text-slate-400 mt-1 block">Adding UPI or Bank details is optional. If provided, they auto-fill your withdrawals so you never have to re-enter them every time.</span>
+              <span className="text-[11px] text-slate-400 mt-1 block">Adding UPI or Bank details is optional. Used for direct COD bank settlements and direct order refund payouts.</span>
             </div>
           </div>
 
@@ -1396,7 +1396,7 @@ export default function ProfileView({ user, currentRole, onSwitchRole, onUpdateU
               </p>
               <ul className="list-disc pl-4 text-[11px] space-y-0.5 text-amber-800">
                 <li>No active courier shipments currently in transit.</li>
-                <li>All settled wallet funds must be withdrawn.</li>
+                <li>All pending COD settlements and direct refunds must be cleared.</li>
               </ul>
             </div>
 

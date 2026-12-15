@@ -134,8 +134,8 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
       a: 'Share your referral code or direct link with any merchant, supplier, or buyer. When they sign up and their first shipment is marked as successfully delivered, ₹30 real cash is immediately credited into your SecureKaro Wallet.'
     },
     {
-      q: 'Can I withdraw my referral earnings to my Bank Account or UPI?',
-      a: 'Yes, absolutely! The ₹30 cash reward is deposited directly to your withdrawable Wallet balance. You can withdraw it instantly to your registered Bank Account or UPI ID via the Wallet section.'
+      q: 'How can I use my ₹30 referral earnings?',
+      a: 'The ₹30 cash reward is deposited directly into your Closed Wallet balance and can be used immediately to pay for courier bookings and shipping charges on SecureKaro.'
     },
     ...(isSupplier ? [{
       q: 'Can I use my referral reward cash to pay for booking shipments?',
@@ -178,18 +178,18 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
             </h1>
 
             <p className="text-slate-600 text-xs sm:text-sm leading-relaxed max-w-xl font-medium">
-              Invite merchant suppliers & buyers to SecureKaro. When their first shipment is safely delivered, you instantly receive <strong className="text-slate-900 font-bold">₹30 Real Cash</strong> deposited directly into your Wallet balance — {isSupplier ? 'withdrawable to your Bank/UPI or usable to pay courier shipping fees.' : 'instantly withdrawable to your Bank/UPI account.'}
+              Invite merchant suppliers & buyers to SecureKaro. When their first shipment is safely delivered, you instantly receive <strong className="text-slate-900 font-bold">₹30 Shipping Credit</strong> deposited directly into your Closed Wallet balance — usable on your SecureKaro bookings &amp; courier fees.
             </p>
 
             {/* Quick benefit tags */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>₹30 cash per delivered order</span>
+                <span>₹30 credit per delivered order</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs">
                 <ArrowUpRight className="w-3.5 h-3.5 text-blue-600" />
-                <span>Withdraw to UPI / Bank</span>
+                <span>Instant Closed Wallet Credit</span>
               </span>
               {isSupplier ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs">
@@ -380,7 +380,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
           </div>
           <div className="relative z-10">
             <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
-              {availableReferralCash > 0 ? `Withdrawable: ₹${availableReferralCash}` : 'Earn ₹30 per delivery'}
+              {availableReferralCash > 0 ? `Available Credits: ₹${availableReferralCash}` : 'Earn ₹30 per delivery'}
             </p>
           </div>
         </div>
@@ -392,7 +392,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <span className="text-xs font-black text-[#1E56E3] uppercase tracking-wider block">HOW REFERRAL REWARDS WORK</span>
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">3 Easy Steps to Earn Withdrawable Wallet Cash</h2>
+            <h2 className="text-xl font-black text-slate-900 tracking-tight">3 Easy Steps to Earn Closed Wallet Credits</h2>
           </div>
           <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
             100% Automated Backend Logistics Tracking
@@ -445,15 +445,15 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
               3
             </div>
             <h3 className="text-sm font-extrabold text-slate-900">
-              {isSupplier ? 'Instant ₹30 Shipping / Bank Cash' : 'Instant ₹30 Direct UPI Cash'}
+              {isSupplier ? 'Instant ₹30 Shipping Credit' : 'Instant ₹30 Wallet Credit'}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               {isSupplier
-                ? 'Upon verified delivery, ₹30 is credited to your shipping wallet to pay for courier fees or withdraw.'
-                : 'Upon verified delivery, ₹30 is credited straight to your account, ready for instant UPI withdrawal.'}
+                ? 'Upon verified delivery, ₹30 is credited to your Closed Wallet to pay for courier shipping fees on SecureKaro.'
+                : 'Upon verified delivery, ₹30 is credited straight to your SecureKaro wallet for your next order.'}
             </p>
             <div className="pt-2 text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              <span>{isSupplier ? 'Withdraw to Bank or Pay Shipping' : 'Instant Bank / UPI Withdrawal'}</span>
+              <span>{isSupplier ? 'Use for Courier Shipping' : 'Use on SecureKaro Orders'}</span>
               <Sparkles className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -546,8 +546,8 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
             </h2>
             <p className="text-xs text-slate-500">
               {isSupplier 
-                ? 'Every ₹30 earned is added to your merchant wallet — use it to pay for courier freight or withdraw to your bank.' 
-                : 'Every ₹30 earned is 100% withdrawable to your UPI or Bank account with zero lock-in.'}
+                ? 'Every ₹30 earned is added to your Closed Wallet — use it directly to pay for courier freight on SecureKaro.' 
+                : 'Every ₹30 earned is added to your Closed Wallet — use it on your next SecureKaro booking.'}
             </p>
           </div>
 
@@ -579,7 +579,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
                   className="py-3.5 px-4 rounded-2xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-extrabold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                 >
                   <ArrowUpRight className="w-4 h-4" />
-                  <span>Withdraw to UPI / Bank</span>
+                  <span>View Wallet Credits</span>
                 </button>
 
                 <button
@@ -596,7 +596,7 @@ export default function ReferralView({ user, isSupplier: propIsSupplier, onUpdat
                 className="w-full py-3.5 px-4 rounded-2xl bg-[#1E56E3] hover:bg-[#1649CC] text-white font-extrabold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
               >
                 <ArrowUpRight className="w-4 h-4" />
-                <span>Withdraw to UPI / Bank</span>
+                <span>View Wallet Credits</span>
               </button>
             )}
           </div>
