@@ -515,35 +515,18 @@ export default function WalletModal({ user, onUpdateUser }) {
   const savedBankName = (bankDetails?.bankName || user?.bankDetails?.bankName || '').trim();
 
   const openWithdrawModal = () => {
-    // If saved details exist, automatically select and populate the saved method
-    if (hasSavedUpi) {
-      setWithdrawMethod('UPI');
-      setWithdrawUpiId(savedUpi);
-    } else if (hasSavedBank) {
-      setWithdrawMethod('BANK');
-      setWithdrawAccountNumber(savedAcc);
-      setWithdrawIfsc(savedIfsc);
-      setWithdrawAccountHolder(savedHolder);
-      setWithdrawBankName(savedBankName);
-    } else {
-      setWithdrawMethod('UPI');
-    }
-
-    if (savedUpi) setWithdrawUpiId(savedUpi);
-    if (savedAcc) {
-      setWithdrawAccountNumber(savedAcc);
-      setWithdrawIfsc(savedIfsc);
-      setWithdrawAccountHolder(savedHolder);
-      setWithdrawBankName(savedBankName);
-    }
-
-    setUseCustomDestination(false);
-    setWithdrawError('');
-    setWithdrawSuccess('');
-    setShowWithdrawModal(true);
+    // Closed Wallet compliance: Wallet withdrawals are disabled.
+    setShowWithdrawModal(false);
   };
 
   const handleWithdrawSubmit = async (e) => {
+    e.preventDefault();
+    setShowWithdrawModal(false);
+    setWithdrawError('Wallet withdrawals are disabled. SecureKaro operates an RBI-compliant Closed Wallet.');
+    return;
+  };
+
+  const _legacyHandleWithdrawSubmitDisabled = async (e) => {
     e.preventDefault();
     setWithdrawError('');
     setWithdrawSuccess('');
@@ -719,19 +702,19 @@ export default function WalletModal({ user, onUpdateUser }) {
 
                 {/* Breakdown: Withdrawable, Security Reserve & Unwithdrawable */}
                 <div className={`bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 ${isSupplier && securityReserve > 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4`}>
-                  {/* Withdrawable Amount */}
+                  {/* Available Closed Wallet Credits */}
                   <div className="space-y-1 sm:border-r sm:border-white/15 sm:pr-4">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                        <span>Withdrawable</span>
+                        <span>Shipping Credits</span>
                       </span>
                     </div>
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
                         <AnimatedBalance value={displayWithdrawable} decimals={0} />
                     </div>
                     <p className="text-[10px] text-blue-200/90 leading-tight">
-                      Available now for instant UPI or Bank (IMPS) withdrawal
+                      Closed Wallet balance for booking shipments on SecureKaro
                     </p>
                   </div>
 
@@ -777,26 +760,17 @@ export default function WalletModal({ user, onUpdateUser }) {
               <div className="pt-4 border-t border-white/15 mt-4 flex items-center justify-between gap-3 flex-wrap">
                 <span className="text-[11px] text-blue-200 font-semibold flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-300" />
-                  <span>100% Protected Delivery &amp; Payouts</span>
+                  <span>Closed Wallet • COD Settled Directly to Bank</span>
                 </span>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowRechargeModal(true)}
-                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition border border-white/20 backdrop-blur-sm flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#1E56E3] text-xs font-black transition shadow-md flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Recharge</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={openWithdrawModal}
-                    className="px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#1E56E3] text-xs font-black transition shadow-md flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Withdraw</span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <span>Recharge Wallet</span>
                   </button>
                 </div>
               </div>
@@ -877,16 +851,8 @@ export default function WalletModal({ user, onUpdateUser }) {
 
               <div className="pt-5 flex items-center justify-between border-t border-white/15 mt-4">
                 <span className="text-[10px] text-blue-300 font-bold">
-                  SecureKaro Delivery Protection
+                  Closed Wallet • Usable on SecureKaro Orders
                 </span>
-                <button
-                  type="button"
-                  onClick={openWithdrawModal}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-[#1E56E3] text-xs font-black transition shadow-md flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Withdraw</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
 
@@ -1042,10 +1008,10 @@ export default function WalletModal({ user, onUpdateUser }) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-slate-900 text-base">Registered Payout Bank & UPI Account</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Optional</span>
+                <h3 className="font-extrabold text-slate-900 text-base">COD Settlement Bank &amp; UPI Account</h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">COD Remittance</span>
               </div>
-              <p className="text-xs text-slate-500">Optional: Saved details auto-fill withdrawal destinations so you don't need to re-enter UPI or Bank details each time.</p>
+              <p className="text-xs text-slate-500">Used for direct COD order settlements to your bank. Prepaid wallet credits are strictly Closed Wallet funds for booking shipments on SecureKaro.</p>
             </div>
           </div>
 
@@ -1283,10 +1249,10 @@ export default function WalletModal({ user, onUpdateUser }) {
                 <div>
                   <p className="text-sm font-bold text-slate-800">No transactions match this filter</p>
                   <p className="text-xs text-slate-400 mt-1">
-                    {isSupplier ? 'Top up your wallet, receive refunds, or withdraw funds to view automatic ledger entries.' : 'Receive refunds, cashback, or withdraw funds to view automatic ledger entries.'}
+                    {isSupplier ? 'Top up your wallet or book shipments to view automatic ledger entries.' : 'Receive refunds or cashback credits to view automatic ledger entries.'}
                   </p>
                 </div>
-                {isSupplier ? (
+                {isSupplier && (
                   <button
                     type="button"
                     onClick={() => setShowRechargeModal(true)}
@@ -1295,16 +1261,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                     <Zap className="w-3.5 h-3.5" />
                     <span>Recharge Now</span>
                   </button>
-                ) : (Number(user?.walletBalance) || 0) > 0 ? (
-                  <button
-                    type="button"
-                    onClick={openWithdrawModal}
-                    className="px-4 py-2 rounded-xl bg-[#1E56E3] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                    <span>Withdraw Funds</span>
-                  </button>
-                ) : null}
+                )}
               </div>
             ) : (
               <div className="divide-y divide-slate-100">

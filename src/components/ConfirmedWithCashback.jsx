@@ -516,23 +516,21 @@ export default function ConfirmedWithCashback({
 
                   <div className="flex items-center justify-between text-xs text-slate-400">
                     <span>
-                      {neededForWithdrawal > 0
-                        ? `₹${neededForWithdrawal} more to unlock UPI withdrawal`
-                        : '🎉 Eligible for UPI withdrawal!'}
+                      Closed Wallet credits — usable on SecureKaro orders &amp; bookings
                     </span>
-                    <span>Min ₹50</span>
+                    <span>In-App Credit</span>
                   </div>
 
-                  <button
-                    onClick={() => setShowAppModal(true)}
+                  <a
+                    href="/"
                     className="w-full flex items-center justify-between px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Smartphone className="w-4 h-4 text-emerald-400" />
-                      <span className="text-sm font-semibold">Withdraw via UPI</span>
+                      <Wallet className="w-4 h-4 text-emerald-400" />
+                      <span className="text-sm font-semibold">Use Credits on SecureKaro</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition" />
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>
