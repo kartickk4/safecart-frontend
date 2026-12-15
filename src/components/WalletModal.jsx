@@ -604,7 +604,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                       </span>
                     </div>
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
-                        <AnimatedBalance value={displayWithdrawable} decimals={0} />
+                        <AnimatedBalance value={isSupplier ? supplierDirectWallet : displayTotalWallet} decimals={2} />
                     </div>
                     <p className="text-[10px] text-blue-200/90 leading-tight">
                       Closed Wallet balance for booking shipments on SecureKaro
