@@ -1139,7 +1139,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
 
             {/* STEP 2: COURIER RATES & RATINGS SELECTION */}
             {modalStep === 2 && (
-              <div className="min-h-0 overflow-y-auto space-y-4 pr-1 flex-1">
+              <>
+              <div className="min-h-0 overflow-y-auto space-y-4 px-1 pb-2 flex-1">
                 {/* Unified Route & Controls Toolbar */}
                 <div className="bg-gradient-to-r from-slate-50 via-blue-50/30 to-indigo-50/30 rounded-2xl border border-slate-200/90 p-3 sm:p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
                   {/* Route & Package Specs (Click any pill to edit & recalculate rates) */}
@@ -1911,7 +1912,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                   </div>
                 ) : (
                   /* Spacious Organized 3-Column Grid View */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 p-1">
                     {sortedCarrierQuotes.map((quote) => {
                       const isSelected = selectedQuote?.slug === quote.slug;
                       const displayRate = Number(quote.exactRate ?? quote.price ?? 0);
@@ -2046,35 +2047,36 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                     })}
                   </div>
                 )}
-
-                {/* Bottom Actions */}
-                <div className="pt-3 pb-[max(12px,env(safe-area-inset-bottom))] border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setModalStep(1)}
-                    className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center gap-1.5"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={loading || !selectedQuote}
-                    onClick={() => handleFinalizeBooking()}
-                    className="flex-1 py-3 px-4 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    {loading ? (
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    ) : (
-                      <>
-                        <span>Next: Review Charges &amp; Book</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
               </div>
+
+              {/* Bottom Actions (Pinned Footer) */}
+              <div className="pt-3 pb-[max(12px,env(safe-area-inset-bottom))] border-t border-slate-200 bg-white flex items-center justify-between gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setModalStep(1)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition flex items-center gap-1.5"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading || !selectedQuote}
+                  onClick={() => handleFinalizeBooking()}
+                  className="flex-1 py-3 px-4 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-extrabold text-xs rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? (
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <>
+                      <span>Next: Review Charges &amp; Book</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+              </>
             )}
 
             {/* STEP 3: SHIPMENT CONFIRMATION & RECEIPT */}
