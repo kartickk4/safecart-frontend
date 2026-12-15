@@ -599,7 +599,7 @@ export default function App() {
       lastSyncAt = now;
       try {
         clearApiCache('/profile');
-        const res = await profileAPI.getProfile();
+        const res = await profileAPI.getProfile({ noCache: true });
         if (!res?.data) return;
         const savedRole = localStorage.getItem('securekaro_active_role');
         const syncedUser = { ...res.data };
@@ -671,7 +671,7 @@ export default function App() {
 
     // Refresh complete profile in background to guarantee isPro and balances are in sync
     try {
-      const res = await profileAPI.getProfile();
+      const res = await profileAPI.getProfile({ noCache: true });
       if (res.data) {
         const fullUser = {
           ...res.data,

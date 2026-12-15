@@ -892,7 +892,8 @@ export default function WalletModal({ user, onUpdateUser }) {
 
 
 
-      {/* Direct Payout Bank & UPI Account Details Card */}
+      {/* Direct Payout Bank & UPI Account Details Card (Suppliers Only) */}
+      {isSupplier && (
       <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
@@ -1037,6 +1038,7 @@ export default function WalletModal({ user, onUpdateUser }) {
           </form>
         )}
       </div>
+      )}
 
       {/* REWARD & WALLET TRANSACTIONS HISTORY */}
       <div className="bg-white p-3.5 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm space-y-4 sm:space-y-6">
@@ -1079,7 +1081,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                 <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block">
                   {isSupplier
                     ? 'Real-time record of all top-ups, courier freight deductions, and COD balance settlements.'
-                    : 'Real-time record of all top-ups, refunds, order releases, and UPI withdrawals.'}
+                    : 'Real-time record of all top-ups, cashback credits, and direct bank/UPI refund payouts.'}
                 </p>
               </div>
 
@@ -1174,7 +1176,9 @@ export default function WalletModal({ user, onUpdateUser }) {
                   const lowerDesc = desc.toLowerCase();
                   const lowerSource = (tx.source || '').toLowerCase();
 
-                  if (lowerDesc.includes('cod upfront') || lowerSource.includes('cod_fee')) {
+                  if (tx.walletType === 'bank_refund_payout' || lowerDesc.includes('direct payout queued')) {
+                    title = 'Bank Refund Payout';
+                  } else if (lowerDesc.includes('cod upfront') || lowerSource.includes('cod_fee')) {
                     title = 'COD Booking Fee';
                   } else if (lowerDesc.includes('refund') || lowerSource.includes('refund')) {
                     title = 'Cancellation Refund';

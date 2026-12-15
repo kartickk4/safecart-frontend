@@ -77,6 +77,7 @@ export default function AdminView({ user, onBackToApp }) {
   const [liveEscrow, setLiveEscrow] = useState([]);
   const [totalLiveEscrowHeld, setTotalLiveEscrowHeld] = useState(0);
   const [withdrawals, setWithdrawals] = useState([]);
+  const [bankRefunds, setBankRefunds] = useState([]);
 
   // System Config & Health
   const [systemConfig, setSystemConfig] = useState(null);
@@ -533,11 +534,12 @@ export default function AdminView({ user, onBackToApp }) {
       } else if (activeTab === 'disputes') {
         await fetchDisputes();
       } else if (activeTab === 'finance') {
-        const [finRes, anaRes, escRes, withRes] = await Promise.all([
+        const [finRes, anaRes, escRes, withRes, refundRes] = await Promise.all([
           adminAPI.getFinancialSummary(),
           adminAPI.getAnalytics(),
           adminAPI.getLiveEscrow(),
-          adminAPI.getWithdrawals()
+          adminAPI.getWithdrawals(),
+          adminAPI.getBankRefunds().catch(() => ({ data: { payouts: [] } }))
         ]);
         if (finRes.data?.success) setFinancials(finRes.data);
         if (anaRes.data?.success) setAnalytics(anaRes.data);
@@ -546,6 +548,7 @@ export default function AdminView({ user, onBackToApp }) {
           setTotalLiveEscrowHeld(escRes.data.totalEscrowHeld || 0);
         }
         if (withRes.data?.success) setWithdrawals(withRes.data.withdrawals || []);
+        setBankRefunds(refundRes.data?.payouts || []);
       } else if (activeTab === 'system') {
         const [cfgRes, jobRes] = await Promise.all([
           adminAPI.getSystemConfig(),
@@ -2596,6 +2599,14 @@ export default function AdminView({ user, onBackToApp }) {
                 >
                   Payout Queue ({withdrawals.length})
                 </button>
+                <button
+                  onClick={() => setFinanceSubTab('bank_refunds')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                    financeSubTab === 'bank_refunds' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-white'
+                  }`}
+                >
+                  Buyer Bank Refunds ({bankRefunds.filter(r => r.status === 'pending').length})
+                </button>
               </div>
 
               <button
@@ -2728,6 +2739,98 @@ export default function AdminView({ user, onBackToApp }) {
                       </tbody>
                     </table>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* SubTab 4: Buyer Direct Bank/UPI Refund Payouts */}
+            {financeSubTab === 'bank_refunds' && (
+              <div className="rounded-3xl bg-white border border-slate-200/80 shadow-xs overflow-hidden backdrop-blur-md">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 font-semibold uppercase text-[11px]">
+                      <tr>
+                        <th className="p-4">Buyer</th>
+                        <th className="p-4">Refund Amount</th>
+                        <th className="p-4">Destination (Bank / UPI)</th>
+                        <th className="p-4">Shipment</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100/50">
+                      {bankRefunds.length > 0 ? (
+                        bankRefunds.map((r) => (
+                          <tr key={r._id} className="hover:bg-slate-100/30">
+                            <td className="p-4">
+                              <div className="font-bold text-slate-900">{r.userId?.fullName || 'Buyer'}</div>
+                              <div className="text-[10px] text-slate-500">{r.userId?.phone || '—'}</div>
+                            </td>
+                            <td className="p-4 font-black text-emerald-600 text-sm">{formatCurrency(r.amount)}</td>
+                            <td className="p-4 text-slate-700 font-mono text-[11px]">
+                              {r.metadata?.payoutDestination || r.userId?.bankDetails?.upiId || '—'}
+                            </td>
+                            <td className="p-4 font-mono text-[11px] text-slate-600">{r.metadata?.shipmentId || '—'}</td>
+                            <td className="p-4">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                r.status === 'success'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : r.status === 'failed'
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : 'bg-amber-100 text-amber-700'
+                              }`}>
+                                {r.status === 'success' ? 'Paid' : r.status}
+                              </span>
+                            </td>
+                            <td className="p-4 text-right space-x-2">
+                              {r.status === 'pending' ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const utr = window.prompt('Enter Bank/UPI UTR or reference number (optional):') || '';
+                                      try {
+                                        await adminAPI.processBankRefund(r._id, { action: 'approve', utrNumber: utr });
+                                        const refreshed = await adminAPI.getBankRefunds();
+                                        setBankRefunds(refreshed.data?.payouts || []);
+                                      } catch (err) {
+                                        alert(err.response?.data?.error || 'Failed to mark refund paid.');
+                                      }
+                                    }}
+                                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Mark Paid
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const notes = window.prompt('Reason for failure:') || '';
+                                      try {
+                                        await adminAPI.processBankRefund(r._id, { action: 'fail', notes });
+                                        const refreshed = await adminAPI.getBankRefunds();
+                                        setBankRefunds(refreshed.data?.payouts || []);
+                                      } catch (err) {
+                                        alert(err.response?.data?.error || 'Failed to update refund status.');
+                                      }
+                                    }}
+                                    className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Mark Failed
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="text-[11px] text-slate-400">{r.metadata?.utrNumber ? `UTR: ${r.metadata.utrNumber}` : 'Settled'}</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="6" className="p-6 text-center text-slate-400 text-xs">No buyer bank refund payouts queued.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}

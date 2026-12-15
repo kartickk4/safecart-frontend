@@ -125,6 +125,17 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
   const [returnReason, setReturnReason] = useState('');
   const [defectPhoto, setDefectPhoto] = useState('');
   const [defectDescription, setDefectDescription] = useState('');
+  const [returnOtp, setReturnOtp] = useState('');
+  const [returnOtpSent, setReturnOtpSent] = useState(false);
+  const [returnOtpSending, setReturnOtpSending] = useState(false);
+  const [returnOtpMsg, setReturnOtpMsg] = useState('');
+  const [returnOtpCooldown, setReturnOtpCooldown] = useState(0);
+
+  useEffect(() => {
+    if (returnOtpCooldown <= 0) return;
+    const t = setTimeout(() => setReturnOtpCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [returnOtpCooldown]);
   const [payoutMethod, setPayoutMethod] = useState(user?.bankDetails?.upiId && !user?.bankDetails?.accountNumber ? 'upi' : 'bank');
   const [upiId, setUpiId] = useState(user?.bankDetails?.upiId || '');
   const [bankName, setBankName] = useState(user?.bankDetails?.bankName || '');
@@ -534,6 +545,24 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
     }));
   };
 
+  const handleSendReturnOtp = async () => {
+    const targetId = trackingResult?.shipmentId || searchId;
+    if (!targetId || returnOtpSending || returnOtpCooldown > 0) return;
+    setReturnOtpSending(true);
+    setReturnErr('');
+    setReturnOtpMsg('');
+    try {
+      const res = await shipmentAPI.sendReturnOtp(targetId);
+      setReturnOtpSent(true);
+      setReturnOtpCooldown(60);
+      setReturnOtpMsg(res.data?.message || '6-digit verification OTP sent to your registered phone.');
+    } catch (err) {
+      setReturnErr(err.response?.data?.error || 'Failed to send verification OTP.');
+    } finally {
+      setReturnOtpSending(false);
+    }
+  };
+
   const handleRequestReturn = async (e) => {
     e.preventDefault();
     setReturnErr('');
@@ -551,6 +580,10 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
     }
     if (!defectPhoto) {
       setReturnErr('Uploading photo proof of the package/item is mandatory for refund, partial return, and replacement requests.');
+      return;
+    }
+    if (returnOtp.trim().length !== 6) {
+      setReturnErr('Please request and enter the 6-digit buyer verification OTP before submitting.');
       return;
     }
     const isRefundChoice = returnTypeChoice === 'full_refund' || returnTypeChoice === 'partial_discount';
@@ -587,13 +620,18 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
 
       await shipmentAPI.requestReturn(targetId, {
         returnType: returnTypeChoice,
+        reason: returnReason.trim(),
         returnReason: returnReason.trim(),
         defectPhotoUrl: defectPhoto || '',
         defectDescription: defectDescription.trim(),
-        bankDetails: bankPayload
+        bankDetails: bankPayload,
+        otp: returnOtp.trim()
       });
       setReturnMsg('Return request submitted! Redirecting to return tracking...');
       setShowReturnForm(false);
+      setReturnOtp('');
+      setReturnOtpSent(false);
+      setReturnOtpMsg('');
       setTrackingResult(prev => ({
         ...prev,
         returnStatus: 'Requested',
@@ -1577,6 +1615,41 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                       )}
                     </div>
                   )}
+
+                  {/* Buyer Return OTP Verification */}
+                  <div className="p-3.5 bg-white border border-blue-200 rounded-xl space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-slate-900">Buyer OTP Verification (Mandatory)</span>
+                      <button
+                        type="button"
+                        onClick={handleSendReturnOtp}
+                        disabled={returnOtpSending || returnOtpCooldown > 0}
+                        className="px-3 py-1.5 rounded-lg bg-[#1E56E3] hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-bold transition cursor-pointer"
+                      >
+                        {returnOtpSending
+                          ? 'Sending...'
+                          : returnOtpCooldown > 0
+                          ? `Resend in ${returnOtpCooldown}s`
+                          : returnOtpSent
+                          ? 'Resend OTP'
+                          : 'Send OTP'}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Enter the 6-digit OTP sent to your registered phone while your return window is open.
+                    </p>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Enter 6-digit OTP"
+                      value={returnOtp}
+                      onChange={(e) => setReturnOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono tracking-widest font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    />
+                    {returnOtpMsg && <p className="text-[11px] font-semibold text-emerald-700">{returnOtpMsg}</p>}
+                  </div>
 
                   {/* Error */}
                   {returnErr && (

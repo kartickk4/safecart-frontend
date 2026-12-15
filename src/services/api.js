@@ -298,7 +298,7 @@ export const authAPI = {
 
 
 export const profileAPI = {
-  getProfile: () => api.get('/profile'),
+  getProfile: (config) => api.get('/profile', config),
   updateProfile: (data) => api.put('/profile', data),
   upgradeProPlan: () => api.post('/profile/upgrade-pro'),
   getReferralStats: () => api.get('/profile/referral-stats'),
@@ -393,7 +393,6 @@ export const notificationAPI = {
 
 export const rewardAPI = {
   getRewardWallet: () => api.get('/rewards/wallet'),
-  withdrawCashback: (data) => api.post('/rewards/withdraw', data),
 };
 
 export const walletAPI = {
@@ -401,21 +400,6 @@ export const walletAPI = {
   getTransactions: (params) => api.get('/wallet/transactions', { params }),
   createRechargeOrder: (data) => api.post('/wallet/create-order', data),
   verifyPayment: (data) => api.post('/wallet/verify', data),
-  // Withdrawals (guarded with unique banking idempotency keys)
-  // Buyer cashback withdraw: < ₹100 → ₹3 fee deducted
-  withdrawBuyer: (data, config = {}) => api.post('/wallet/buyer/withdraw', data, {
-    headers: {
-      'X-Idempotency-Key': `IDEMP_CB_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      ...(config.headers || {})
-    }
-  }),
-  // Seller wallet withdraw: < ₹2,000 → ₹2 fee deducted
-  withdrawSeller: (data, config = {}) => api.post('/wallet/seller/withdraw', data, {
-    headers: {
-      'X-Idempotency-Key': `IDEMP_W_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      ...(config.headers || {})
-    }
-  }),
 };
 
 export const agentAPI = {
@@ -478,6 +462,8 @@ export const adminAPI = {
   getLiveEscrow: () => api.get(`${ADMIN_API_PREFIX}/finance/escrow-live`),
   getWithdrawals: () => api.get(`${ADMIN_API_PREFIX}/finance/withdrawals`),
   processWithdrawal: (id, data) => api.post(`${ADMIN_API_PREFIX}/finance/withdrawals/${id}`, data),
+  getBankRefunds: (params) => api.get(`${ADMIN_API_PREFIX}/finance/bank-refunds`, { params }),
+  processBankRefund: (id, data) => api.post(`${ADMIN_API_PREFIX}/finance/bank-refunds/${id}`, data),
   adjustWallet: (data) => api.post(`${ADMIN_API_PREFIX}/wallet/adjust`, data),
   reconcileWallet: (params) => api.get(`${ADMIN_API_PREFIX}/wallet/reconcile`, { params }),
 

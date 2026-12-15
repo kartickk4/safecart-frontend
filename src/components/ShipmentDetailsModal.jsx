@@ -536,8 +536,8 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
     }
 
     const hasExistingBank = Boolean(
-      (user?.bankDetails?.accountNumber && user.bankDetails.accountNumber.trim().length >= 6) ||
-      (user?.bankDetails?.upiId && user.bankDetails.upiId.trim().includes('@'))
+      (user?.bankDetails?.upiId && user.bankDetails.upiId.trim().includes('@')) ||
+      (user?.bankDetails?.accountNumber && user.bankDetails.accountNumber.trim().length >= 6 && user?.bankDetails?.ifscCode && user.bankDetails.ifscCode.trim().length >= 5)
     );
 
     let bankPayload = null;
@@ -619,6 +619,8 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
       onRefresh();
       fetchFullDetails();
     } catch (err) {
+      setReturnOtp('');
+      setReturnOtpCooldown(0);
       alert(err.response?.data?.error || 'Failed to submit return request.');
     } finally {
       setActionLoading(false);
@@ -2148,6 +2150,13 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                       }
                     </span>
                   </div>
+                  {(isSupplier || isAdmin) && currentShipment.returnBankDetails && (currentShipment.returnBankDetails.upiId || currentShipment.returnBankDetails.accountNumber) && (
+                    <span className="text-[10px] font-mono font-bold text-emerald-900 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      {currentShipment.returnBankDetails.upiId
+                        ? `Refund UPI: ${currentShipment.returnBankDetails.upiId}`
+                        : `Refund A/C: ••••${String(currentShipment.returnBankDetails.accountNumber).slice(-4)} (${currentShipment.returnBankDetails.ifscCode || 'IFSC'})`}
+                    </span>
+                  )}
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
                     {currentShipment.status}
                   </span>
@@ -3634,7 +3643,13 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowReturnForm(false)}
+                    onClick={() => {
+                      setShowReturnForm(false);
+                      setReturnOtp('');
+                      setReturnOtpSent(false);
+                      setReturnOtpMessage('');
+                      setReturnOtpError('');
+                    }}
                     className="py-2.5 px-3 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-xl"
                   >
                     Cancel
