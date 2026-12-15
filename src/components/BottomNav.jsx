@@ -78,12 +78,16 @@ export default function BottomNav({
   const [editSlotIndex, setEditSlotIndex] = useState(0);
   const [isEditModeDirect, setIsEditModeDirect] = useState(false);
 
-  // Guide visibility state
-  const guideStorageKey = `securekaro_nav_guide_seen_${user?._id || 'guest'}`;
+  // Lifetime device/install-once guide visibility state (preserved across logouts)
+  const guideStorageKey = 'app_bottom_nav_guide_seen_v1';
   const [showGuide, setShowGuide] = useState(() => {
     try {
       const seen = localStorage.getItem(guideStorageKey);
-      return !seen;
+      if (!seen) {
+        localStorage.setItem(guideStorageKey, '1');
+        return true;
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -92,7 +96,7 @@ export default function BottomNav({
   const handleDismissGuide = () => {
     setShowGuide(false);
     try {
-      localStorage.setItem(guideStorageKey, 'true');
+      localStorage.setItem(guideStorageKey, '1');
     } catch (_) {}
   };
 

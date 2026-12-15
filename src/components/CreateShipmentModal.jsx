@@ -778,8 +778,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                 <form onSubmit={handleProceedToCouriers} className="space-y-3.5">
                   <div className="grid grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        {shipmentType === 'reverse' ? 'Customer Name (Pickup Origin) *' : 'Recipient Name *'}
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 whitespace-nowrap">
+                        {shipmentType === 'reverse' ? 'Customer Name *' : 'Recipient Name *'}
                       </label>
                       <input
                         type="text"
@@ -792,24 +792,9 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-xs font-semibold text-slate-700">
-                          {shipmentType === 'reverse' ? 'Customer Phone (Pickup OTP) *' : 'Recipient Phone *'}
-                        </label>
-                        {receiverPhone && (
-                          <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${validatePhone(receiverPhone).isValid ? 'text-emerald-600' : 'text-slate-400'
-                            }`}>
-                            {validatePhone(receiverPhone).isValid ? (
-                              <>
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                <span>Valid Mobile ✓</span>
-                              </>
-                            ) : (
-                              <span>{sanitizePhone(receiverPhone).length}/10</span>
-                            )}
-                          </span>
-                        )}
-                      </div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1 whitespace-nowrap">
+                        {shipmentType === 'reverse' ? 'Customer Phone *' : 'Recipient Phone *'}
+                      </label>
                       <input
                         type="tel"
                         required
