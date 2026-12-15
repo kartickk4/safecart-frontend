@@ -589,29 +589,12 @@ export default function WalletModal({ user, onUpdateUser }) {
                       <AnimatedBalance value={displayTotalWallet} decimals={2} showDecimalsSplit decimalClassName="text-sm font-normal text-blue-200" />
                     </h2>
                   <p className="text-xs text-blue-200 mt-1 font-medium">
-                    Total balance across cleared payouts and ongoing pipeline
+                    Closed Wallet balance for booking shipments on SecureKaro
                   </p>
                 </div>
 
-                {/* Breakdown: Withdrawable, Security Reserve & Unwithdrawable */}
-                <div className={`bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 ${isSupplier && securityReserve > 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4`}>
-                  {/* Available Closed Wallet Credits */}
-                  <div className="space-y-1 sm:border-r sm:border-white/15 sm:pr-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 uppercase tracking-wide">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                        <span>Shipping Credits</span>
-                      </span>
-                    </div>
-                    <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
-                        <AnimatedBalance value={isSupplier ? supplierDirectWallet : displayTotalWallet} decimals={2} />
-                    </div>
-                    <p className="text-[10px] text-blue-200/90 leading-tight">
-                      Closed Wallet balance for booking shipments on SecureKaro
-                    </p>
-                  </div>
-
-                  {/* Dynamic Security Reserve Buffer */}
+                {/* Cashback & Security Reserve Summary */}
+                <div className={`bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 ${isSupplier && securityReserve > 0 ? 'sm:grid-cols-2' : ''} gap-4`}>
                   {isSupplier && securityReserve > 0 && (
                     <div className="space-y-1 sm:border-r sm:border-white/15 sm:pr-4">
                       <div className="flex items-center justify-between">
@@ -629,8 +612,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                     </div>
                   )}
 
-                  {/* Unwithdrawable Cashback Rewards */}
-                  <div className="space-y-1 sm:pl-2">
+                  <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wide">
                         <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
@@ -640,11 +622,6 @@ export default function WalletModal({ user, onUpdateUser }) {
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
                         <AnimatedBalance value={displayUnwithdrawable} decimals={0} />
                     </div>
-                    {!isSupplier && (
-                      <p className="text-[10px] text-blue-200/90 leading-tight">
-                        {`Bonus rewards earned (${activePipelineItems.length} reward${activePipelineItems.length === 1 ? '' : 's'})`}
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
