@@ -95,6 +95,18 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
   const [returnTypeChoice, setReturnTypeChoice] = useState('full_refund');
   const [defectPhotoUrl, setDefectPhotoUrl] = useState('');
   const [defectDescription, setDefectDescription] = useState('');
+  const [returnOtp, setReturnOtp] = useState('');
+  const [returnOtpSent, setReturnOtpSent] = useState(false);
+  const [returnOtpSending, setReturnOtpSending] = useState(false);
+  const [returnOtpMessage, setReturnOtpMessage] = useState('');
+  const [returnOtpError, setReturnOtpError] = useState('');
+  const [returnOtpCooldown, setReturnOtpCooldown] = useState(0);
+
+  useEffect(() => {
+    if (returnOtpCooldown <= 0) return;
+    const timer = setTimeout(() => setReturnOtpCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [returnOtpCooldown]);
   const [showConfirmChoiceModal, setShowConfirmChoiceModal] = useState(false);
   const [returnWindowMessage, setReturnWindowMessage] = useState('');
   const [showQrScannerModal, setShowQrScannerModal] = useState(false);
@@ -490,6 +502,23 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
     }
   };
 
+  const handleSendReturnOtp = async () => {
+    if (!currentShipment?.shipmentId || returnOtpSending || returnOtpCooldown > 0) return;
+    setReturnOtpSending(true);
+    setReturnOtpError('');
+    setReturnOtpMessage('');
+    try {
+      const res = await shipmentAPI.sendReturnOtp(currentShipment.shipmentId);
+      setReturnOtpSent(true);
+      setReturnOtpCooldown(60);
+      setReturnOtpMessage(res.data?.message || '6-digit verification OTP sent to your registered phone.');
+    } catch (err) {
+      setReturnOtpError(err.response?.data?.error || 'Failed to send verification OTP.');
+    } finally {
+      setReturnOtpSending(false);
+    }
+  };
+
   const handleRequestReturn = async (e) => {
     e.preventDefault();
     if (isReturnAlreadyApplied) {
@@ -499,6 +528,10 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
     }
     if (!defectPhotoUrl.trim()) {
       alert('Uploading photo proof of the package/item is mandatory for refund, partial return, and replacement requests.');
+      return;
+    }
+    if (returnOtp.trim().length !== 6) {
+      setReturnOtpError('Please request and enter the 6-digit buyer verification OTP before submitting.');
       return;
     }
 
@@ -573,11 +606,16 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
         returnType: returnTypeChoice,
         defectPhotoUrl: defectPhotoUrl.trim(),
         defectDescription: defectDescription.trim(),
-        bankDetails: bankPayload
+        bankDetails: bankPayload,
+        otp: returnOtp.trim()
       });
       alert('Return & refund application submitted successfully! Payout bank details have been saved to your account.');
       setShowReturnForm(false);
       setIsEditingRefundBank(false);
+      setReturnOtp('');
+      setReturnOtpSent(false);
+      setReturnOtpMessage('');
+      setReturnOtpError('');
       onRefresh();
       fetchFullDetails();
     } catch (err) {
@@ -3532,10 +3570,56 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                   </div>
                 )}
 
+                {/* Mandatory Buyer OTP Verification */}
+                <div className="p-3.5 bg-white border border-blue-200 rounded-xl space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                      <Lock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <span>Buyer OTP Verification (Mandatory)</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSendReturnOtp}
+                      disabled={returnOtpSending || returnOtpCooldown > 0}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-[11px] font-bold transition cursor-pointer shrink-0"
+                    >
+                      {returnOtpSending
+                        ? 'Sending...'
+                        : returnOtpCooldown > 0
+                        ? `Resend in ${returnOtpCooldown}s`
+                        : returnOtpSent
+                        ? 'Resend OTP'
+                        : 'Send OTP'}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Verify with the 6-digit OTP sent to your registered phone{currentShipment?.receiverPhone ? ` (ending in ${String(currentShipment.receiverPhone).replace(/\D/g, '').slice(-4)})` : ''} while your return window is open.
+                  </p>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit OTP"
+                    value={returnOtp}
+                    onChange={(e) => {
+                      setReturnOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
+                      if (returnOtpError) setReturnOtpError('');
+                    }}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono tracking-widest font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                  {returnOtpMessage && (
+                    <p className="text-[11px] font-semibold text-emerald-700">{returnOtpMessage}</p>
+                  )}
+                  {returnOtpError && (
+                    <p className="text-[11px] font-semibold text-rose-600">{returnOtpError}</p>
+                  )}
+                </div>
+
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="submit"
-                    disabled={actionLoading}
+                    disabled={actionLoading || returnOtp.trim().length !== 6}
                     className={`py-2.5 px-4 text-white font-bold text-xs rounded-xl flex-1 shadow-md transition ${
                       returnTypeChoice === 'replacement'
                         ? 'bg-blue-600 hover:bg-blue-700'

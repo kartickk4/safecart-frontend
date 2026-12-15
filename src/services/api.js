@@ -339,6 +339,7 @@ export const shipmentAPI = {
   confirmDelivery: (id, choice) => api.put(`/shipments/${id}/confirm-delivery`, { choice }),
   cancelShipment: (id, reason) => api.put(`/shipments/${id}/cancel`, { reason }),
   refundUndelivered: (id, reason) => api.put(`/shipments/${id}/undelivered`, { reason }),
+  sendReturnOtp: (id) => api.post(`/shipments/${id}/return-otp/send`),
   requestReturn: (id, payload) => api.put(`/shipments/${id}/return-request`, typeof payload === 'string' ? { reason: payload } : (payload || {})),
   closeReturnRequest: (id) => api.put(`/shipments/${id}/return-close`),
   closeReturnWindow: (id) => api.put(`/shipments/${id}/return-window-close`),
