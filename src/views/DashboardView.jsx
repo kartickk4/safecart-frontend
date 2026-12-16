@@ -557,29 +557,29 @@ export default function DashboardView({
 
   return (
     <div className="px-4 py-5 md:p-8 space-y-5 md:space-y-8 max-w-7xl mx-auto">
-      {/* SUPPLIER EXECUTIVE HEADER & CONTROL BAR */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 md:gap-4 pb-2 border-b border-slate-200/80">
+      {/* SUPPLIER EXECUTIVE HEADER & CONTROL BAR (ONE UI 9 VIEWING AREA) */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-1 md:pt-3 pb-4 border-b border-slate-200/60 oneui-stagger-1">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80">
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-200/75 shadow-2xs">
               Supplier Command Center
             </span>
           </div>
-          <h1 className="text-xl md:text-2xl font-semibold text-slate-900 tracking-tight mt-1 flex items-center gap-2">
+          <h1 className="text-2xl md:text-[1.75rem] font-bold text-slate-900 tracking-tight mt-2 flex items-center gap-2 leading-tight">
             Business Performance &amp; Logistics Analytics
           </h1>
-          <p className="text-xs text-slate-500 font-normal mt-0.5">
+          <p className="text-xs sm:text-[13px] text-slate-500 font-normal mt-1">
             Real-time cash flow, delivery fulfillment efficiency, and courier settlement metrics.
           </p>
         </div>
 
-        {/* Quick Actions — Single Row on all screens */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto pb-0.5 pt-1 lg:pt-0">
+        {/* Quick Actions — Pill Row on all screens */}
+        <div className="flex items-center gap-2 flex-nowrap overflow-x-auto pb-0.5 pt-1 lg:pt-0">
           {onNavigateRateCalc && (
             <button
               onClick={onNavigateRateCalc}
               title="Compare live carrier shipping rates"
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition shadow-2xs flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0"
+              className="px-3.5 py-2 rounded-full border border-slate-200/80 bg-white/95 hover:bg-white text-slate-800 transition-colors shadow-2xs flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 btn-press"
             >
               <Calculator className="w-3.5 h-3.5 text-slate-500" />
               <span>Rate Calculator</span>
@@ -589,7 +589,7 @@ export default function DashboardView({
           <button
             onClick={() => setIsTaxModalOpen(true)}
             title="Open CA-Ready Tax & P&L Statement"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition shadow-2xs flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-full border border-slate-200/80 bg-white/95 hover:bg-white text-slate-800 transition-colors shadow-2xs flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 btn-press"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
             <span>Tax &amp; P&amp;L</span>
@@ -598,7 +598,7 @@ export default function DashboardView({
           <button
             onClick={() => fetchData(true)}
             title="Refresh Live Analytics Data"
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition shadow-2xs flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-full border border-slate-200/80 bg-white/95 hover:bg-white text-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 btn-press"
           >
             {loading ? <SpinnerArc size="xs" color="text-slate-600" /> : <RefreshCw className="w-3.5 h-3.5 text-slate-500" />}
             <span>Sync</span>
@@ -616,7 +616,7 @@ export default function DashboardView({
 
         return (
           <div
-            className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
+            className={`p-4 sm:p-5 rounded-3xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-card-designer oneui-stagger-2 ${
               isRejected
                 ? 'bg-rose-50/90 border-rose-200'
                 : isPending
@@ -668,7 +668,7 @@ export default function DashboardView({
             <button
               type="button"
               onClick={() => setShowKycModal(true)}
-              className={`px-4 py-2 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`px-5 py-2.5 text-white text-xs font-bold rounded-full transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1.5 btn-press ${
                 isRejected
                   ? 'bg-rose-600 hover:bg-rose-700'
                   : isPending
@@ -833,7 +833,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Held')}
-          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-1"
+          className="text-left surface-card p-4 sm:p-5 border-blue-200/90 ring-1 ring-blue-500/10 shadow-card-hover press-spring cursor-pointer flex flex-col justify-between oneui-stagger-1"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money on hold</span>
@@ -861,7 +861,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Released')}
-          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-emerald-300 hover:bg-emerald-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-2"
+          className="text-left surface-card p-4 sm:p-5 shadow-card-hover press-spring cursor-pointer flex flex-col justify-between oneui-stagger-2"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Paid in bank</span>
@@ -886,7 +886,7 @@ export default function DashboardView({
         </button>
 
         {/* KPI 3: Fulfillment Success Rate */}
-        <div className="bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-slate-300 flex flex-col justify-between oneui-tile-press oneui-stagger-3">
+        <div className="surface-card p-4 sm:p-5 shadow-card-hover flex flex-col justify-between oneui-stagger-3">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Fulfillment rate</span>
             <Target className="w-4 h-4 text-slate-500 shrink-0" />
@@ -912,7 +912,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Delivered')}
-          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-amber-300 hover:bg-amber-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-4"
+          className="text-left surface-card p-4 sm:p-5 shadow-card-hover press-spring cursor-pointer flex flex-col justify-between oneui-stagger-4"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Sign-off pending</span>

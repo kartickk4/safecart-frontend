@@ -220,14 +220,14 @@ export default function BottomNav({
         onMouseUp={cancelLongPress}
         onMouseLeave={cancelLongPress}
         onContextMenu={(e) => e.preventDefault()}
-        className={`oneui-tile-press w-full max-w-[64px] h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-[20px] relative select-none cursor-pointer ${
+        className={`w-full max-w-[64px] h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-[20px] transition-[transform,background-color,color] duration-200 relative select-none cursor-pointer ${
           isPressed
             ? 'scale-90 bg-indigo-100/90 ring-2 ring-indigo-400 text-indigo-700'
             : isActive
               ? isAiAgent
-                ? 'text-purple-600 bg-purple-100/75 font-extrabold shadow-2xs'
-                : 'text-[#1E56E3] bg-blue-100/75 font-extrabold shadow-2xs'
-              : 'text-slate-500 hover:text-slate-900'
+                ? 'text-purple-600 bg-purple-50/90 font-extrabold shadow-2xs'
+                : 'text-[#1E56E3] bg-blue-50/90 font-extrabold shadow-2xs'
+              : 'text-slate-500 hover:text-slate-900 active:scale-95'
         }`}
         title={`Tap: open ${label} • Swipe up: all features • Long press: customize`}
       >
@@ -255,12 +255,12 @@ export default function BottomNav({
         onDismiss={handleDismissGuide}
       />
 
-      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (ONE UI 9 FLOATING PILL DOCK — SWIPE UP TO EXPAND) */}
+      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (ONE UI 9 FROSTED PILL) */}
       <div 
         onTouchStart={handleBarTouchStart}
         onTouchMove={handleBarTouchMove}
         onTouchEnd={handleBarTouchEnd}
-        className="md:hidden fixed bottom-0 left-0 right-0 mx-3 mb-[max(0.5rem,env(safe-area-inset-bottom))] rounded-[28px] oneui-dock border border-slate-200/80 px-2 pt-1 pb-2 z-40 select-none flex flex-col"
+        className="md:hidden fixed bottom-2.5 left-3 right-3 glass-surface border border-white/80 rounded-[28px] px-2 pt-1.5 pb-2 pb-safe z-40 shadow-[0_8px_32px_-4px_rgba(15,23,42,0.12),0_1px_2px_0_rgba(15,23,42,0.04)] select-none flex flex-col"
       >
         {/* 5-Column Symmetrical Grid */}
         <div className="grid grid-cols-5 items-center w-full max-w-md mx-auto">

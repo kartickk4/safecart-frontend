@@ -10,8 +10,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  :root {
+    --oneui-canvas: #F2F5FA;
+    --oneui-surface: #FFFFFF;
+    --oneui-surface-muted: #F7F9FC;
+    --oneui-radius-card: 1.5rem;
+    --oneui-radius-panel: 1.125rem;
+    --oneui-radius-pill: 9999px;
+    --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   body {
-    background-color: #F8FAFC;
+    background-color: var(--oneui-canvas);
     color: #0F172A;
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -46,53 +57,82 @@
 /* ── Impeccable & Emil Kowalski Tactile Micro-Interactions ───────────────── */
 
 .press-spring {
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
+  touch-action: manipulation;
+  transition: transform 0.16s var(--ease-spring), opacity 0.16s var(--ease-oneui);
 }
 .press-spring:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 .btn-press {
-  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+  touch-action: manipulation;
+  transition: transform 0.15s var(--ease-spring), opacity 0.15s var(--ease-oneui), background-color 0.15s ease;
 }
 .btn-press:active {
-  transform: scale(0.975);
+  transform: scale(0.97);
 }
 
-/* Multi-layered Designer Elevation Shadows (Taste / Impeccable) */
+/* Multi-layered Designer Elevation Shadows (One UI 9 + Impeccable) */
 .shadow-card-designer {
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.03), 0 6px 20px -6px rgba(15, 23, 42, 0.045);
 }
 
-.surface-card {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1.25rem;
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+.surface-card,
+.oneui-section {
+  background-color: var(--oneui-surface);
+  border: 1px solid rgba(226, 232, 240, 0.72);
+  border-radius: var(--oneui-radius-card);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.03), 0 6px 20px -6px rgba(15, 23, 42, 0.045);
 }
 
 .surface-panel {
-  background-color: #F8FAFC;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 0.875rem;
+  background-color: var(--oneui-surface-muted);
+  border: 1px solid rgba(226, 232, 240, 0.78);
+  border-radius: var(--oneui-radius-panel);
 }
+
+.oneui-pill {
+  border-radius: var(--oneui-radius-pill);
+}
+
+@keyframes oneuiFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.oneui-stagger-1 { animation: oneuiFadeSlideUp 200ms var(--ease-oneui) 0ms both; }
+.oneui-stagger-2 { animation: oneuiFadeSlideUp 200ms var(--ease-oneui) 35ms both; }
+.oneui-stagger-3 { animation: oneuiFadeSlideUp 200ms var(--ease-oneui) 70ms both; }
+.oneui-stagger-4 { animation: oneuiFadeSlideUp 200ms var(--ease-oneui) 105ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   .view-enter,
   .press-spring,
   .btn-press,
-  .shadow-card-hover {
+  .shadow-card-hover,
+  .oneui-stagger-1,
+  .oneui-stagger-2,
+  .oneui-stagger-3,
+  .oneui-stagger-4 {
     animation: none !important;
     transition: none !important;
   }
 }
 
 .shadow-card-hover {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  transition: transform 0.2s var(--ease-oneui), opacity 0.2s var(--ease-oneui), box-shadow 0.2s var(--ease-oneui), border-color 0.2s ease;
 }
-.shadow-card-hover:hover {
-  transform: translateY(-1.5px);
-  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+@media (hover: hover) and (pointer: fine) {
+  .shadow-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+  }
 }
 
 .shadow-modal-designer {
@@ -101,9 +141,9 @@
 
 /* Glassmorphism Surface Layer */
 .glass-surface {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(242, 245, 250, 0.78);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 .glass-surface-dark {
@@ -635,106 +675,11 @@
   animation: adBannerArtIn 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-/* ============================================================================
-   ONE UI 9 DESIGN & MOTION TOKENS
-   GPU-composited only (transform, opacity); zero layout-property transitions.
-   ============================================================================ */
-:root {
-  --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-oneui-exit: cubic-bezier(0.32, 0, 0.67, 0);
-}
-
-.oneui-dock {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    0 12px 32px -6px rgba(15, 23, 42, 0.12),
-    0 2px 8px -2px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.oneui-squircle {
-  border-radius: 24px;
-}
-
-.oneui-tile-press {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 200ms var(--ease-oneui), opacity 180ms var(--ease-oneui);
-  will-change: transform;
-}
-
-.oneui-tile-press:active {
-  transform: scale(0.96);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .oneui-tile-press:hover {
-    transform: translateY(-2px);
-  }
-  .oneui-tile-press:active {
-    transform: scale(0.97);
-  }
-}
-
-@keyframes oneUiSheetUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.oneui-sheet-enter {
-  animation: oneUiSheetUp 280ms var(--ease-oneui) both;
-}
-
-@keyframes oneUiCardRise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-/* Non-uniform organic stagger (total < 300ms) */
-.oneui-stagger-1 {
-  animation: oneUiCardRise 260ms var(--ease-oneui) 0ms both;
-}
-.oneui-stagger-2 {
-  animation: oneUiCardRise 260ms var(--ease-oneui) 35ms both;
-}
-.oneui-stagger-3 {
-  animation: oneUiCardRise 260ms var(--ease-oneui) 65ms both;
-}
-.oneui-stagger-4 {
-  animation: oneUiCardRise 260ms var(--ease-oneui) 90ms both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ad-banner-enter-next,
   .ad-banner-enter-prev,
-  .ad-banner-art-enter,
-  .oneui-sheet-enter,
-  .oneui-stagger-1,
-  .oneui-stagger-2,
-  .oneui-stagger-3,
-  .oneui-stagger-4 {
+  .ad-banner-art-enter {
     animation: none !important;
-    transform: none !important;
-  }
-  .oneui-tile-press {
-    transition: none !important;
-  }
-  .oneui-tile-press:active,
-  .oneui-tile-press:hover {
     transform: none !important;
   }
 }
