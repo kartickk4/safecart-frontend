@@ -343,7 +343,7 @@ export default function BottomNavEditSheet({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`relative bg-white rounded-t-3xl shadow-2xl border-t border-slate-200/90 max-h-[88vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 pb-safe z-10 transition-transform duration-200 ease-out ${isClosing ? 'translate-y-full' : 'translate-y-0'}`}
+        className={`relative bg-white/95 backdrop-blur-2xl rounded-t-[32px] shadow-2xl border-t border-slate-200/90 max-h-[88vh] flex flex-col overflow-hidden oneui-sheet-enter pb-safe z-10 transition-transform duration-200 ease-out ${isClosing ? 'translate-y-full' : 'translate-y-0'}`}
       >
         {/* Drag handle (tap or swipe down to close) */}
         <button

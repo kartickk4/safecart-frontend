@@ -220,14 +220,14 @@ export default function BottomNav({
         onMouseUp={cancelLongPress}
         onMouseLeave={cancelLongPress}
         onContextMenu={(e) => e.preventDefault()}
-        className={`w-full max-w-[64px] h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-all relative select-none cursor-pointer ${
+        className={`oneui-tile-press w-full max-w-[64px] h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-[20px] relative select-none cursor-pointer ${
           isPressed
             ? 'scale-90 bg-indigo-100/90 ring-2 ring-indigo-400 text-indigo-700'
             : isActive
               ? isAiAgent
-                ? 'text-purple-600 bg-purple-50/90 font-extrabold shadow-2xs'
-                : 'text-[#1E56E3] bg-blue-50/90 font-extrabold shadow-2xs'
-              : 'text-slate-500 hover:text-slate-900 active:scale-95'
+                ? 'text-purple-600 bg-purple-100/75 font-extrabold shadow-2xs'
+                : 'text-[#1E56E3] bg-blue-100/75 font-extrabold shadow-2xs'
+              : 'text-slate-500 hover:text-slate-900'
         }`}
         title={`Tap: open ${label} • Swipe up: all features • Long press: customize`}
       >
@@ -255,12 +255,12 @@ export default function BottomNav({
         onDismiss={handleDismissGuide}
       />
 
-      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (SWIPE UP TO EXPAND ALL FEATURES) */}
+      {/* FIXED MOBILE BOTTOM NAVIGATION BAR (ONE UI 9 FLOATING PILL DOCK — SWIPE UP TO EXPAND) */}
       <div 
         onTouchStart={handleBarTouchStart}
         onTouchMove={handleBarTouchMove}
         onTouchEnd={handleBarTouchEnd}
-        className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-1 pb-2 pb-safe z-40 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] select-none flex flex-col"
+        className="md:hidden fixed bottom-0 left-0 right-0 mx-3 mb-[max(0.5rem,env(safe-area-inset-bottom))] rounded-[28px] oneui-dock border border-slate-200/80 px-2 pt-1 pb-2 z-40 select-none flex flex-col"
       >
         {/* 5-Column Symmetrical Grid */}
         <div className="grid grid-cols-5 items-center w-full max-w-md mx-auto">

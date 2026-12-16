@@ -833,7 +833,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Held')}
-          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-400 hover:bg-blue-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-1"
+          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-blue-200/80 border-l-4 border-l-[#1E56E3] shadow-card-designer hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-1"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Money on hold</span>
@@ -861,7 +861,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Released')}
-          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-emerald-300 hover:bg-emerald-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-2"
+          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-emerald-300 hover:bg-emerald-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-2"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Paid in bank</span>
@@ -886,7 +886,7 @@ export default function DashboardView({
         </button>
 
         {/* KPI 3: Fulfillment Success Rate */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-slate-300 transition-colors flex flex-col justify-between mask-rise mask-rise-delay-3">
+        <div className="bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-slate-300 flex flex-col justify-between oneui-tile-press oneui-stagger-3">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Fulfillment rate</span>
             <Target className="w-4 h-4 text-slate-500 shrink-0" />
@@ -912,7 +912,7 @@ export default function DashboardView({
         <button
           type="button"
           onClick={() => setKpiModalCategory('Delivered')}
-          className="text-left bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/85 shadow-card-designer hover:border-amber-300 hover:bg-amber-50/20 active:scale-[0.98] transition-all cursor-pointer flex flex-col justify-between mask-rise mask-rise-delay-4"
+          className="text-left bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/85 shadow-card-designer hover:border-amber-300 hover:bg-amber-50/20 cursor-pointer flex flex-col justify-between oneui-tile-press oneui-stagger-4"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5 w-full">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Sign-off pending</span>

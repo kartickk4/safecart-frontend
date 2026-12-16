@@ -635,11 +635,106 @@
   animation: adBannerArtIn 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+/* ============================================================================
+   ONE UI 9 DESIGN & MOTION TOKENS
+   GPU-composited only (transform, opacity); zero layout-property transitions.
+   ============================================================================ */
+:root {
+  --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-oneui-exit: cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+.oneui-dock {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 12px 32px -6px rgba(15, 23, 42, 0.12),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.oneui-squircle {
+  border-radius: 24px;
+}
+
+.oneui-tile-press {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms var(--ease-oneui), opacity 180ms var(--ease-oneui);
+  will-change: transform;
+}
+
+.oneui-tile-press:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oneui-tile-press:hover {
+    transform: translateY(-2px);
+  }
+  .oneui-tile-press:active {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes oneUiSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.oneui-sheet-enter {
+  animation: oneUiSheetUp 280ms var(--ease-oneui) both;
+}
+
+@keyframes oneUiCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Non-uniform organic stagger (total < 300ms) */
+.oneui-stagger-1 {
+  animation: oneUiCardRise 260ms var(--ease-oneui) 0ms both;
+}
+.oneui-stagger-2 {
+  animation: oneUiCardRise 260ms var(--ease-oneui) 35ms both;
+}
+.oneui-stagger-3 {
+  animation: oneUiCardRise 260ms var(--ease-oneui) 65ms both;
+}
+.oneui-stagger-4 {
+  animation: oneUiCardRise 260ms var(--ease-oneui) 90ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ad-banner-enter-next,
   .ad-banner-enter-prev,
-  .ad-banner-art-enter {
+  .ad-banner-art-enter,
+  .oneui-sheet-enter,
+  .oneui-stagger-1,
+  .oneui-stagger-2,
+  .oneui-stagger-3,
+  .oneui-stagger-4 {
     animation: none !important;
+    transform: none !important;
+  }
+  .oneui-tile-press {
+    transition: none !important;
+  }
+  .oneui-tile-press:active,
+  .oneui-tile-press:hover {
     transform: none !important;
   }
 }
