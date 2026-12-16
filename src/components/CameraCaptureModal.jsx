@@ -193,6 +193,12 @@ export default function CameraCaptureModal({
   const fileInputRef = useRef(null);
   const cardFrameRef = useRef(null);
   const analyzerCanvasRef = useRef(null);
+  const pushedHistoryRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const [facingModeOverride, setFacingModeOverride] = useState(null); // null -> use defaultFacingMode
   const facingMode = facingModeOverride || defaultFacingMode;
@@ -434,15 +440,47 @@ export default function CameraCaptureModal({
     startCamera(facingMode);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     stopCamera();
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
     }
     setCapturedBlob(null);
+    if (pushedHistoryRef.current && typeof window !== 'undefined') {
+      pushedHistoryRef.current = false;
+      window.history.back();
+    }
     onClose();
-  };
+  }, [stopCamera, previewUrl, onClose]);
+
+  // Trap hardware/browser Back button while CameraCaptureModal is open so pressing Back
+  // closes only the camera instead of navigating the underlying page (e.g. back to AI Agent)
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return undefined;
+
+    if (!pushedHistoryRef.current) {
+      window.history.pushState({ ...(window.history.state || {}), __cameraModal: true }, '');
+      pushedHistoryRef.current = true;
+    }
+
+    const handleModalPopState = () => {
+      if (!pushedHistoryRef.current) return;
+      pushedHistoryRef.current = false;
+      stopCamera();
+      setPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      setCapturedBlob(null);
+      onCloseRef.current?.();
+    };
+
+    window.addEventListener('popstate', handleModalPopState);
+    return () => {
+      window.removeEventListener('popstate', handleModalPopState);
+    };
+  }, [isOpen, stopCamera]);
 
   // Fallback file input change (disabled when strictLiveOnly is true)
   const handleFallbackFile = (e) => {
