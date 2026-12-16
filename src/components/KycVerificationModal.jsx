@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldCheck, X, Camera, CheckCircle2, AlertCircle,
@@ -105,6 +105,46 @@ export default function KycVerificationModal({
   });
   const selectedTier = isInstantVerified ? 'full' : selectedTierState;
   const [dpdpConsent, setDpdpConsent] = useState(false);
+
+  const pushedHistoryRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const handleCloseModal = useCallback(() => {
+    if (pushedHistoryRef.current && typeof window !== 'undefined') {
+      pushedHistoryRef.current = false;
+      window.history.back();
+    }
+    onCloseRef.current?.();
+  }, []);
+
+  // Trap hardware/browser Back button while KycVerificationModal is open so pressing Back
+  // closes only the KYC modal (returning to Dashboard) instead of navigating to a previous tab.
+  // When a child modal (e.g. CameraCaptureModal) pops its own state, window.history.state.__kycModal
+  // remains truthy so KycVerificationModal stays open.
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return undefined;
+
+    if (!pushedHistoryRef.current) {
+      window.history.pushState({ ...(window.history.state || {}), __kycModal: true }, '');
+      pushedHistoryRef.current = true;
+    }
+
+    const handleKycPopState = () => {
+      if (!pushedHistoryRef.current) return;
+      if (window.history.state?.__kycModal) return;
+      pushedHistoryRef.current = false;
+      onCloseRef.current?.();
+    };
+
+    window.addEventListener('popstate', handleKycPopState);
+    return () => {
+      window.removeEventListener('popstate', handleKycPopState);
+    };
+  }, [isOpen]);
 
   // Step 1: PAN
   const [panNumber, setPanNumber] = useState('');
@@ -806,9 +846,13 @@ export default function KycVerificationModal({
             type="button"
             onClick={() => {
               if (resultData && onVerified) {
+                if (pushedHistoryRef.current && typeof window !== 'undefined') {
+                  pushedHistoryRef.current = false;
+                  window.history.back();
+                }
                 onVerified(resultData);
               } else {
-                onClose?.();
+                handleCloseModal();
               }
             }}
             aria-label="Close verification modal"
@@ -1888,7 +1932,7 @@ export default function KycVerificationModal({
             <>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleCloseModal}
                 className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer active:scale-95"
               >
                 Cancel
@@ -2086,9 +2130,13 @@ export default function KycVerificationModal({
                   type="button"
                   onClick={() => {
                     if (resultData && onVerified) {
+                      if (pushedHistoryRef.current && typeof window !== 'undefined') {
+                        pushedHistoryRef.current = false;
+                        window.history.back();
+                      }
                       onVerified(resultData);
                     } else {
-                      onClose?.();
+                      handleCloseModal();
                     }
                   }}
                   className={`${isInstantDoneOnly ? 'flex-1' : 'w-full'} min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer active:scale-[0.98]`}
