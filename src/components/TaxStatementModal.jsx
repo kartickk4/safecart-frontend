@@ -6,8 +6,10 @@ import {
   Receipt, Building, ShieldAlert, Sparkles, AlertCircle
 } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 export default function TaxStatementModal({ isOpen, onClose, shipments = [] }) {
+  useModalBackButton(isOpen, onClose, 'tax_statement');
   const [downloading, setDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState('pnl'); // 'pnl' | 'tax' | 'rto'
   const [financialYear, setFinancialYear] = useState('2024-2025');

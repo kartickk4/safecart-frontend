@@ -17,6 +17,7 @@ import {
   Plus
 } from 'lucide-react';
 import { walletAPI } from '../services/api';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 /**
  * PaymentCheckoutModal
@@ -39,6 +40,7 @@ export default function PaymentCheckoutModal({
   onUpdateUser,
   user
 }) {
+  useModalBackButton(isOpen, onClose, 'payment_checkout');
   const rawPayableAmount = parseFloat((Number(amount) || 0).toFixed(2));
   const isServerWelcomeEligible = user?.welcomeOffer?.eligible === true && !isDeductFromSettlement && rawPayableAmount > 0;
   const welcomeDiscount = isServerWelcomeEligible ? Math.min(Number(user?.welcomeOffer?.amount || 50), rawPayableAmount) : 0;

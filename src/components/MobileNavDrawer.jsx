@@ -1,10 +1,11 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { 
   X, LayoutDashboard, Package, PlusCircle, Sparkles, RotateCcw, 
   Navigation, Wallet, Gift, Bell, Settings, HelpCircle, FileText, 
   ShieldCheck, LogOut, ArrowLeftRight, Calculator, Truck, ShoppingBag, 
   ChevronRight, CheckCircle2
 } from 'lucide-react';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 export default function MobileNavDrawer({
   isOpen,
@@ -17,6 +18,7 @@ export default function MobileNavDrawer({
   onSignOut,
   notifCount = 0
 }) {
+  useModalBackButton(isOpen, onClose, 'mobile_nav');
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
   const isAdmin = Boolean(
     user &&

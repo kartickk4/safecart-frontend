@@ -20,10 +20,12 @@ import {
 } from 'lucide-react';
 import { walletAPI } from '../services/api';
 import { validateAmount } from '../utils/validators';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 const MIN_RECHARGE_AMOUNT = 200;
 
 export default function RechargeModal({ isOpen, onClose, currentBalance = 0, initialAmount = null, onSuccess }) {
+  useModalBackButton(isOpen, onClose, 'recharge');
   const currentNum = Number(currentBalance) || 0;
   const isNegative = currentNum < 0;
   const absDue = Math.abs(currentNum);

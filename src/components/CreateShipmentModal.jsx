@@ -16,8 +16,10 @@ import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
 import { addShipmentToCache } from '../utils/shipmentCache';
 import { getCopiedShipmentForm, saveCopiedShipmentForm } from '../utils/shipmentFormClipboard';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, initialData, onUpdateUser }) {
+  useModalBackButton(isOpen, onClose, 'create_shipment');
   // Modal Step: 1 = Details Form | 2 = Courier Rates & Ratings Selection | 3 = Booking Confirmation
   const [modalStep, setModalStep] = useState(1);
   const [createdData, setCreatedData] = useState(null);

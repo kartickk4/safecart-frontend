@@ -5,8 +5,10 @@ import {
   QrCode, Camera, X, AlertCircle, CheckCircle2,
   RefreshCw, Image, ArrowRight, Smartphone, FileText
 } from 'lucide-react';
+import { useModalBackButton } from '../hooks/useModalBackButton';
 
 export default function QrScannerModal({ isOpen, onClose, onScanSuccess, mode = 'delivery' }) {
+  useModalBackButton(isOpen, onClose, 'qr_scanner');
   const isKyc = mode === 'kyc';
   const [activeTab, setActiveTab] = useState('file'); // 'file' | 'manual'
   const [manualCode, setManualCode] = useState('');
