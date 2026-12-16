@@ -461,24 +461,22 @@ export default function CameraCaptureModal({
   return (
     <div className="fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150 select-none">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
-        {/* Modal Header */}
-        <div className="p-4 px-5 border-b border-slate-800/80 flex items-center justify-between bg-slate-900/90 text-white">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <Camera className="w-4 h-4" />
+        {/* Modal Header (Clean minimal top bar) */}
+        <div className="py-3 px-4 border-b border-slate-800/60 flex items-center justify-between bg-slate-900/95 text-white">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-full bg-blue-600/90 text-white flex items-center justify-center shrink-0">
+              <Camera className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold tracking-tight">{title}</h3>
-              <p className="text-[11px] text-slate-400">{subtitle}</p>
-            </div>
+            <h3 className="text-sm font-bold tracking-tight truncate">{title}</h3>
           </div>
 
           <button
             type="button"
             onClick={handleClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            aria-label="Close camera"
+            className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0 btn-press"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4.5 h-4.5" />
           </button>
         </div>
 
@@ -710,50 +708,17 @@ export default function CameraCaptureModal({
               </button>
             </>
           ) : (
-            <>
-              {!strictLiveOnly ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="px-3.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload File</span>
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={handleFallbackFile}
-                  />
-                </>
-              ) : (
-                <div className="w-16" aria-hidden="true" />
-              )}
-
-              {/* Center Shutter Button */}
-              <div className="flex-1 flex justify-center">
-                <button
-                  type="button"
-                  disabled={startingCamera || Boolean(cameraError)}
-                  onClick={handleCapture}
-                  className="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center transition-all transform active:scale-95 disabled:opacity-40 disabled:scale-100 cursor-pointer shadow-xl hover:border-blue-400 group"
-                  title="Take Photo"
-                >
-                  <span className="w-12 h-12 rounded-full bg-white group-hover:bg-blue-500 transition-colors" />
-                </button>
-              </div>
-
+            <div className="flex-1 flex justify-center">
               <button
                 type="button"
-                onClick={handleClose}
-                className="px-3.5 py-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 text-xs font-semibold transition cursor-pointer"
+                disabled={startingCamera || Boolean(cameraError)}
+                onClick={handleCapture}
+                className="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center transition-transform active:scale-95 disabled:opacity-40 disabled:scale-100 cursor-pointer shadow-xl hover:border-blue-400 group"
+                title="Take Photo"
               >
-                Cancel
+                <span className="w-12 h-12 rounded-full bg-white group-hover:bg-blue-500 transition-colors" />
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>
