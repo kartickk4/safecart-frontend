@@ -207,6 +207,7 @@ export default function App() {
   });
   const [slowServerWarning, setSlowServerWarning] = useState(false);
   const [serverVerifiedAdmin, setServerVerifiedAdmin] = useState(false);
+  const [adminCheckDone, setAdminCheckDone] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutStep, setSignOutStep] = useState('');
   const [currentTab, _setCurrentTab] = useState(() => getTabFromLocation());
@@ -574,6 +575,7 @@ export default function App() {
       }
       // If network timeout or cold start, keep the cached user so dashboard stays functional
     } finally {
+      setAdminCheckDone(true);
       setLoading(false);
     }
   };
@@ -660,6 +662,7 @@ export default function App() {
       userData?.isAdmin === true ||
       userData?.adminRole
     ));
+    setAdminCheckDone(true);
     localStorage.setItem('securekaro_user', JSON.stringify(userData));
     setIsNewUser(!!newUserFlag);
     setShowWelcomeModal(true);
@@ -1441,7 +1444,16 @@ export default function App() {
 
                   {/* VIEW 12: RETURN ORDERS & RETURN TRACKING (SUPPLIER & RECEIVER) */}
                   {/* VIEW 13: ADMIN TERMINAL (PERSISTENT SIDEBAR SHELL) */}
-                  {currentTab === 'admin' && !isUserAdmin && (
+                  {currentTab === 'admin' && !isUserAdmin && !adminCheckDone && (
+                    <div className="min-h-[60vh] flex items-center justify-center p-4 text-center">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="w-8 h-8 border-[3px] border-blue-100 border-t-[#1E56E3] rounded-full animate-spin" />
+                        <span className="text-xs font-semibold text-slate-500">Verifying Admin Credentials...</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentTab === 'admin' && !isUserAdmin && adminCheckDone && (
                     <div className="min-h-[60vh] flex items-center justify-center p-4 text-center">
                       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-md w-full shadow-2xl text-white">
                         <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4 border border-rose-500/20 text-2xl font-bold">
