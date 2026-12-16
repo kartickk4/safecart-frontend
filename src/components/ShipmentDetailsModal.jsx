@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package } from 'lucide-react';
+import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package, Sparkles } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { shipmentAPI, profileAPI, claimAPI, downloadShippingLabel, downloadTaxInvoice, downloadManifestPdf } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from './QrScannerModal';
 import CameraCaptureModal from './CameraCaptureModal';
+import BrandedLabelModal from './BrandedLabelModal';
 import { formatCarrierName, formatAwbCode, formatPickupToken } from '../utils/formatters';
 import { updateShipmentInCache } from '../utils/shipmentCache';
 
@@ -110,6 +111,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
   const [showConfirmChoiceModal, setShowConfirmChoiceModal] = useState(false);
   const [returnWindowMessage, setReturnWindowMessage] = useState('');
   const [showQrScannerModal, setShowQrScannerModal] = useState(false);
+  const [showBrandedLabelModal, setShowBrandedLabelModal] = useState(false);
   const [qrScanVerifiedNotice, setQrScanVerifiedNotice] = useState(false);
   const [previewPhotoModal, setPreviewPhotoModal] = useState({ isOpen: false, url: '', title: '' });
   const [supplierDiscountInput, setSupplierDiscountInput] = useState('');
@@ -1139,6 +1141,14 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
               <div className="flex items-center gap-3 flex-wrap justify-end">
                 <button
                   type="button"
+                  onClick={() => setShowBrandedLabelModal(true)}
+                  className="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1E56E3] border border-blue-200/80 text-xs font-bold flex items-center gap-1 cursor-pointer btn-press"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Branded Sticker</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => downloadShippingLabel(currentShipment.shipmentId, currentShipment.shippingLabelUrl)}
                   className="text-xs font-bold text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
                 >
@@ -1772,6 +1782,14 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
 
                       {/* Production Action Buttons */}
                       <div className="flex gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowBrandedLabelModal(true)}
+                          className="flex-1 py-2.5 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-blue-600/20 btn-press"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Branded Sticker</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => window.print()}
@@ -4225,6 +4243,14 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
           </div>
         </div>
       )}
+
+      {/* ── SECUREKARO BRANDED LABEL & MASCOT STICKER STUDIO ── */}
+      <BrandedLabelModal
+        isOpen={showBrandedLabelModal}
+        onClose={() => setShowBrandedLabelModal(false)}
+        shipment={currentShipment}
+        user={user}
+      />
 
       {/* ── IN-BOX QR SCANNER MODAL ── */}
       <QrScannerModal
