@@ -1977,7 +1977,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                        Available for all shipments (COD &amp; Prepaid). SecureKaro compensates seller ₹40 relief if parcel returns undelivered (limit 1 claim per week per seller). Buyer receives 100% full refund with zero deduction.
+                        Unlocked for KYC-verified sellers shipping 5+ parcels/week. SecureKaro credits ₹40 Closed-Wallet relief if a protected parcel returns undelivered (limit 1 claim per 7 days).
                       </p>
                     </div>
                   </div>
@@ -2000,7 +2000,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                       <div className="flex items-start gap-2">
                         <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">✓</span>
                         <p className="text-[11px] text-slate-700 leading-relaxed">
-                          <strong>₹40 Weekly Seller Relief:</strong> If parcel returns undelivered (RTO), SecureKaro credits seller <strong className="text-emerald-700">+₹40</strong> compensation once per rolling 7-day week to offset shipping &amp; packaging costs.
+                          <strong>₹40 Weekly Seller Relief:</strong> For KYC-verified sellers with 5+ parcels/week, SecureKaro credits <strong className="text-emerald-700">+₹40</strong> to your Closed Wallet once per rolling 7-day week on RTO.
                         </p>
                       </div>
                     </div>
