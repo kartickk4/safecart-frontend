@@ -49,10 +49,50 @@ const LABEL_THEMES = [
     border: '#DDD6FE',
     badgeBg: '#EDE9FE',
     badgeText: '#6D28D9'
+  },
+  {
+    id: 'gold',
+    name: 'Sunshine Gold',
+    primary: '#D97706',
+    secondary: '#F59E0B',
+    softBg: '#FFFBEB',
+    border: '#FDE68A',
+    badgeBg: '#FEF3C7',
+    badgeText: '#B45309'
+  },
+  {
+    id: 'berry',
+    name: 'Berry Rose',
+    primary: '#E11D48',
+    secondary: '#FB7185',
+    softBg: '#FFF1F2',
+    border: '#FECDD3',
+    badgeBg: '#FFE4E6',
+    badgeText: '#BE123C'
+  },
+  {
+    id: 'teal',
+    name: 'Teal Ocean',
+    primary: '#0D9488',
+    secondary: '#06B6D4',
+    softBg: '#F0FDFA',
+    border: '#99F6E4',
+    badgeBg: '#CCFBF1',
+    badgeText: '#0F766E'
+  },
+  {
+    id: 'noir',
+    name: 'Midnight Noir',
+    primary: '#0F172A',
+    secondary: '#475569',
+    softBg: '#F8FAFC',
+    border: '#CBD5E1',
+    badgeBg: '#E2E8F0',
+    badgeText: '#0F172A'
   }
 ];
 
-// 6 Original Copyright-Free Cute Cartoon Mascots (rendered as crisp inline SVGs for print & screen)
+// 10 Original Copyright-Free Cute Cartoon Mascots (rendered as crisp inline SVGs for print & screen)
 const MASCOTS = [
   {
     id: 'bittu-box',
@@ -208,6 +248,92 @@ const MASCOTS = [
         <line x1="16" y1="48" x2="25" y2="48" stroke="#9D174D" strokeWidth="1.5" strokeLinecap="round" />
         <line x1="55" y1="44" x2="64" y2="43" stroke="#9D174D" strokeWidth="1.5" strokeLinecap="round" />
         <line x1="55" y1="48" x2="64" y2="48" stroke="#9D174D" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'coco-bunny',
+    name: 'Coco Bunny',
+    tagline: 'Sweet Surprise',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FCE7F3" />
+        {/* Long floppy ears */}
+        <ellipse cx="30" cy="22" rx="6" ry="14" transform="rotate(-10 30 22)" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2" />
+        <ellipse cx="50" cy="22" rx="6" ry="14" transform="rotate(10 50 22)" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2" />
+        <ellipse cx="30" cy="23" rx="3" ry="9" transform="rotate(-10 30 23)" fill="#F9A8D4" />
+        <ellipse cx="50" cy="23" rx="3" ry="9" transform="rotate(10 50 23)" fill="#F9A8D4" />
+        {/* Head */}
+        <ellipse cx="40" cy="48" rx="20" ry="17" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2.2" />
+        <circle cx="33" cy="46" r="2.8" fill="#1E293B" />
+        <circle cx="47" cy="46" r="2.8" fill="#1E293B" />
+        <circle cx="34" cy="45" r="1" fill="#FFFFFF" />
+        <circle cx="48" cy="45" r="1" fill="#FFFFFF" />
+        <ellipse cx="40" cy="51" rx="3" ry="2" fill="#F472B6" />
+        <path d="M36 55 Q40 59 44 55" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'foxy-flash',
+    name: 'Foxy Flash',
+    tagline: 'Speedy & Smart',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FFEDD5" />
+        {/* Fox ears */}
+        <polygon points="18,34 24,14 37,26" fill="#EA580C" stroke="#9A3412" strokeWidth="2" />
+        <polygon points="62,34 56,14 43,26" fill="#EA580C" stroke="#9A3412" strokeWidth="2" />
+        {/* Face */}
+        <ellipse cx="40" cy="45" rx="22" ry="18" fill="#F97316" stroke="#9A3412" strokeWidth="2" />
+        {/* White cheeks */}
+        <path d="M19 46 Q29 42 40 58 Q25 60 19 46 Z" fill="#FFFFFF" />
+        <path d="M61 46 Q51 42 40 58 Q55 60 61 46 Z" fill="#FFFFFF" />
+        <circle cx="32" cy="42" r="2.8" fill="#1E293B" />
+        <circle cx="48" cy="42" r="2.8" fill="#1E293B" />
+        <circle cx="40" cy="52" r="3.2" fill="#1E293B" />
+      </svg>
+    )
+  },
+  {
+    id: 'dino-dash',
+    name: 'Dino Dash',
+    tagline: 'Safe & Strong',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#DCFCE7" />
+        {/* Spikes */}
+        <polygon points="36,15 40,8 44,15" fill="#F59E0B" />
+        <polygon points="48,18 54,12 55,21" fill="#F59E0B" />
+        {/* Head */}
+        <ellipse cx="40" cy="44" rx="21" ry="19" fill="#22C55E" stroke="#15803D" strokeWidth="2.2" />
+        <ellipse cx="40" cy="51" rx="14" ry="10" fill="#BBF7D0" />
+        <circle cx="32" cy="39" r="3" fill="#1E293B" />
+        <circle cx="48" cy="39" r="3" fill="#1E293B" />
+        <circle cx="33" cy="38" r="1" fill="#FFFFFF" />
+        <circle cx="49" cy="38" r="1" fill="#FFFFFF" />
+        <path d="M34 49 Q40 54 46 49" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'ollie-owl',
+    name: 'Ollie Owl',
+    tagline: '24/7 Watchful Shield',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#EDE9FE" />
+        {/* Body */}
+        <ellipse cx="40" cy="44" rx="22" ry="21" fill="#8B5CF6" stroke="#5B21B6" strokeWidth="2.2" />
+        <ellipse cx="40" cy="53" rx="13" ry="10" fill="#DDD6FE" />
+        {/* Big glasses eyes */}
+        <circle cx="31" cy="38" r="8" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.2" />
+        <circle cx="49" cy="38" r="8" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.2" />
+        <line x1="39" y1="38" x2="41" y2="38" stroke="#1E293B" strokeWidth="2.2" />
+        <circle cx="31" cy="38" r="3" fill="#1E293B" />
+        <circle cx="49" cy="38" r="3" fill="#1E293B" />
+        {/* Beak */}
+        <polygon points="37,44 43,44 40,50" fill="#F59E0B" />
       </svg>
     )
   }
