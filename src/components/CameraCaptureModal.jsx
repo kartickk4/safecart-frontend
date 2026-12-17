@@ -497,7 +497,7 @@ export default function CameraCaptureModal({
   const cardMeta = CARD_STATUS_META[cardStatus] || CARD_STATUS_META.analyzing;
 
   return (
-    <div className="fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150 select-none">
+    <div className="fixed inset-0 z-[140] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150 select-none">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* Modal Header (Clean minimal top bar) */}
         <div className="py-3 px-4 border-b border-slate-800/60 flex items-center justify-between bg-slate-900/95 text-white">
