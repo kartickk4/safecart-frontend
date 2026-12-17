@@ -5,6 +5,7 @@ import {
   ChevronRight, AlertCircle, HelpCircle, Check, Info, QrCode, Camera, Building
 } from 'lucide-react';
 import { shipmentAPI, profileAPI } from '../services/api';
+import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from '../components/QrScannerModal';
 
 export default function DeliveryConfirmView({ onConfirmed, user }) {
@@ -27,6 +28,7 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
   const [confirmChoice, setConfirmChoice] = useState('keep_open_24h'); // 'confirm_and_close' | 'keep_open_24h'
   const [rating, setRating] = useState(5);
   const [comments, setComments] = useState('Parcel arrived safely. Outer package intact and verified.');
+  const [uploadingDefectMedia, setUploadingDefectMedia] = useState(false);
 
   // Return Form State
   const [returnReason, setReturnReason] = useState('Defective / Damaged product received');
@@ -1005,26 +1007,77 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                   </div>
                 </div>
 
-                {/* Mandatory Package / Defect Photo URL */}
+                {/* Mandatory Package / Defect Evidence (URL or Photo/Video Upload) */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-slate-700">
-                      Package / Defect Evidence Photo URL <span className="text-rose-500">*</span>
+                      Package / Defect Evidence (Photo, Video, or URL) <span className="text-rose-500">*</span>
                     </label>
                     <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
                       Mandatory for all returns
                     </span>
                   </div>
-                  <input
-                    type="url"
-                    required
-                    placeholder="https://images.unsplash.com/... or cloud image link"
-                    value={defectPhotoUrl}
-                    onChange={(e) => setDefectPhotoUrl(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:bg-white"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="https://... or upload photo/video beside"
+                      value={defectPhotoUrl}
+                      onChange={(e) => setDefectPhotoUrl(e.target.value)}
+                      className="flex-1 min-w-0 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:bg-white"
+                    />
+                    <label
+                      className={`px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
+                        uploadingDefectMedia
+                          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-wait'
+                          : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                      }`}
+                      title="Upload photo or short video as return evidence"
+                    >
+                      {uploadingDefectMedia ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>{uploadingDefectMedia ? 'Uploading...' : 'Photo / Video'}</span>
+                      <input
+                        type="file"
+                        accept="image/*,video/mp4,video/quicktime,video/webm"
+                        className="sr-only"
+                        disabled={uploadingDefectMedia}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          setUploadingDefectMedia(true);
+                          setReturnError('');
+                          try {
+                            const { url } = await uploadImageToHost(file, `defect-${shipmentId || 'return'}`);
+                            if (url) {
+                              setDefectPhotoUrl(url);
+                            } else {
+                              setReturnError('Could not upload photo/video. Please try a smaller file (max 25MB) or paste a link.');
+                            }
+                          } catch (_) {
+                            setReturnError('Upload failed. Please try again or paste a link.');
+                          } finally {
+                            setUploadingDefectMedia(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {defectPhotoUrl && (
+                    <div className="mt-2 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-36">
+                      {/\.(mp4|mov|webm)(\?|$)/i.test(defectPhotoUrl) ? (
+                        <video src={defectPhotoUrl} controls className="w-full max-h-36 object-contain bg-black" />
+                      ) : (
+                        <img src={defectPhotoUrl} alt="Return evidence preview" className="w-full h-32 object-cover" />
+                      )}
+                    </div>
+                  )}
                   <p className="text-[10.5px] text-slate-400 mt-1">
-                    Upload a clear photo of the package/item or defect. Mandatory for refund, partial return, or replacement.
+                    Paste a link or upload a clear photo/video of the package or defect (max 25MB).
                   </p>
                 </div>
 

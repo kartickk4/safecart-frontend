@@ -88,6 +88,7 @@ export const compressImageFile = (file, maxWidth = 1600, quality = 0.85) => {
  */
 export const uploadImageToHost = async (file, name = 'parcel-photo') => {
   const folder = name.startsWith('defect') ? 'defects' : 'parcels';
+  const isVideo = Boolean(file?.type?.startsWith('video/'));
 
   // 1. Primary: Direct upload to SecureKaro Cloudflare R2
   try {
@@ -95,18 +96,24 @@ export const uploadImageToHost = async (file, name = 'parcel-photo') => {
     if (res?.data?.url) {
       return {
         url: res.data.url,
-        isHosted: true
+        isHosted: true,
+        isVideo
       };
     }
   } catch (err) {
     console.warn('[imageUpload] Cloudflare R2 direct upload unavailable, falling back to client compression:', err?.response?.data?.error || err.message);
   }
 
+  // Do not run canvas image compression on video files
+  if (isVideo) {
+    return { url: '', isHosted: false, isVideo: true };
+  }
+
   // 2. Secondary Fallback: Compressed client-side base64
   try {
     const dataUrl = await compressImageFile(file);
-    return { url: dataUrl, isHosted: false };
+    return { url: dataUrl, isHosted: false, isVideo: false };
   } catch {
-    return { url: '', isHosted: false };
+    return { url: '', isHosted: false, isVideo: false };
   }
 };
