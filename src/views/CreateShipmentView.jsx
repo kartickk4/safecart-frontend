@@ -213,6 +213,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
   const [paymentMode, setPaymentMode] = useState('');
   const [codSettlementOption, setCodSettlementOption] = useState('deduct_from_cod'); // 'deduct_from_cod' (₹0 upfront) | 'pay_upfront' // 'prepaid' (Paid in Advance) | 'cod' (Cash on Delivery)
+  const [codSettlementSpeed, setCodSettlementSpeed] = useState('standard'); // 'standard' (Free, T+5) | 'express' (₹3-₹5, 24h)
   const [returnAllowed, setReturnAllowed] = useState(true);
   const isNonEcommerce = user?.platformType !== 'ecommerce';
   const [photoReviewEnabled, setPhotoReviewEnabled] = useState(false);
@@ -676,6 +677,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         isPrepaid: shipmentType === 'reverse' ? true : paymentMode === 'prepaid',
         deductFromSettlement: paymentMode === 'cod' && codSettlementOption === 'deduct_from_cod',
         codFeePaymentMethod: paymentMode === 'cod' && codSettlementOption === 'deduct_from_cod' ? 'deduct_from_cod' : undefined,
+        codSettlementSpeed: paymentMode === 'cod' ? codSettlementSpeed : 'standard',
         returnAllowed: shipmentType === 'reverse' ? false : returnAllowed,
         photoReviewEnabled: shipmentType === 'reverse' ? false : Boolean(photoReviewEnabled),
         rtoProtectionEnabled: shipmentType === 'reverse' ? false : Boolean(rtoProtectionEnabled),
@@ -1904,6 +1906,52 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                                 Pay courier charges now. Full order cash ({amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'COD cash'}) will be remitted to you upon delivery.
                               </p>
                             </div>
+                          </div>
+                        </div>
+
+                        {/* COD Payout Speed: Standard (Free) vs Express (₹3–₹5) */}
+                        <div className="pt-3 border-t border-amber-200/70 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-extrabold text-amber-950">COD Payout Speed</span>
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-[#1E56E3] border border-blue-200">
+                              {codSettlementSpeed === 'express'
+                                ? `Express 24h · ₹${Number(amount) <= 1000 ? 3 : Number(amount) <= 3000 ? 4 : 5} Fee`
+                                : 'Standard · Free (₹0)'}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setCodSettlementSpeed('standard')}
+                              className={`p-3 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                                codSettlementSpeed === 'standard'
+                                  ? 'bg-white border-emerald-500 shadow-xs'
+                                  : 'bg-white/70 border-slate-200 hover:bg-white'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-black text-emerald-800">Standard COD</span>
+                                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">FREE</span>
+                              </div>
+                              <p className="text-[10px] text-slate-600 mt-1">₹0 fee · Settled in 5 days (T+5)</p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCodSettlementSpeed('express')}
+                              className={`p-3 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                                codSettlementSpeed === 'express'
+                                  ? 'bg-white border-[#1E56E3] shadow-xs'
+                                  : 'bg-white/70 border-slate-200 hover:bg-white'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-black text-[#1E56E3]">Express 24h COD</span>
+                                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-blue-100 text-[#1E56E3]">
+                                  ₹{Number(amount) <= 1000 ? 3 : Number(amount) <= 3000 ? 4 : 5}
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-slate-600 mt-1">24h payout · ₹3 (≤₹1k), ₹4 (≤₹3k), ₹5 (&gt;₹3k)</p>
+                            </button>
                           </div>
                         </div>
                       </div>
