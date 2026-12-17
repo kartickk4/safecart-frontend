@@ -2749,8 +2749,8 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     {fetchingQuotes ? (
                       <div className="py-20 text-center space-y-3">
                         <div className="w-10 h-10 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                        <p className="text-sm font-bold text-slate-800">Fetching live rates across Shiprocket &amp; NimbusPost...</p>
-                        <p className="text-xs text-slate-500">Pinging both multi-carrier gateways simultaneously</p>
+                        <p className="text-sm font-bold text-slate-800">Fetching live rates...</p>
+                        <p className="text-xs text-slate-500">Comparing best courier options for your route</p>
                       </div>
                     ) : carrierQuotesError ? (
                       <div className="p-5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-3 text-center py-10">

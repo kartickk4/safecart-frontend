@@ -1778,8 +1778,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                 {fetchingQuotes ? (
                   <div className="py-16 flex flex-col items-center justify-center gap-3">
                     <RefreshCw className="w-8 h-8 text-blue-600 animate-spin" />
-                    <p className="text-sm font-bold text-slate-800">Fetching live rates across NimbusPost &amp; Shiprocket...</p>
-                    <p className="text-xs text-slate-500">Pinging both multi-carrier gateways in parallel</p>
+                    <p className="text-sm font-bold text-slate-800">Fetching live rates...</p>
+                    <p className="text-xs text-slate-500">Comparing best courier options for your route</p>
                   </div>
                 ) : sortedCarrierQuotes.length === 0 ? (
                   <div className="py-12 text-center text-slate-500 space-y-2">
