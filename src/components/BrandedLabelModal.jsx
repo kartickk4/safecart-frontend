@@ -126,9 +126,6 @@ const MASCOTS = [
     render: () => (
       <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
         <circle cx="40" cy="40" r="36" fill="#E0F2FE" />
-        {/* Ears/Bell */}
-        <line x1="40" y1="10" x2="40" y2="18" stroke="#0284C7" strokeWidth="2.5" />
-        <circle cx="40" cy="9" r="4" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
         {/* Round head */}
         <circle cx="40" cy="44" r="24" fill="#38BDF8" stroke="#0369A1" strokeWidth="2.5" />
         <ellipse cx="40" cy="48" rx="18" ry="16" fill="#FFFFFF" />
