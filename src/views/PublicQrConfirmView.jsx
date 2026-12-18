@@ -1114,13 +1114,16 @@ export default function PublicQrConfirmView({ qrToken }) {
                         </div>
                       </div>
 
-                      {/* Option 2: Return Parcel Card */}
+                      {/* Option 2: Return Parcel Card (only shown if seller enabled returns or return already applied) */}
+                      {(parcelInfo?.returnAllowed !== false ||
+                        parcelInfo?.status === 'Return Requested' ||
+                        parcelInfo?.returnRequested ||
+                        parcelInfo?.returnStatus === 'Requested' ||
+                        parcelInfo?.returnStatus === 'Approved' ||
+                        parcelInfo?.status === 'Return In Transit' ||
+                        parcelInfo?.status === 'Returned & Refunded') && (
                       <div
                         onClick={() => {
-                          if (parcelInfo?.returnAllowed === false) {
-                            alert('The seller has disabled returns for this parcel.');
-                            return;
-                          }
                           const isAlready = Boolean(
                             parcelInfo?.status === 'Return Requested' ||
                             parcelInfo?.returnRequested ||
@@ -1136,9 +1139,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                           setActionChoice('return');
                         }}
                         className={`p-4 rounded-2xl border-2 transition relative flex flex-col justify-between ${
-                          parcelInfo?.returnAllowed === false
-                            ? 'border-slate-200 bg-slate-100/70 cursor-not-allowed opacity-60'
-                            : actionChoice === 'return'
+                          actionChoice === 'return'
                             ? 'border-amber-500 bg-amber-50/50 shadow-sm cursor-pointer'
                             : 'border-slate-200 bg-white hover:border-slate-300 cursor-pointer'
                         }`}
@@ -1161,13 +1162,9 @@ export default function PublicQrConfirmView({ qrToken }) {
                               parcelInfo?.returnStatus === 'Approved' ||
                               parcelInfo?.status === 'Return In Transit' ||
                               parcelInfo?.status === 'Returned & Refunded'
-                            ) ? (
+                            ) && (
                               <span className="text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded">
                                 Already Applied
-                              </span>
-                            ) : parcelInfo?.returnAllowed === false && (
-                              <span className="text-[9px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded">
-                                Disabled
                               </span>
                             )}
                           </div>
@@ -1176,6 +1173,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                           </p>
                         </div>
                       </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1206,58 +1204,64 @@ export default function PublicQrConfirmView({ qrToken }) {
                       </div>
                     )}
 
-                    <label className="block text-xs font-bold text-emerald-950">
-                      Choose Return Window Option
-                    </label>
+                    {parcelInfo?.returnAllowed !== false ? (
+                      <>
+                        <label className="block text-xs font-bold text-emerald-950">
+                          Choose Return Window Option
+                        </label>
 
-                    <div
-                      onClick={() => parcelInfo?.returnAllowed !== false && setReturnWindowChoice('keep_open_24h')}
-                      className={`p-3.5 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2.5 ${
-                        parcelInfo?.returnAllowed === false
-                          ? 'border-slate-200 bg-slate-100 cursor-not-allowed opacity-50'
-                          : returnWindowChoice === 'keep_open_24h'
-                          ? 'border-[#1E56E3] bg-white text-slate-900 shadow-xs'
-                          : 'border-emerald-200 bg-white/70 hover:bg-white text-slate-700'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-900">Keep 24h Return Window Open</span>
-                          <span className="text-[9px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded">
-                            Recommended
-                          </span>
+                        <div
+                          onClick={() => setReturnWindowChoice('keep_open_24h')}
+                          className={`p-3.5 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2.5 ${
+                            returnWindowChoice === 'keep_open_24h'
+                              ? 'border-[#1E56E3] bg-white text-slate-900 shadow-xs'
+                              : 'border-emerald-200 bg-white/70 hover:bg-white text-slate-700'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-slate-900">Keep 24h Return Window Open</span>
+                              <span className="text-[9px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded">
+                                Recommended
+                              </span>
+                            </div>
+                            <p className="text-[10.5px] text-slate-500 mt-1">
+                              Confirms delivery now. You keep 24 hours to thoroughly test the product before funds release to seller.
+                            </p>
+                            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5 text-[10px] font-bold text-[#1E56E3]">
+                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                              <span>Gives you access to all 3 options (🔄 Replacement, 🏷️ Partial Refund, 💰 Full Refund) for 24h.</span>
+                            </div>
+                          </div>
+                          <div className={`w-3.5 h-3.5 rounded-full border mt-0.5 shrink-0 flex items-center justify-center ${returnWindowChoice === 'keep_open_24h' ? 'border-[#1E56E3] bg-[#1E56E3]' : 'border-slate-300'}`}>
+                            {returnWindowChoice === 'keep_open_24h' && <span className="w-1 h-1 rounded-full bg-white"></span>}
+                          </div>
                         </div>
-                        <p className="text-[10.5px] text-slate-500 mt-1">
-                          Confirms delivery now. You keep 24 hours to thoroughly test the product before funds release to seller.
-                        </p>
-                        <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5 text-[10px] font-bold text-[#1E56E3]">
-                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                          <span>Gives you access to all 3 options (🔄 Replacement, 🏷️ Partial Refund, 💰 Full Refund) for 24h.</span>
-                        </div>
-                      </div>
-                      <div className={`w-3.5 h-3.5 rounded-full border mt-0.5 shrink-0 flex items-center justify-center ${returnWindowChoice === 'keep_open_24h' ? 'border-[#1E56E3] bg-[#1E56E3]' : 'border-slate-300'}`}>
-                        {returnWindowChoice === 'keep_open_24h' && <span className="w-1 h-1 rounded-full bg-white"></span>}
-                      </div>
-                    </div>
 
-                    <div
-                      onClick={() => setReturnWindowChoice('confirm_and_close')}
-                      className={`p-3 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2.5 ${
-                        returnWindowChoice === 'confirm_and_close'
-                          ? 'border-emerald-600 bg-white text-slate-900 shadow-xs'
-                          : 'border-emerald-200 bg-white/70 hover:bg-white text-slate-700'
-                      }`}
-                    >
-                      <div>
-                        <span className="text-xs font-bold text-slate-900">Confirm Delivery & Sign-Off Immediately</span>
-                        <p className="text-[10.5px] text-slate-500 mt-0.5">
-                          Close return window right now and release payment instantly to seller.
-                        </p>
+                        <div
+                          onClick={() => setReturnWindowChoice('confirm_and_close')}
+                          className={`p-3 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2.5 ${
+                            returnWindowChoice === 'confirm_and_close'
+                              ? 'border-emerald-600 bg-white text-slate-900 shadow-xs'
+                              : 'border-emerald-200 bg-white/70 hover:bg-white text-slate-700'
+                          }`}
+                        >
+                          <div>
+                            <span className="text-xs font-bold text-slate-900">Confirm Delivery & Sign-Off Immediately</span>
+                            <p className="text-[10.5px] text-slate-500 mt-0.5">
+                              Close return window right now and release payment instantly to seller.
+                            </p>
+                          </div>
+                          <div className={`w-3.5 h-3.5 rounded-full border mt-0.5 shrink-0 flex items-center justify-center ${returnWindowChoice === 'confirm_and_close' ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300'}`}>
+                            {returnWindowChoice === 'confirm_and_close' && <span className="w-1 h-1 rounded-full bg-white"></span>}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="p-3 rounded-xl bg-white/80 border border-emerald-200 text-[11px] text-slate-600 font-medium">
+                        <span className="font-bold text-slate-800">Final Sale Order:</span> Returns are not enabled for this parcel. Confirming delivery completes the order immediately.
                       </div>
-                      <div className={`w-3.5 h-3.5 rounded-full border mt-0.5 shrink-0 flex items-center justify-center ${returnWindowChoice === 'confirm_and_close' ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300'}`}>
-                        {returnWindowChoice === 'confirm_and_close' && <span className="w-1 h-1 rounded-full bg-white"></span>}
-                      </div>
-                    </div>
+                    )}
                   </div>
                 )}
 

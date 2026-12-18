@@ -574,40 +574,34 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                 )}
               </button>
 
-              <button
-                type="button"
-                disabled={!returnAllowed}
-                onClick={() => {
-                  if (!returnAllowed) return;
-                  setActiveTab('return');
-                  setError('');
-                }}
-                className={`pb-3 px-2 text-xs font-extrabold border-b-2 transition flex items-center gap-2 ${
-                  !returnAllowed
-                    ? 'border-transparent text-slate-300 cursor-not-allowed'
-                    : activeTab === 'return'
-                    ? isRefundCompleted
-                      ? 'border-emerald-600 text-emerald-700'
-                      : 'border-amber-600 text-amber-700'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {isRefundCompleted ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <RotateCcw className="w-4 h-4" />}
-                <span>{isRefundCompleted ? 'Option 2: Refund Completed' : isReturnAlreadyApplied ? 'Option 2: Return Already Applied' : 'Option 2: Request Return'}</span>
-                {isRefundCompleted ? (
-                  <span className="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full font-bold">
-                    Settled ✓
-                  </span>
-                ) : isReturnAlreadyApplied ? (
-                  <span className="text-[9px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-bold">
-                    Applied
-                  </span>
-                ) : !returnAllowed ? (
-                  <span className="text-[9px] bg-slate-200 text-slate-500 px-1.5 py-0.2 rounded font-normal">
-                    Disabled
-                  </span>
-                ) : null}
-              </button>
+              {(returnAllowed || isRefundCompleted || isReturnAlreadyApplied) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('return');
+                    setError('');
+                  }}
+                  className={`pb-3 px-2 text-xs font-extrabold border-b-2 transition flex items-center gap-2 ${
+                    activeTab === 'return'
+                      ? isRefundCompleted
+                        ? 'border-emerald-600 text-emerald-700'
+                        : 'border-amber-600 text-amber-700'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {isRefundCompleted ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <RotateCcw className="w-4 h-4" />}
+                  <span>{isRefundCompleted ? 'Option 2: Refund Completed' : isReturnAlreadyApplied ? 'Option 2: Return Already Applied' : 'Option 2: Request Return'}</span>
+                  {isRefundCompleted ? (
+                    <span className="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full font-bold">
+                      Settled ✓
+                    </span>
+                  ) : isReturnAlreadyApplied ? (
+                    <span className="text-[9px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-bold">
+                      Applied
+                    </span>
+                  ) : null}
+                </button>
+              )}
             </div>
 
             {/* TAB 1: CONFIRM DELIVERY (OR PARCEL ALREADY CONFIRMED) */}
@@ -722,7 +716,9 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                     Confirm Parcel Delivery & Authorize Payout
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Select your return window preference and rate your delivery experience.
+                    {returnAllowed
+                      ? 'Select your return window preference and rate your delivery experience.'
+                      : 'Rate your delivery experience and confirm parcel delivery.'}
                   </p>
                 </div>
 
@@ -749,7 +745,8 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                   </div>
                 </div>
 
-                {/* Return Window Selection */}
+                {/* Return Window Selection (Only shown when seller allows returns) */}
+                {returnAllowed ? (
                 <div className="space-y-3">
                   <label className="block text-xs font-bold text-slate-700">
                     Select Return Window Option
@@ -757,11 +754,9 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
 
                   {/* Choice 1: Keep 24h Window Open */}
                   <div
-                    onClick={() => returnAllowed && setConfirmChoice('keep_open_24h')}
+                    onClick={() => setConfirmChoice('keep_open_24h')}
                     className={`p-4 rounded-2xl border-2 transition flex items-start justify-between gap-3 ${
-                      !returnAllowed
-                        ? 'border-slate-200 bg-slate-100/70 cursor-not-allowed opacity-60'
-                        : confirmChoice === 'keep_open_24h'
+                      confirmChoice === 'keep_open_24h'
                         ? 'border-[#1E56E3] bg-blue-50/50 cursor-pointer shadow-xs'
                         : 'border-slate-200 bg-white hover:border-slate-300 cursor-pointer'
                     }`}
@@ -779,8 +774,8 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                         Confirm delivery now. You keep a 24-hour return window to inspect and test the contents before funds are released to the seller.
                       </p>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${!returnAllowed ? 'border-slate-300 bg-slate-200' : confirmChoice === 'keep_open_24h' ? 'border-[#1E56E3] bg-[#1E56E3] text-white shadow-xs' : 'border-slate-400 bg-white'}`}>
-                      {returnAllowed && confirmChoice === 'keep_open_24h' && <span className="w-2 h-2 rounded-full bg-white"></span>}
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${confirmChoice === 'keep_open_24h' ? 'border-[#1E56E3] bg-[#1E56E3] text-white shadow-xs' : 'border-slate-400 bg-white'}`}>
+                      {confirmChoice === 'keep_open_24h' && <span className="w-2 h-2 rounded-full bg-white"></span>}
                     </div>
                   </div>
 
@@ -811,6 +806,11 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                     </div>
                   </div>
                 </div>
+                ) : (
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 font-medium">
+                    <span className="font-bold text-slate-800">Final Sale Order:</span> Returns are not enabled by the seller for this parcel. Confirming delivery will immediately complete the order.
+                  </div>
+                )}
 
                 {/* Inspection Comments */}
                 <div>
