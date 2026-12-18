@@ -89,9 +89,24 @@ export const getLabelDownloadUrl = (shipmentId, directUrl) => {
   return `${base.replace(/\/+$/, '')}/shipments/${shipmentId}/label?format=pdf`;
 };
 
-const triggerPdfBlobDownload = (data, contentType, filename) => {
+const triggerPdfBlobDownload = (data, contentType, filename, { openForPrint = false } = {}) => {
   const blob = new Blob([data], { type: contentType || 'application/pdf' });
   const blobUrl = URL.createObjectURL(blob);
+
+  if (openForPrint) {
+    const printWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    if (printWin) {
+      setTimeout(() => {
+        try {
+          printWin.focus();
+          printWin.print();
+        } catch (_) {}
+      }, 700);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      return;
+    }
+  }
+
   const link = document.createElement('a');
   link.href = blobUrl;
   link.target = '_blank';
@@ -105,35 +120,43 @@ const triggerPdfBlobDownload = (data, contentType, filename) => {
 
 export const downloadShippingLabel = async (shipmentId, directUrl) => {
   if (isSafeDirectLabelUrl(directUrl)) {
-    window.open(directUrl, '_blank', 'noopener,noreferrer');
+    const printWin = window.open(directUrl, '_blank', 'noopener,noreferrer');
+    if (printWin) {
+      setTimeout(() => {
+        try {
+          printWin.focus();
+          printWin.print();
+        } catch (_) {}
+      }, 800);
+    }
     return;
   }
 
   const res = await api.get(`/shipments/${shipmentId}/label?format=pdf`, {
     responseType: 'blob'
   });
-  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `shipping-label-${shipmentId}.pdf`);
+  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `shipping-label-${shipmentId}.pdf`, { openForPrint: true });
 };
 
 export const downloadTaxInvoice = async (shipmentId) => {
   const res = await api.get(`/shipments/${shipmentId}/invoice`, {
     responseType: 'blob'
   });
-  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `tax-invoice-${shipmentId}.pdf`);
+  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `receipt-${shipmentId}.pdf`, { openForPrint: true });
 };
 
 export const downloadManifestPdf = async (shipmentId) => {
   const res = await api.get(`/shipments/${shipmentId}/manifest`, {
     responseType: 'blob'
   });
-  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `manifest-${shipmentId}.pdf`);
+  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], `manifest-${shipmentId}.pdf`, { openForPrint: true });
 };
 
 export const downloadBulkManifestPdf = async (shipmentIds) => {
   const res = await api.post('/shipments/manifest', { shipmentIds }, {
     responseType: 'blob'
   });
-  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], 'courier-manifest-bulk.pdf');
+  triggerPdfBlobDownload(res.data, res.headers?.['content-type'], 'courier-manifest-bulk.pdf', { openForPrint: true });
 };
 
 const api = axios.create({
