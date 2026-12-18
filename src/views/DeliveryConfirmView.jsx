@@ -188,12 +188,13 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
     setError('');
 
     try {
-      const res = await shipmentAPI.confirmDelivery(shipmentId.trim(), confirmChoice);
+      const effectiveChoice = returnAllowed ? confirmChoice : 'confirm_and_close';
+      const res = await shipmentAPI.confirmDelivery(shipmentId.trim(), effectiveChoice);
       setSuccess(true);
       setSuccessType('confirm');
       setSuccessMessage(
-        confirmChoice === 'confirm_and_close'
-          ? 'Parcel confirmed and return window closed! Payment released to the seller.'
+        effectiveChoice === 'confirm_and_close'
+          ? 'Parcel confirmed! Order completed and payment released to the seller.'
           : 'Delivery confirmed! Your 24-hour return window is now active.'
       );
       if (onConfirmed) onConfirmed();

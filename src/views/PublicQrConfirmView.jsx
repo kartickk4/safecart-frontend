@@ -259,7 +259,7 @@ export default function PublicQrConfirmView({ qrToken }) {
         otp: cleanOtp,
         action: actionChoice,
         ...(actionChoice === 'confirm' ? {
-          choice: returnWindowChoice
+          choice: parcelInfo?.returnAllowed === false ? 'confirm_and_close' : returnWindowChoice
         } : {
           returnReason: returnReason,
           returnType: returnType,
