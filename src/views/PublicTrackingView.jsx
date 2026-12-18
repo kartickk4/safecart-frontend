@@ -792,7 +792,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
       {/* ── Footer ──────────────────────────────────────────────────────────── */}
       <footer className="w-full bg-white border-t border-slate-200/80 py-5 px-4 text-center text-xs text-slate-500 space-y-1">
         <p className="font-semibold text-slate-600">
-          M/s SecureKaro Logistics © 2026. All rights reserved.
+          SecureKaro © 2026. All rights reserved.
         </p>
         <p className="text-[11px] text-slate-400">
           Compliant with Information Technology Act, 2000 & Section 65B of the Indian Evidence Act.

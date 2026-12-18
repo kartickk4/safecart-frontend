@@ -377,16 +377,16 @@ const MessageBubble = ({ msg, isLatest, onCarrierSelect, selectedCarrierSlug, on
                     <MessageCircle size={15} />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Toll-Free Helpline</div>
-                    <div className="text-xs font-black text-slate-900 font-mono">1800-723-3227</div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Support Helpline</div>
+                    <div className="text-xs font-black text-slate-900 font-mono">+91 6290787006</div>
                   </div>
                 </div>
                 <a
-                  href="tel:18007233227"
+                  href="tel:+916290787006"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                 >
                   <ExternalLink size={12} />
-                  <span>Call Toll-Free</span>
+                  <span>Call Support</span>
                 </a>
               </div>
 

@@ -199,14 +199,12 @@ export default function SupportView() {
           <div>
             <h3 className="font-extrabold text-slate-900 text-sm">Customer Helpline</h3>
             <a 
-              href="tel:18007233227" 
-              target="_blank" 
-              rel="noopener noreferrer"
+              href="tel:+916290787006" 
               className="text-xs text-emerald-700 font-extrabold mt-0.5 hover:underline block font-mono"
             >
-              1800-723-3227
+              +91 6290787006
             </a>
-            <p className="text-[11px] text-slate-500 mt-1">All-India Toll-Free Logistics Customer Helpline.</p>
+            <p className="text-[11px] text-slate-500 mt-1">Official Business &amp; Customer Support Helpline.</p>
           </div>
         </div>
 

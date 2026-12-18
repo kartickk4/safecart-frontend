@@ -62,7 +62,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               </div>
               <div>
                 <h2 className="text-xl font-black text-slate-900">Merchant Contact Information</h2>
-                <p className="text-xs text-slate-500 font-medium">SecureKaro Logistics Customer Support &amp; Logistics Desk</p>
+                <p className="text-xs text-slate-500 font-medium">SecureKaro Customer Support &amp; Logistics Desk</p>
               </div>
             </div>
 
@@ -73,7 +73,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                   <Phone className="w-5 h-5" />
                   <span>Customer Support Helpline</span>
                 </div>
-                <p className="text-2xl font-black text-slate-900">+91 7044255626</p>
+                <p className="text-2xl font-black text-slate-900">+91 6290787006</p>
                 <p className="text-xs text-slate-600 font-semibold">Official Business Support &amp; Helpline</p>
                 <p className="text-xs text-slate-500 flex items-center gap-1.5 font-medium">
                   <Clock className="w-4 h-4 text-slate-400" />
@@ -126,7 +126,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                   <div>
                     <span className="text-slate-500 block text-[10px] uppercase font-bold">Direct Compliance Email</span>
                     <span className="font-mono font-bold text-[#1E56E3] text-xs">logistic@securekaro.in</span>
-                    <span className="block font-mono font-semibold text-slate-700 text-[11px] mt-0.5">+91 7044255626</span>
+                    <span className="block font-mono font-semibold text-slate-700 text-[11px] mt-0.5">+91 6290787006</span>
                     <span className="block text-slate-500 text-[11px]">Turnaround: within 24-48 business hours</span>
                   </div>
                   <div>
@@ -359,7 +359,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                 This Privacy Policy is formulated in strict accordance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act, 2023)</strong>, the <strong>Information Technology Act, 2000</strong>, and the <strong>Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 (SPDI Rules)</strong>.
               </p>
               <div className="text-[11.5px] bg-white p-3 rounded-xl border border-slate-200 space-y-1">
-                <p><strong>Designated Data Fiduciary:</strong> SecureKaro Logistics</p>
+                <p><strong>Designated Data Fiduciary:</strong> SecureKaro</p>
                 <p><strong>Data Protection Lead:</strong> Authorized Compliance Officer</p>
                 <p><strong>Operating Region:</strong> Kolkata, West Bengal, India</p>
                 <p><strong>Trade Licence No (Certificate of Enlistment):</strong> 0917P453826577951 | State Ref: 220882607200574612</p>
