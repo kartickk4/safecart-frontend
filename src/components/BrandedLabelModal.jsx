@@ -774,8 +774,10 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
       return;
     }
     const cardHtml = printAreaRef.current.innerHTML;
-    const copies = printLayout === 'four-up' ? 4 : 1;
-    const printWin = window.open('', '_blank', 'width=860,height=720');
+    const isA4Full = printLayout === 'four-up';
+    const copies = isA4Full ? (labelStyle === 'sticker' ? 8 : 6) : 1;
+    const rows = labelStyle === 'sticker' ? 4 : 3;
+    const printWin = window.open('', '_blank', 'width=920,height=780');
     if (!printWin) {
       window.print();
       return;
@@ -785,13 +787,16 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
       .map((el) => el.outerHTML)
       .join('\n');
 
-    const gridClass =
-      printLayout === 'four-up'
-        ? 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:16px;'
-        : 'display:flex;justify-content:center;align-items:center;min-height:95vh;padding:16px;';
+    const pageCss = isA4Full
+      ? `@page { size: A4 portrait; margin: 6mm; }
+         .a4-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(${rows}, 1fr); gap: 5mm; width: 100%; height: calc(297mm - 12mm); box-sizing: border-box; align-items: stretch; }
+         .a4-cell { break-inside: avoid; border: 1px dashed #cbd5e1; border-radius: 18px; padding: 2mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+         .a4-cell > * { width: 100% !important; max-width: 100% !important; }`
+      : `@page { margin: 4mm; }
+         .single-wrap { display: flex; justify-content: center; align-items: center; min-height: 95vh; padding: 8px; }`;
 
     const cardsMarkup = Array.from({ length: copies })
-      .map(() => `<div style="break-inside:avoid;">${cardHtml}</div>`)
+      .map(() => (isA4Full ? `<div class="a4-cell">${cardHtml}</div>` : `<div style="break-inside:avoid;">${cardHtml}</div>`))
       .join('');
 
     printWin.document.write(`<!doctype html>
@@ -802,10 +807,11 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
   <style>
     @media print { body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
     body { background: #fff; margin: 0; font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
+    ${pageCss}
   </style>
 </head>
 <body>
-  <div style="${gridClass}">${cardsMarkup}</div>
+  <div class="${isA4Full ? 'a4-grid' : 'single-wrap'}">${cardsMarkup}</div>
   <script>setTimeout(function(){ window.print(); }, 350);</script>
 </body>
 </html>`);
@@ -894,7 +900,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
                   }`}
                 >
                   <LayoutGrid className="w-3 h-3" />
-                  <span>4× A4</span>
+                  <span>{labelStyle === 'sticker' ? '8× Full A4' : '6× Full A4'}</span>
                 </button>
               </div>
 
@@ -1104,7 +1110,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
             className="px-5 py-2.5 rounded-full bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer btn-press"
           >
             <Printer className="w-4 h-4" />
-            <span>{printLayout === 'four-up' ? 'Print 4-Stickers Sheet (A4)' : 'Print Branded Label'}</span>
+            <span>{printLayout === 'four-up' ? `Print Full A4 Sheet (${labelStyle === 'sticker' ? '8 Stickers' : '6 Labels'})` : 'Print Branded Label'}</span>
           </button>
         </div>
       </div>
