@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw, Printer } from 'lucide-react';
-import { shipmentAPI } from '../services/api';
+import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw, Printer, FileText } from 'lucide-react';
+import { shipmentAPI, downloadShippingLabel } from '../services/api';
 import QrScannerModal from '../components/QrScannerModal';
 import BrandedLabelModal from '../components/BrandedLabelModal';
 import { SkeletonLoader, BouncingBall } from '../components/Loaders';
@@ -57,7 +57,27 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   const [selectedShipmentForQr, setSelectedShipmentForQr] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [showBulkLabelModal, setShowBulkLabelModal] = useState(false);
+  const [bulkCourierDownloading, setBulkCourierDownloading] = useState(false);
   const rowsPerPage = 8;
+
+  const handleBulkCourierLabels = async () => {
+    const selected = shipments.filter((item) => selectedIds.has(item.shipmentId));
+    if (!selected.length || bulkCourierDownloading) return;
+    setBulkCourierDownloading(true);
+    try {
+      for (let i = 0; i < selected.length; i += 1) {
+        const item = selected[i];
+        await downloadShippingLabel(item.shipmentId, item.shippingLabelUrl);
+        if (i < selected.length - 1) {
+          await new Promise((r) => setTimeout(r, 350));
+        }
+      }
+    } catch (err) {
+      alert(err?.response?.data?.error || 'Could not download one or more courier labels.');
+    } finally {
+      setBulkCourierDownloading(false);
+    }
+  };
 
   const toggleSelectId = (id) => {
     if (!id) return;
@@ -253,14 +273,25 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </button>
           )}
           {isMerchant && selectedIds.size > 0 && (
-            <div className="inline-flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                disabled={bulkCourierDownloading}
+                onClick={handleBulkCourierLabels}
+                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-slate-900/15 transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                title="Download official courier shipping label PDFs"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>{bulkCourierDownloading ? 'Downloading...' : `Courier Labels (${selectedIds.size})`}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowBulkLabelModal(true)}
                 className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                title="Print colorful SecureKaro QR Stickers / Box Labels"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Labels ({selectedIds.size})</span>
+                <span>QR Labels ({selectedIds.size})</span>
               </button>
               <button
                 type="button"
