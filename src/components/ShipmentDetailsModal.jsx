@@ -80,7 +80,6 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
 
   // ── In-Box QR Label State ─────────────────────────────────────
   const [qrLabelData, setQrLabelData] = useState(null);
-  const [showQrPanel, setShowQrPanel] = useState(false);
   const [qrCopied, setQrCopied] = useState(false);
 
 

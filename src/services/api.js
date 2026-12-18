@@ -128,7 +128,15 @@ export const downloadShippingLabel = async (shipmentId, directUrl) => {
           printWin.print();
         } catch (_) {}
       }, 800);
+      return;
     }
+    const link = document.createElement('a');
+    link.href = directUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     return;
   }
 
