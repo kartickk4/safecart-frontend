@@ -336,6 +336,253 @@ const MASCOTS = [
         <polygon points="37,44 43,44 40,50" fill="#F59E0B" />
       </svg>
     )
+  },
+  {
+    id: 'teddy-heart',
+    name: 'Teddy Heart',
+    tagline: 'Packed with Love',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FFF1F2" />
+        {/* Ears */}
+        <circle cx="22" cy="23" r="8" fill="#B45309" stroke="#78350F" strokeWidth="2" />
+        <circle cx="58" cy="23" r="8" fill="#B45309" stroke="#78350F" strokeWidth="2" />
+        <circle cx="22" cy="23" r="4" fill="#FDE68A" />
+        <circle cx="58" cy="23" r="4" fill="#FDE68A" />
+        {/* Head */}
+        <ellipse cx="40" cy="36" rx="20" ry="17" fill="#D97706" stroke="#78350F" strokeWidth="2" />
+        <ellipse cx="40" cy="41" rx="8" ry="6" fill="#FEF3C7" />
+        <circle cx="32" cy="33" r="2.6" fill="#1E293B" />
+        <circle cx="48" cy="33" r="2.6" fill="#1E293B" />
+        <ellipse cx="40" cy="39" rx="3" ry="2" fill="#78350F" />
+        {/* Big Pink Heart */}
+        <path d="M40 69 C28 60, 22 51, 29 45 C34 41, 40 46, 40 49 C40 46, 46 41, 51 45 C58 51, 52 60, 40 69 Z" fill="#F43F5E" stroke="#9F1239" strokeWidth="1.8" />
+      </svg>
+    )
+  },
+  {
+    id: 'cool-duck',
+    name: 'Cool Duck',
+    tagline: 'Peace & Fast Delivery',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FEF9C3" />
+        {/* Body + Head */}
+        <ellipse cx="40" cy="54" rx="16" ry="14" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
+        <circle cx="40" cy="34" r="16" fill="#FDE047" stroke="#A16207" strokeWidth="2" />
+        {/* Sunglasses */}
+        <rect x="24" y="27" width="14" height="9" rx="3" fill="#0F172A" />
+        <rect x="42" y="27" width="14" height="9" rx="3" fill="#0F172A" />
+        <line x1="38" y1="30" x2="42" y2="30" stroke="#0F172A" strokeWidth="2.5" />
+        {/* Beak */}
+        <ellipse cx="40" cy="40" rx="6" ry="3.5" fill="#F97316" stroke="#9A3412" strokeWidth="1.5" />
+        {/* Sparkles */}
+        <path d="M18 20 L20 24 L24 26 L20 28 L18 32 L16 28 L12 26 L16 24 Z" fill="#F59E0B" />
+      </svg>
+    )
+  },
+  {
+    id: 'happy-avocado',
+    name: 'Happy Avo',
+    tagline: 'Fresh & Safe',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#ECFDF5" />
+        {/* Outer Avocado */}
+        <path d="M40 13 C52 13, 60 32, 60 48 C60 61, 51 69, 40 69 C29 69, 20 61, 20 48 C20 32, 28 13, 40 13 Z" fill="#15803D" stroke="#14532D" strokeWidth="2" />
+        <path d="M40 17 C49 17, 56 34, 56 48 C56 58, 49 65, 40 65 C31 65, 24 58, 24 48 C24 34, 31 17, 40 17 Z" fill="#BEF264" />
+        {/* Pit */}
+        <circle cx="40" cy="51" r="10" fill="#92400E" stroke="#78350F" strokeWidth="1.5" />
+        {/* Cute face */}
+        <circle cx="34" cy="32" r="2.5" fill="#1E293B" />
+        <circle cx="46" cy="32" r="2.5" fill="#1E293B" />
+        <path d="M36 36 Q40 40 44 36" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+        {/* Hearts */}
+        <circle cx="15" cy="36" r="3" fill="#FB7185" />
+        <circle cx="65" cy="34" r="3" fill="#FB7185" />
+      </svg>
+    )
+  },
+  {
+    id: 'cozy-cat',
+    name: 'Cozy Cat',
+    tagline: 'Stress-Free Shipping',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FDF2F8" />
+        {/* Pink Pillow */}
+        <ellipse cx="40" cy="56" rx="26" ry="12" fill="#F9A8D4" stroke="#DB2777" strokeWidth="2" />
+        {/* White Kitty */}
+        <polygon points="24,36 27,20 38,30" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        <polygon points="56,36 53,20 42,30" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        <ellipse cx="40" cy="44" rx="18" ry="14" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        {/* Sleeping eyes */}
+        <path d="M30 43 Q33 46 36 43" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+        <path d="M44 43 Q47 46 50 43" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+        <path d="M37 48 Q40 50 43 48" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Heart */}
+        <path d="M40 22 C36 19, 34 15, 37 13 C39 12, 40 14, 40 15 C40 14, 41 12, 43 13 C46 15, 44 19, 40 22 Z" fill="#F43F5E" />
+      </svg>
+    )
+  },
+  {
+    id: 'boba-pink',
+    name: 'Boba Pink',
+    tagline: 'Sweet Treat Inside',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FFF1F2" />
+        {/* Straw */}
+        <rect x="43" y="10" width="5" height="18" rx="2" transform="rotate(12 45 18)" fill="#FB7185" stroke="#9F1239" strokeWidth="1.5" />
+        {/* Cup */}
+        <polygon points="24,28 56,28 51,66 29,66" fill="#FBCFE8" stroke="#9D174D" strokeWidth="2" />
+        <path d="M23 28 C23 19, 57 19, 57 28 Z" fill="#FFFFFF" stroke="#9D174D" strokeWidth="2" />
+        {/* Pearls */}
+        <circle cx="34" cy="59" r="3" fill="#1E293B" />
+        <circle cx="41" cy="61" r="3" fill="#1E293B" />
+        <circle cx="47" cy="58" r="3" fill="#1E293B" />
+        {/* Cute face */}
+        <circle cx="34" cy="41" r="2.2" fill="#1E293B" />
+        <circle cx="46" cy="41" r="2.2" fill="#1E293B" />
+        <path d="M37 45 Q40 48 43 45" fill="none" stroke="#1E293B" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'boba-panda',
+    name: 'Boba Panda',
+    tagline: 'Vibing with Your Order',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#F3E8FF" />
+        {/* Rainbow Headphones Band */}
+        <path d="M17 42 C17 18, 63 18, 63 42" fill="none" stroke="#6366F1" strokeWidth="4.5" strokeLinecap="round" />
+        <rect x="13" y="34" width="7" height="14" rx="3.5" fill="#EC4899" stroke="#1E293B" strokeWidth="1.5" />
+        <rect x="60" y="34" width="7" height="14" rx="3.5" fill="#06B6D4" stroke="#1E293B" strokeWidth="1.5" />
+        {/* Panda Ears & Head */}
+        <circle cx="24" cy="24" r="7" fill="#1E293B" />
+        <circle cx="56" cy="24" r="7" fill="#1E293B" />
+        <ellipse cx="40" cy="43" rx="20" ry="17" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.2" />
+        {/* Wink & Eye */}
+        <ellipse cx="32" cy="41" rx="5" ry="6" fill="#1E293B" />
+        <circle cx="33" cy="40" r="2" fill="#FFFFFF" />
+        <path d="M44 41 Q48 37 52 41" fill="none" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
+        {/* Mini Boba Cup */}
+        <rect x="33" y="51" width="14" height="16" rx="3" fill="#FDE68A" stroke="#78350F" strokeWidth="1.8" />
+        <circle cx="37" cy="63" r="1.8" fill="#1E293B" />
+        <circle cx="43" cy="63" r="1.8" fill="#1E293B" />
+      </svg>
+    )
+  },
+  {
+    id: 'shiba-pup',
+    name: 'Shiba Pup',
+    tagline: 'Happy Bandana Buddy',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FFEDD5" />
+        {/* Ears */}
+        <polygon points="21,32 25,14 37,25" fill="#F97316" stroke="#7C2D12" strokeWidth="2" />
+        <polygon points="59,32 55,14 43,25" fill="#F97316" stroke="#7C2D12" strokeWidth="2" />
+        {/* Head */}
+        <ellipse cx="40" cy="39" rx="20" ry="17" fill="#FB923C" stroke="#7C2D12" strokeWidth="2" />
+        <ellipse cx="40" cy="44" rx="15" ry="11" fill="#FFFFFF" />
+        {/* Happy squinting eyes */}
+        <path d="M29 36 Q33 32 37 36" fill="none" stroke="#1E293B" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M43 36 Q47 32 51 36" fill="none" stroke="#1E293B" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="40" cy="42" r="2.8" fill="#1E293B" />
+        <path d="M36 46 Q40 51 44 46 Z" fill="#F43F5E" />
+        {/* Red Bandana */}
+        <polygon points="25,53 55,53 40,68" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.8" />
+        <circle cx="40" cy="59" r="2" fill="#FFFFFF" />
+      </svg>
+    )
+  },
+  {
+    id: 'carrot-bunny',
+    name: 'Carrot Bunny',
+    tagline: 'Hopping to Your Door',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FFF7ED" />
+        {/* Bunny Ears */}
+        <ellipse cx="32" cy="20" rx="5.5" ry="13" transform="rotate(-8 32 20)" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        <ellipse cx="48" cy="20" rx="5.5" ry="13" transform="rotate(8 48 20)" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        <ellipse cx="32" cy="21" rx="2.8" ry="8" transform="rotate(-8 32 21)" fill="#FDA4AF" />
+        <ellipse cx="48" cy="21" rx="2.8" ry="8" transform="rotate(8 48 21)" fill="#FDA4AF" />
+        {/* Head */}
+        <ellipse cx="40" cy="43" rx="18" ry="15" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+        <path d="M31 41 Q34 38 37 41" fill="none" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M43 41 Q46 38 49 41" fill="none" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Carrot */}
+        <polygon points="34,53 46,53 40,70" fill="#F97316" stroke="#9A3412" strokeWidth="1.8" />
+        <path d="M37 53 L35 48 M40 53 L40 47 M43 53 L45 48" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'star-unicorn',
+    name: 'Star Unicorn',
+    tagline: 'Magical Unboxing',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FDF4FF" />
+        {/* Golden Horn */}
+        <polygon points="36,24 40,9 44,24" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.8" />
+        {/* Rainbow Mane */}
+        <circle cx="24" cy="30" r="7" fill="#EC4899" />
+        <circle cx="56" cy="30" r="7" fill="#38BDF8" />
+        {/* Head */}
+        <ellipse cx="40" cy="39" rx="18" ry="15" fill="#FFFFFF" stroke="#7E22CE" strokeWidth="2" />
+        <circle cx="33" cy="37" r="2.8" fill="#1E293B" />
+        <path d="M44 37 Q47 34 50 37" fill="none" stroke="#1E293B" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Golden Star */}
+        <polygon points="40,48 43,55 51,55 45,60 47,68 40,63 33,68 35,60 29,55 37,55" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.6" />
+      </svg>
+    )
+  },
+  {
+    id: 'king-frog',
+    name: 'King Frog',
+    tagline: 'Rain-Proof Protection',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#DCFCE7" />
+        {/* Leaf Umbrella */}
+        <path d="M16 26 C26 12, 54 12, 64 26 Q40 22 16 26 Z" fill="#22C55E" stroke="#15803D" strokeWidth="2" />
+        {/* Gold Crown */}
+        <polygon points="31,32 34,23 40,28 46,23 49,32" fill="#FACC15" stroke="#B45309" strokeWidth="1.6" />
+        {/* Frog Head */}
+        <circle cx="31" cy="39" r="6" fill="#4ADE80" stroke="#15803D" strokeWidth="2" />
+        <circle cx="49" cy="39" r="6" fill="#4ADE80" stroke="#15803D" strokeWidth="2" />
+        <ellipse cx="40" cy="49" rx="18" ry="13" fill="#4ADE80" stroke="#15803D" strokeWidth="2" />
+        <circle cx="31" cy="39" r="2.8" fill="#1E293B" />
+        <circle cx="49" cy="39" r="2.8" fill="#1E293B" />
+        <path d="M35 51 Q40 55 45 51" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'sleepy-kitten',
+    name: 'Sleepy Kitten',
+    tagline: 'Dreamy Cloud Express',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#EFF6FF" />
+        {/* Blue Starry Nightcap */}
+        <path d="M24 34 C28 14, 56 14, 58 34 Z" fill="#3B82F6" stroke="#1D4ED8" strokeWidth="2" />
+        <circle cx="58" cy="20" r="4" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.5" />
+        {/* Kitten Head */}
+        <ellipse cx="40" cy="44" rx="18" ry="14" fill="#94A3B8" stroke="#334155" strokeWidth="2" />
+        <ellipse cx="40" cy="47" rx="13" ry="9" fill="#FFFFFF" />
+        <path d="M30 45 Q33 48 36 45" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+        <path d="M44 45 Q47 48 50 45" fill="none" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+        {/* Fluffy Cloud */}
+        <ellipse cx="29" cy="61" rx="10" ry="7" fill="#DBEAFE" />
+        <ellipse cx="40" cy="62" rx="13" ry="8" fill="#DBEAFE" />
+        <ellipse cx="51" cy="61" rx="10" ry="7" fill="#DBEAFE" />
+      </svg>
+    )
   }
 ];
 
