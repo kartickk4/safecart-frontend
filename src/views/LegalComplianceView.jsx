@@ -100,7 +100,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                   <span>Registered Office & Operating Address</span>
                 </div>
                 <div className="text-xs text-slate-700 font-semibold leading-relaxed space-y-1">
-                  <p className="font-bold text-slate-900 text-sm">SecureKaro (SecureKaro Logistics)</p>
+                  <p className="font-bold text-slate-900 text-sm">SecureKaro</p>
                   <p>Registered Operations: Kolkata, West Bengal, India.</p>
                   <p className="text-[11px] font-mono text-slate-500 font-normal pt-1 border-t border-slate-200">
                     Certificate of Enlistment (Trade Licence No): <span className="font-bold text-slate-800">0917P453826577951</span>
@@ -151,9 +151,9 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
 
           <div className="space-y-5 text-xs text-slate-700 leading-relaxed font-medium">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 mb-1">1. Nature of Platform & Services</h3>
+              <h3 className="text-sm font-bold text-slate-900 mb-1">1. Nature of Platform &amp; Line of Business (B2C)</h3>
               <p>
-                SecureKaro ("Platform"), operated by SecureKaro Logistics, is a <strong>Logistics Aggregator & Shipping Software Platform</strong> that facilitates <strong>B2C Courier Booking, Automated Shipping Label Generation, Multi-Carrier Parcel Tracking, and Delivery Protection</strong>. SecureKaro aggregates licensed courier partners (including Delhivery, Blue Dart, DTDC, and Shadowfax) to provide seamless parcel dispatch, shipment milestone tracking, and COD fraud protection for sellers and buyers.
+                <strong>SecureKaro</strong> (&quot;Platform&quot;, Trade Licence No: 0917P453826577951), accessible at <strong>https://securekaro.in</strong>, is a <strong>B2C Logistics Aggregator &amp; Courier Shipping Platform</strong> that facilitates <strong>B2C Courier Booking, Live Rate Comparison, Automated Shipping Label &amp; AWB Generation, Multi-Carrier Parcel Tracking, and Return Management</strong> across India. SecureKaro aggregates licensed courier partners (including Delhivery, Blue Dart, DTDC, Xpressbees, and Shadowfax) to enable seamless parcel dispatch and delivery verification.
               </p>
             </div>
 
@@ -172,10 +172,16 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
             </div>
 
             <div>
-              <h3 className="text-sm font-bold text-slate-900 mb-1">4. Payment Gateway Integration & Seller Settlements</h3>
+              <h3 className="text-sm font-bold text-slate-900 mb-1">4. Payment Gateway, Closed Wallet Functionality &amp; COD Settlements</h3>
               <p>
-                All online transactions, courier fees, and customer order payments are processed through RBI-authorized Payment Gateways (PG) and Payment Aggregators (PA). SecureKaro does not act as a banking entity or deposit-taking institution. Seller order settlements and wallet balances are cleared via standard banking transfer modes (IMPS/UPI) upon order completion.
+                All online shipping payments and wallet recharges are processed through RBI-authorized Payment Gateways (such as PhonePe PG). SecureKaro operates a strictly <strong>Closed-Loop Shipping Wallet (Closed Wallet)</strong>:
               </p>
+              <ul className="list-disc pl-5 mt-1.5 space-y-1 text-slate-600">
+                <li><strong>Fund Loading:</strong> Sellers recharge their SecureKaro Shipping Wallet via UPI/Cards/NetBanking through the payment gateway.</li>
+                <li><strong>Usage:</strong> Wallet credits are used <strong>exclusively</strong> to pay for courier shipping bookings and logistics services on <strong>securekaro.in</strong>.</li>
+                <li><strong>No Cash-Out / No Withdrawal / No P2P:</strong> Wallet credits cannot be withdrawn to a bank account, converted to cash, or transferred to any third party or peer.</li>
+                <li><strong>COD Remittance Settlement:</strong> Cash-on-Delivery (COD) parcel proceeds collected by courier partners are settled separately to the KYC-verified seller&apos;s bank account upon delivery completion.</li>
+              </ul>
             </div>
 
             <div>
@@ -201,7 +207,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
             <div>
               <h3 className="text-sm font-bold text-slate-900 mb-1">7. Account Closure &amp; Right to Erasure</h3>
               <p>
-                Users may request permanent termination of their account and erasure of their personal data at any time via their account Profile or by writing to logistic@securekaro.in. Account closure is subject to the resolution of all ongoing courier shipments in transit and withdrawal of settled wallet balances.
+                Users may request permanent termination of their account and erasure of their personal data at any time via their account Profile or by writing to logistic@securekaro.in. Account closure is subject to the resolution of all ongoing courier shipments in transit and pending COD remittances.
               </p>
             </div>
 

@@ -981,7 +981,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
         {/* Footer info */}
         <div className="relative z-10 text-xs text-blue-200 flex items-center justify-between border-t border-white/10 pt-3">
-          <span>&copy; {new Date().getFullYear()} SecureKaro Logistics &amp; Shipping Software</span>
+          <span>&copy; {new Date().getFullYear()} SecureKaro · B2C Courier &amp; Logistics Aggregator</span>
           <span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" /> 256-Bit SSL Encrypted</span>
         </div>
       </div>
@@ -1348,9 +1348,23 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
           </div>
 
-          {/* Public Business Contact & Transparent INR Pricing (Merchant Compliance) */}
+          {/* Public Business Contact, B2C LOB, Closed Wallet & INR Pricing (Merchant Compliance) */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-slate-900">
+                Registered Business: SecureKaro
+              </span>
+              <span className="text-[10px] font-mono text-slate-500">
+                Trade Licence: 0917P453826577951
+              </span>
+            </div>
+            <p className="text-[10.5px] text-slate-600 leading-snug">
+              <strong>B2C Logistics Aggregator:</strong> Compare live courier rates, book B2C parcel shipments, generate AWB labels &amp; track deliveries across India.
+            </p>
+            <p className="text-[10.5px] text-slate-600 leading-snug">
+              <strong>Closed Shipping Wallet:</strong> Prepaid wallet funds loaded via PhonePe are used solely for booking courier shipments on securekaro.in (no wallet withdrawal, cash-out, or P2P transfers; COD proceeds settle separately to verified bank accounts).
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80">
               <span className="font-bold text-slate-900">
                 Phone: <a href="tel:+917044255626" className="text-[#1E56E3] hover:underline font-mono">+91 7044255626</a>
               </span>
