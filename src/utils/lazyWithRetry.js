@@ -22,14 +22,17 @@ export function lazyWithRetry(componentImport) {
     } catch (error) {
       console.warn('[SecureKaro LazyLoader] Chunk load error caught:', error?.message);
 
-      const errorText = `${error?.name || ''} ${error?.message || ''} ${error?.toString?.() || ''}`;
-      const isChunkLoadError = 
-        errorText.includes('Failed to fetch dynamically imported module') ||
+      const errorText = `${error?.name || ''} ${error?.message || ''} ${error?.toString?.() || ''}`.toLowerCase();
+      const isChunkLoadError =
+        errorText.includes('failed to fetch dynamically imported module') ||
         errorText.includes('error loading dynamically imported module') ||
-        errorText.includes('Importing a module script failed') ||
-        errorText.includes('Loading chunk') ||
+        errorText.includes('importing a module script failed') ||
+        errorText.includes('unable to preload css') ||
+        errorText.includes('mime type') ||
+        errorText.includes('text/html') ||
+        errorText.includes('loading chunk') ||
         error?.name === 'ChunkLoadError' ||
-        (error instanceof SyntaxError && errorText.includes("Unexpected token '<'"));
+        (error instanceof SyntaxError && errorText.includes("unexpected token '<'"));
 
       if (isChunkLoadError && canAttemptReload) {
         window.sessionStorage.setItem('securekaro_last_chunk_reload', now.toString());

@@ -3,14 +3,17 @@ import { RefreshCw, Home, ShieldAlert, Sparkles } from 'lucide-react';
 
 function checkIsChunkLoadError(error) {
   if (!error) return false;
-  const msg = error.message || error.toString() || '';
+  const msg = (error.message || error.toString() || '').toLowerCase();
   return (
-    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('failed to fetch dynamically imported module') ||
     msg.includes('error loading dynamically imported module') ||
-    msg.includes('Importing a module script failed') ||
-    msg.includes('Loading chunk') ||
+    msg.includes('importing a module script failed') ||
+    msg.includes('unable to preload css') ||
+    msg.includes('mime type') ||
+    msg.includes('text/html') ||
+    msg.includes('loading chunk') ||
     error.name === 'ChunkLoadError' ||
-    (error instanceof SyntaxError && msg.includes("Unexpected token '<'"))
+    (error instanceof SyntaxError && msg.includes("unexpected token '<'"))
   );
 }
 
