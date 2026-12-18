@@ -8,6 +8,20 @@ import { shipmentAPI, profileAPI } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from '../components/QrScannerModal';
 
+function toSafeMediaUrl(rawUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  if (/^data:(?:image\/(?:png|jpeg|jpg|webp|heic|gif)|video\/(?:mp4|webm|quicktime));base64,[A-Za-z0-9+/=]+$/i.test(u)) {
+    return u;
+  }
+  if (u.startsWith('/api/v1/upload/file/')) return u;
+  try {
+    const parsed = new URL(u, typeof window !== 'undefined' ? window.location.origin : 'https://securekaro.in');
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+  } catch (_) {}
+  return '';
+}
+
 export default function DeliveryConfirmView({ onConfirmed, user }) {
   // Navigation & selection state
   const [shipmentId, setShipmentId] = useState('');
@@ -1068,15 +1082,19 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                       />
                     </label>
                   </div>
-                  {defectPhotoUrl && (
-                    <div className="mt-2 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-36">
-                      {/\.(mp4|mov|webm)(\?|$)/i.test(defectPhotoUrl) ? (
-                        <video src={defectPhotoUrl} controls className="w-full max-h-36 object-contain bg-black" />
-                      ) : (
-                        <img src={defectPhotoUrl} alt="Return evidence preview" className="w-full h-32 object-cover" />
-                      )}
-                    </div>
-                  )}
+                  {(() => {
+                    const safeMediaUrl = toSafeMediaUrl(defectPhotoUrl);
+                    if (!safeMediaUrl) return null;
+                    return (
+                      <div className="mt-2 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-36">
+                        {/\.(mp4|mov|webm)(\?|$)/i.test(safeMediaUrl) || safeMediaUrl.startsWith('data:video/') ? (
+                          <video src={safeMediaUrl} controls className="w-full max-h-36 object-contain bg-black" />
+                        ) : (
+                          <img src={safeMediaUrl} alt="Return evidence preview" className="w-full h-32 object-cover" />
+                        )}
+                      </div>
+                    );
+                  })()}
                   <p className="text-[10.5px] text-slate-400 mt-1">
                     Paste a link or upload a clear photo/video of the package or defect (max 25MB).
                   </p>
