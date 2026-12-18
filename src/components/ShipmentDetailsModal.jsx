@@ -996,6 +996,11 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
     );
 
   const isPickedUp = isPhysicallyPickedUp;
+  const isReturnDisableLocked = isPhysicallyPickedUp || [
+    'In Transit', 'Reached Destination Hub', 'Out for Delivery', 'Delivered',
+    'Completed', 'Locked', 'Released', 'Undelivered',
+    'Return Requested', 'Return In Transit', 'Returned & Refunded'
+  ].includes(currentShipment?.status);
 
   const discountOfferedAtTime = currentShipment?.discountOfferedAt ? new Date(currentShipment.discountOfferedAt).getTime() : 0;
   const discountElapsedMs = discountOfferedAtTime > 0 ? (renderNow - discountOfferedAtTime) : 0;
@@ -1800,7 +1805,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
 
               {/* Seller toggle action */}
               {isSender && !isReceiverUser && activeRole !== 'Receiver' && !['Released', 'Cancelled', 'Returned & Refunded'].includes(currentShipment.status) && (
-                !isPickedUp ? (
+                !isReturnDisableLocked ? (
                   currentShipment.returnAllowed === false ? (
                     <button
                       type="button"
@@ -1820,10 +1825,18 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                       Disable
                     </button>
                   )
+                ) : currentShipment.returnAllowed !== false ? (
+                  <div
+                    className="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1 shrink-0"
+                    title="Returns cannot be disabled once the parcel has been picked up"
+                  >
+                    <Lock className="w-3 h-3 text-emerald-600" />
+                    <span>Locked (Active)</span>
+                  </div>
                 ) : (
-                  <div className="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1 shrink-0">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Active</span>
+                  <div className="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold flex items-center gap-1 shrink-0">
+                    <Lock className="w-3 h-3 text-slate-500" />
+                    <span>No Returns</span>
                   </div>
                 )
               )}
