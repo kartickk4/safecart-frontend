@@ -737,7 +737,7 @@ export default function AIAgentView({ onBack }) {
         : serverErr
           ? `Notice: ${serverErr}`
           : isNetworkErr
-            ? "Cannot connect to the SecureKaro backend server. Please verify your connection or try again."
+            ? "The SecureKaro server is waking up or temporarily unreachable. Please wait a few seconds and tap Try Again."
             : `Notice: ${err.message || "Something went wrong while connecting to the assistant."}`;
       setMessages(prev => [
         ...prev, 

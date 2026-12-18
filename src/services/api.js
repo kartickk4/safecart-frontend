@@ -220,6 +220,30 @@ api.interceptors.response.use(
         return axios(retryConfig);
       }
     }
+
+    // Auto-retry safe requests (GET or /ai/) on Render cold-start / 502 / 503 / 504 / ERR_NETWORK
+    const cfg = error.config;
+    const status = error.response?.status;
+    const isTransientWakeError =
+      !error.response ||
+      error.code === 'ERR_NETWORK' ||
+      status === 502 ||
+      status === 503 ||
+      status === 504;
+    const method = String(cfg?.method || 'get').toLowerCase();
+    const urlStr = String(cfg?.url || '');
+    const isSafeToRetry = method === 'get' || urlStr.includes('/ai/');
+
+    if (cfg && isTransientWakeError && isSafeToRetry) {
+      cfg.__retryCount = cfg.__retryCount || 0;
+      if (cfg.__retryCount < 2) {
+        cfg.__retryCount += 1;
+        const delayMs = cfg.__retryCount === 1 ? 2500 : 5000;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        return api(cfg);
+      }
+    }
+
     return Promise.reject(error);
   }
 );
