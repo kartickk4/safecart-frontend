@@ -242,7 +242,16 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </button>
           )}
 
-          {/* Bulk Print Labels & Create Shipment buttons ONLY rendered for Merchants/Suppliers */}
+          {/* Create Shipment & Bulk Print Labels buttons ONLY rendered for Merchants/Suppliers */}
+          {isMerchant && openNewShipmentModal && (
+            <button
+              onClick={openNewShipmentModal}
+              className="px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-1.5 w-fit active:scale-95"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span>New Shipment</span>
+            </button>
+          )}
           {isMerchant && selectedIds.size > 0 && (
             <div className="inline-flex items-center gap-1.5">
               <button
@@ -262,15 +271,6 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 Clear
               </button>
             </div>
-          )}
-          {isMerchant && openNewShipmentModal && (
-            <button
-              onClick={openNewShipmentModal}
-              className="px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-1.5 w-fit active:scale-95"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>New Shipment</span>
-            </button>
           )}
         </div>
       </div>
