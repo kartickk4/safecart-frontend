@@ -14,6 +14,34 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   const userScope = user?._id || user?.id || user?.email || 'anon';
   const cacheKey = `securekaro_shipments_${userScope}_${isMerchant ? 'supplier' : 'receiver'}`;
   
+  const [ndrBusyId, setNdrBusyId] = useState(null);
+  const [ndrNotice, setNdrNotice] = useState('');
+
+  const hasActiveNdr = (s) => Boolean(s?.ndrStatus && !['None', 'Resolved'].includes(s.ndrStatus));
+
+  const handleSellerNdrAction = async (shipmentId, mode) => {
+    setNdrBusyId(`${shipmentId}:${mode}`);
+    setNdrNotice('');
+    try {
+      if (mode === 'send-link') {
+        const res = await shipmentAPI.triggerNdrAlert(shipmentId, 'Delivery attempt failed — buyer reschedule requested');
+        setNdrNotice(res.data?.message || `NDR link sent for ${shipmentId}`);
+      } else {
+        const res = await shipmentAPI.submitNdrAction(shipmentId, { action: mode });
+        setNdrNotice(res.data?.message || `NDR action '${mode}' submitted for ${shipmentId}`);
+        setShipments((prev) => prev.map((s) => (
+          s.shipmentId === shipmentId
+            ? { ...s, ndrStatus: res.data?.ndrStatus || (mode === 'rto' ? 'RTO_Initiated' : 'Buyer_Rescheduled') }
+            : s
+        )));
+      }
+    } catch (err) {
+      setNdrNotice(err.response?.data?.error || `Failed to run NDR action for ${shipmentId}`);
+    } finally {
+      setNdrBusyId(null);
+    }
+  };
+
   // Legacy dummy / mock tracking IDs blacklist
   const isDummyShipment = (s) => {
     if (!s) return true;
@@ -212,17 +240,19 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   }, [userScope, isMerchant]); // re-fetch whenever user or role changes
 
   const tabCounts = useMemo(() => {
-    let held = 0, released = 0, returns = 0;
+    let held = 0, released = 0, returns = 0, ndr = 0;
     shipments.forEach(s => {
       if (s.status === 'Released') released++;
       else if (['Held', 'In Transit', 'Out for Delivery', 'Pending Pickup', 'Awaiting Payment'].includes(s.status)) held++;
       if ((s.returnStatus && s.returnStatus !== 'None') || s.status?.includes('Return') || s.returnAwbCode) returns++;
+      if (hasActiveNdr(s)) ndr++;
     });
     return {
       All: shipments.length,
       Held: held,
       Released: released,
-      Returns: returns
+      Returns: returns,
+      NDR: ndr
     };
   }, [shipments]);
 
@@ -233,7 +263,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
     const matchesTab = activeTab === 'All' ||
                        (activeTab === 'Held' && (item.status === 'Awaiting Payment' || item.status === 'Pending Pickup' || item.status === 'In Transit')) ||
                        (activeTab === 'Released' && item.status === 'Released') ||
-                       (activeTab === 'Returns' && ((item.returnStatus && item.returnStatus !== 'None') || item.status?.includes('Return') || item.returnAwbCode));
+                       (activeTab === 'Returns' && ((item.returnStatus && item.returnStatus !== 'None') || item.status?.includes('Return') || item.returnAwbCode)) ||
+                       (activeTab === 'NDR' && hasActiveNdr(item));
     return matchesSearch && matchesTab;
   });
 
@@ -346,7 +377,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
               { key: 'All', label: 'All Orders' },
               { key: 'Held', label: 'In Transit' },
               { key: 'Released', label: 'Settled' },
-              { key: 'Returns', label: 'Returns' }
+              { key: 'Returns', label: 'Returns' },
+              ...(isMerchant ? [{ key: 'NDR', label: 'NDR Alerts' }] : [])
             ].map(tab => {
               const isActive = activeTab === tab.key;
               return (
@@ -460,6 +492,24 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                         <Camera className="w-3 h-3" />
                         <span>QR</span>
                       </button>
+                    )}
+                    {isMerchant && hasActiveNdr(item) && (
+                      <>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 're-attempt'); }}
+                          disabled={Boolean(ndrBusyId)}
+                          className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-lg border border-amber-200 transition cursor-pointer disabled:opacity-50"
+                        >
+                          {ndrBusyId === `${item.shipmentId}:re-attempt` ? '...' : 'Reattempt'}
+                        </button>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'send-link'); }}
+                          disabled={Boolean(ndrBusyId)}
+                          className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] rounded-lg border border-indigo-200 transition cursor-pointer disabled:opacity-50"
+                        >
+                          NDR Link
+                        </button>
+                      </>
                     )}
                     {isMerchant && onRepeatShipment && (
                       <button
@@ -604,6 +654,34 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                           <Camera className="w-3 h-3 text-emerald-600 group-hover:scale-110 transition-transform" />
                           <span>Scan QR</span>
                         </button>
+                      )}
+                      {isMerchant && hasActiveNdr(item) && (
+                        <div className="inline-flex items-center gap-1.5 mr-2">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'send-link'); }}
+                            disabled={Boolean(ndrBusyId)}
+                            className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] rounded-lg border border-indigo-200 transition cursor-pointer disabled:opacity-50"
+                            title={item.ndrReason || 'Send 1-click NDR link to buyer'}
+                          >
+                            {ndrBusyId === `${item.shipmentId}:send-link` ? 'Sending...' : 'Send NDR Link'}
+                          </button>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 're-attempt'); }}
+                            disabled={Boolean(ndrBusyId)}
+                            className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-lg border border-amber-200 transition cursor-pointer disabled:opacity-50"
+                            title="Request courier delivery reattempt"
+                          >
+                            {ndrBusyId === `${item.shipmentId}:re-attempt` ? '...' : 'Reattempt'}
+                          </button>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'rto'); }}
+                            disabled={Boolean(ndrBusyId)}
+                            className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px] rounded-lg border border-rose-200 transition cursor-pointer disabled:opacity-50"
+                            title="Approve RTO (Return to Origin)"
+                          >
+                            {ndrBusyId === `${item.shipmentId}:rto` ? '...' : 'RTO'}
+                          </button>
+                        </div>
                       )}
                       {isMerchant && onRepeatShipment && (
                         <button

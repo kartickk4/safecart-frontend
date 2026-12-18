@@ -882,17 +882,20 @@ export default function App() {
     const searchParams = new URLSearchParams(window.location.search);
     const phone = searchParams.get('phone') || '';
 
-    if (path.startsWith('/track')) {
-      const parts = path.split('/track')[1];
-      const trackingId = parts ? decodeURIComponent(parts.replace(/^\//, '').split('/')[0]) : (searchParams.get('id') || searchParams.get('track') || '');
-      return { isTracking: true, trackingId, phone };
+    if (path === '/tracking' || path === '/track' || path.startsWith('/track/')) {
+      const parts = path.startsWith('/track/') ? path.split('/track/')[1] : '';
+      const trackingId = parts
+        ? decodeURIComponent(parts.split('/')[0])
+        : (searchParams.get('awb') || searchParams.get('id') || searchParams.get('track') || '');
+      return { isTracking: true, trackingId, phone, ndr: searchParams.get('ndr') === 'true' };
     }
 
-    if (searchParams.has('track') || searchParams.has('tracking')) {
+    if (searchParams.has('track') || searchParams.has('tracking') || searchParams.has('awb')) {
       return {
         isTracking: true,
-        trackingId: searchParams.get('track') || searchParams.get('tracking') || '',
-        phone
+        trackingId: searchParams.get('track') || searchParams.get('tracking') || searchParams.get('awb') || '',
+        phone,
+        ndr: searchParams.get('ndr') === 'true'
       };
     }
 

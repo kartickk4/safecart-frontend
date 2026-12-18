@@ -248,11 +248,7 @@ export const getSafeCarrierRates = async (payload) => {
 
   let liveData = null;
   try {
-    const LIVE_RATE_TIMEOUT_MS = 6000;
-    const res = await Promise.race([
-      agentAPI.getCarrierRates(payload),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Live rate lookup timed out')), LIVE_RATE_TIMEOUT_MS))
-    ]);
+    const res = await agentAPI.getCarrierRates(payload);
     if (res?.data && Array.isArray(res.data.quotes) && res.data.quotes.length > 0) {
       liveData = res.data;
     }

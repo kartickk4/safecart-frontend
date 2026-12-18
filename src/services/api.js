@@ -401,6 +401,10 @@ export const shipmentAPI = {
   exportTaxStatementCSV: () => api.get('/shipments/export?format=csv', { responseType: 'blob' }),
   exportTaxStatementJSON: () => api.get('/shipments/export?format=json'),
   quoteCodFees: (data) => api.post('/shipments/quote-cod', data),
+  getNdrShipments: () => api.get('/shipments/ndr/active'),
+  triggerNdrAlert: (id, ndrReason) => api.post(`/shipments/${id}/trigger-ndr`, { ndrReason }),
+  submitNdrAction: (id, payload) => api.post(`/shipments/${id}/ndr-action`, payload),
+  publicNdrResolve: (id, payload) => api.post(`/shipments/public/ndr-resolve/${id}`, payload),
 };
 
 export const claimAPI = {

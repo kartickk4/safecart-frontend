@@ -19,6 +19,53 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
   const [activeTab, setActiveTab] = useState('timeline'); // 'timeline' | 'map' | 'photo' | 'order'
   const [copiedId, setCopiedId] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [ndrChoice, setNdrChoice] = useState('Reschedule_Delivery');
+  const [ndrSlot, setNdrSlot] = useState('Tomorrow, 10:00 AM - 2:00 PM');
+  const [ndrNewAddress, setNdrNewAddress] = useState('');
+  const [ndrPhoneVerify, setNdrPhoneVerify] = useState(initialPhone || '');
+  const [ndrSubmitting, setNdrSubmitting] = useState(false);
+  const [ndrResult, setNdrResult] = useState('');
+  const [ndrError, setNdrError] = useState('');
+
+  const isNdrParam = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ndr') === 'true';
+
+  const handlePublicNdrSubmit = async (e) => {
+    e.preventDefault();
+    if (!shipment?.shipmentId) return;
+    const phoneDigits = String(ndrPhoneVerify || phone || '').replace(/\D/g, '').slice(-10);
+    if (phoneDigits.length !== 10) {
+      setNdrError('Please enter your 10-digit registered delivery phone number to verify.');
+      return;
+    }
+    if (ndrChoice === 'Update_Address' && ndrNewAddress.trim().length < 6) {
+      setNdrError('Please enter the updated delivery address or landmark.');
+      return;
+    }
+    setNdrSubmitting(true);
+    setNdrError('');
+    setNdrResult('');
+    try {
+      const res = await shipmentAPI.publicNdrResolve(shipment.shipmentId, {
+        choice: ndrChoice,
+        slot: ndrSlot,
+        newAddress: ndrChoice === 'Update_Address' ? ndrNewAddress.trim() : '',
+        phone: phoneDigits
+      });
+      setNdrResult(res.data?.message || 'Delivery preference saved!');
+      setTrackingData((prev) => prev ? ({
+        ...prev,
+        shipment: {
+          ...prev.shipment,
+          ndrStatus: res.data?.ndrStatus || (ndrChoice === 'Refuse_RTO' ? 'RTO_Initiated' : 'Buyer_Rescheduled'),
+          ndrBuyerChosenSlot: res.data?.chosenSlot || ndrSlot
+        }
+      }) : prev);
+    } catch (err) {
+      setNdrError(err.response?.data?.error || 'Could not submit delivery preference. Please check your phone number.');
+    } finally {
+      setNdrSubmitting(false);
+    }
+  };
 
   const executeTrack = async (targetId, targetPhone) => {
     const idToUse = (targetId || trackingId || '').trim();
@@ -329,6 +376,123 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
         {/* ── Tracking Results Workspace ───────────────────────────────────────── */}
         {shipment ? (
           <div className="space-y-6 animate-fadeIn">
+            {/* 0. Autonomous 1-Click NDR Resolution Card */}
+            {(isNdrParam || (shipment.ndrStatus && ['Failed_Attempt_1', 'Failed_Attempt_2', 'Failed_Attempt_3', 'Buyer_Rescheduled'].includes(shipment.ndrStatus))) &&
+              !['Delivered', 'Released', 'Cancelled', 'Refunded', 'Returned & Refunded'].includes(shipment.status) && (
+              <div className="bg-amber-50/90 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                      <AlertTriangle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-base font-black text-slate-900">
+                          Delivery Attempt Action Required (NDR)
+                        </h3>
+                        {shipment.ndrAttemptCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-200 text-amber-900">
+                            Attempt {shipment.ndrAttemptCount} of 3
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-700 mt-0.5">
+                        Courier Reason: <span className="font-bold">{shipment.ndrReason || 'Customer unavailable / Door locked'}</span>
+                      </p>
+                    </div>
+                  </div>
+                  {shipment.ndrStatus === 'Buyer_Rescheduled' && (
+                    <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 self-start sm:self-center">
+                      Rescheduled: {shipment.ndrBuyerChosenSlot || 'Tomorrow'}
+                    </span>
+                  )}
+                </div>
+
+                {ndrResult ? (
+                  <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{ndrResult}</span>
+                  </div>
+                ) : (
+                  <form onSubmit={handlePublicNdrSubmit} className="space-y-3 bg-white rounded-2xl p-4 border border-amber-200">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {[
+                        { id: 'Reschedule_Delivery', label: 'Reschedule Delivery' },
+                        { id: 'Update_Address', label: 'Update Address / Landmark' },
+                        { id: 'Refuse_RTO', label: 'Cancel / Refuse Order' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setNdrChoice(opt.id)}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            ndrChoice === opt.id
+                              ? 'bg-[#1E56E3] text-white border-[#1E56E3]'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {ndrChoice !== 'Refuse_RTO' && (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">Preferred Delivery Slot</label>
+                        <select
+                          value={ndrSlot}
+                          onChange={(e) => setNdrSlot(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50"
+                        >
+                          <option value="Tomorrow, 10:00 AM - 2:00 PM">Tomorrow, 10:00 AM - 2:00 PM</option>
+                          <option value="Tomorrow, 2:00 PM - 6:00 PM">Tomorrow, 2:00 PM - 6:00 PM</option>
+                          <option value="Day After Tomorrow, 10:00 AM - 6:00 PM">Day After Tomorrow, 10:00 AM - 6:00 PM</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {ndrChoice === 'Update_Address' && (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">Updated Address / Landmark</label>
+                        <input
+                          type="text"
+                          value={ndrNewAddress}
+                          onChange={(e) => setNdrNewAddress(e.target.value)}
+                          placeholder="House/Flat No, Street, Nearby Landmark..."
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 bg-slate-50"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+                      <div className="flex-1">
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">Confirm 10-Digit Delivery Phone</label>
+                        <input
+                          type="tel"
+                          maxLength={10}
+                          value={ndrPhoneVerify || phone}
+                          onChange={(e) => setNdrPhoneVerify(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          placeholder="10-digit mobile number"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={ndrSubmitting}
+                        className="px-5 py-2.5 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-black transition cursor-pointer disabled:opacity-60"
+                      >
+                        {ndrSubmitting ? 'Submitting...' : 'Confirm & Update Courier'}
+                      </button>
+                    </div>
+
+                    {ndrError && (
+                      <p className="text-xs font-semibold text-rose-600">{ndrError}</p>
+                    )}
+                  </form>
+                )}
+              </div>
+            )}
+
             {/* 1. Status Overview Card */}
             <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
               {/* Header with Badges */}
