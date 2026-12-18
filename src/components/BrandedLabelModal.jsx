@@ -583,6 +583,128 @@ const MASCOTS = [
         <ellipse cx="51" cy="61" rx="10" ry="7" fill="#DBEAFE" />
       </svg>
     )
+  },
+  {
+    id: 'astro-drip',
+    name: 'Astro Drip',
+    tagline: 'Out-of-World Drop',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#0F172A" />
+        {/* Stars */}
+        <circle cx="16" cy="22" r="1.5" fill="#38BDF8" />
+        <circle cx="64" cy="24" r="1.5" fill="#F472B6" />
+        <circle cx="60" cy="60" r="1.2" fill="#FACC15" />
+        {/* Helmet */}
+        <circle cx="40" cy="42" r="22" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
+        {/* Dark Visor */}
+        <rect x="23" y="29" width="34" height="22" rx="11" fill="#020617" stroke="#38BDF8" strokeWidth="2" />
+        {/* Neon reflection */}
+        <path d="M28 35 Q34 32 39 35" fill="none" stroke="#22D3EE" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="49" cy="42" r="2.5" fill="#F472B6" />
+        {/* Suit Collar */}
+        <rect x="26" y="61" width="28" height="7" rx="3.5" fill="#6366F1" />
+      </svg>
+    )
+  },
+  {
+    id: 'cyber-drip',
+    name: 'Cyber Visor',
+    tagline: 'Main Character Energy',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#1E1B4B" />
+        {/* Hoodie */}
+        <path d="M18 66 C18 48, 62 48, 62 66 Z" fill="#7C3AED" stroke="#C4B5FD" strokeWidth="1.8" />
+        {/* Head */}
+        <rect x="22" y="22" width="36" height="30" rx="12" fill="#0F172A" stroke="#22D3EE" strokeWidth="2.2" />
+        {/* Neon Visor Eyes */}
+        <rect x="28" y="33" width="9" height="5" rx="2.5" fill="#22D3EE" />
+        <rect x="43" y="33" width="9" height="5" rx="2.5" fill="#22D3EE" />
+        <path d="M35 44 L45 44" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" />
+        {/* Antenna */}
+        <line x1="40" y1="14" x2="40" y2="22" stroke="#22D3EE" strokeWidth="2.5" />
+        <circle cx="40" cy="13" r="3" fill="#EC4899" />
+      </svg>
+    )
+  },
+  {
+    id: 'kicks-hype',
+    name: 'Hype Kicks',
+    tagline: 'Fresh Drop Delivered',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FEF2F2" />
+        {/* High-top Sneaker */}
+        <path d="M22 28 L38 28 L42 42 L60 44 C64 45, 65 53, 62 56 L18 56 Z" fill="#EF4444" stroke="#0F172A" strokeWidth="2.2" strokeLinejoin="round" />
+        {/* Sole */}
+        <rect x="17" y="55" width="46" height="7" rx="3" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        {/* Lightning Bolt */}
+        <polygon points="35,34 29,45 34,45 31,53 41,42 36,42" fill="#FACC15" stroke="#0F172A" strokeWidth="1" />
+        {/* Laces */}
+        <line x1="40" y1="35" x2="45" y2="33" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="42" y1="40" x2="48" y2="38" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'matcha-chill',
+    name: 'Matcha Chill',
+    tagline: 'Zero Stress Aesthetic',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#ECFDF5" />
+        {/* Metal Straw */}
+        <rect x="44" y="10" width="4.5" height="19" rx="2" transform="rotate(14 45 18)" fill="#94A3B8" stroke="#334155" strokeWidth="1.5" />
+        {/* Iced Matcha Cup */}
+        <polygon points="24,28 56,28 51,66 29,66" fill="#86EFAC" stroke="#166534" strokeWidth="2.2" />
+        {/* Milk Swirl */}
+        <path d="M25 32 Q40 38 55 32 L56 28 L24 28 Z" fill="#FFFFFF" />
+        {/* Chill Shades */}
+        <rect x="27" y="39" width="11" height="7" rx="2.5" fill="#0F172A" />
+        <rect x="42" y="39" width="11" height="7" rx="2.5" fill="#0F172A" />
+        <line x1="38" y1="42" x2="42" y2="42" stroke="#0F172A" strokeWidth="2" />
+        <path d="M36 52 Q40 55 44 52" fill="none" stroke="#166534" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'ghost-vibe',
+    name: 'Street Ghost',
+    tagline: 'Lowkey Iconic',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#F1F5F9" />
+        {/* Ghost Body */}
+        <path d="M22 64 L22 38 C22 22, 58 22, 58 38 L58 64 L51 58 L45 64 L40 58 L35 64 L29 58 Z" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" strokeLinejoin="round" />
+        {/* Backward Cap */}
+        <path d="M24 28 C26 17, 52 17, 54 28 Z" fill="#2563EB" stroke="#0F172A" strokeWidth="2" />
+        <rect x="15" y="25" width="14" height="4.5" rx="2" fill="#1D4ED8" stroke="#0F172A" strokeWidth="1.5" />
+        {/* Shades */}
+        <rect x="27" y="35" width="11" height="7" rx="2" fill="#0F172A" />
+        <rect x="42" y="35" width="11" height="7" rx="2" fill="#0F172A" />
+        <line x1="38" y1="38" x2="42" y2="38" stroke="#0F172A" strokeWidth="2" />
+      </svg>
+    )
+  },
+  {
+    id: 'tape-retro',
+    name: 'Lo-Fi Tape',
+    tagline: 'Retro Beat Drop',
+    render: () => (
+      <svg viewBox="0 0 80 80" className="w-full h-full" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FEF3C7" />
+        {/* Cassette */}
+        <rect x="15" y="24" width="50" height="32" rx="5" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
+        <rect x="20" y="28" width="40" height="17" rx="2.5" fill="#F43F5E" />
+        <rect x="24" y="32" width="32" height="9" rx="4.5" fill="#0F172A" />
+        {/* Reels */}
+        <circle cx="31" cy="36.5" r="3.5" fill="#FDE047" />
+        <circle cx="49" cy="36.5" r="3.5" fill="#FDE047" />
+        {/* Bottom trapezoid */}
+        <polygon points="24,56 56,56 52,49 28,49" fill="#475569" />
+      </svg>
+    )
   }
 ];
 
