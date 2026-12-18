@@ -56,9 +56,15 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [selectedShipmentForQr, setSelectedShipmentForQr] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [selectionMode, setSelectionMode] = useState(false);
   const [showBulkLabelModal, setShowBulkLabelModal] = useState(false);
   const [bulkCourierDownloading, setBulkCourierDownloading] = useState(false);
   const rowsPerPage = 8;
+
+  const exitSelectionMode = () => {
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  };
 
   const handleBulkCourierLabels = async () => {
     const selected = shipments.filter((item) => selectedIds.has(item.shipmentId));
@@ -262,45 +268,69 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </button>
           )}
 
-          {/* Create Shipment & Bulk Print Labels buttons ONLY rendered for Merchants/Suppliers */}
+          {/* Mobile-only New Shipment + Fixed Bulk Label Buttons for Merchants/Suppliers */}
           {isMerchant && openNewShipmentModal && (
             <button
               onClick={openNewShipmentModal}
-              className="px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-1.5 w-fit active:scale-95"
+              className="sm:hidden px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-1.5 w-fit active:scale-95"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>New Shipment</span>
             </button>
           )}
-          {isMerchant && selectedIds.size > 0 && (
+          {isMerchant && (
             <div className="inline-flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 disabled={bulkCourierDownloading}
-                onClick={handleBulkCourierLabels}
+                onClick={() => {
+                  if (!selectionMode || selectedIds.size === 0) {
+                    setSelectionMode(true);
+                    return;
+                  }
+                  handleBulkCourierLabels();
+                }}
                 className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-slate-900/15 transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                title="Download official courier shipping label PDFs"
+                title={selectionMode ? 'Open selected official courier shipping label PDFs' : 'Select orders to print Courier Labels'}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>{bulkCourierDownloading ? 'Downloading...' : `Courier Labels (${selectedIds.size})`}</span>
+                <span>
+                  {bulkCourierDownloading
+                    ? 'Opening...'
+                    : selectionMode && selectedIds.size > 0
+                    ? `Courier Labels (${selectedIds.size})`
+                    : 'Courier Labels'}
+                </span>
               </button>
               <button
                 type="button"
-                onClick={() => setShowBulkLabelModal(true)}
+                onClick={() => {
+                  if (!selectionMode || selectedIds.size === 0) {
+                    setSelectionMode(true);
+                    return;
+                  }
+                  setShowBulkLabelModal(true);
+                }}
                 className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-                title="Print colorful SecureKaro QR Stickers / Box Labels"
+                title={selectionMode ? 'Open QR Label & Mascot Studio for selected orders' : 'Select orders to print QR Labels'}
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>QR Labels ({selectedIds.size})</span>
+                <span>
+                  {selectionMode && selectedIds.size > 0
+                    ? `QR Labels (${selectedIds.size})`
+                    : 'QR Labels'}
+                </span>
               </button>
-              <button
-                type="button"
-                onClick={() => setSelectedIds(new Set())}
-                className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
-                title="Clear selection"
-              >
-                Clear
-              </button>
+              {selectionMode && (
+                <button
+                  type="button"
+                  onClick={exitSelectionMode}
+                  className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+                  title="Clear selection"
+                >
+                  Clear
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -377,10 +407,10 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 onClick={() => onSelectShipment(item)}
                 className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-blue-400 hover:shadow-md transition active:scale-[0.99] cursor-pointer space-y-2.5"
               >
-                {/* Line 1: Checkbox (Merchant) + ID & Protection Status */}
+                {/* Line 1: Checkbox (Merchant in selection mode) + ID & Protection Status */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    {isMerchant && (
+                    {isMerchant && selectionMode && (
                       <input
                         type="checkbox"
                         checked={selectedIds.has(item.shipmentId)}
@@ -463,7 +493,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400 tracking-wider">
-                {isMerchant && (
+                {isMerchant && selectionMode && (
                   <th className="py-3 pl-4 pr-2 w-10">
                     <input
                       type="checkbox"
@@ -509,7 +539,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 ))
               ) : paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={isMerchant ? 9 : 8} className="py-12 text-center text-slate-400">
+                  <td colSpan={isMerchant && selectionMode ? 9 : 8} className="py-12 text-center text-slate-400">
                     <BouncingBall size="md" className="mx-auto mb-3" />
                     <p className="font-bold text-slate-600 text-sm">
                       {isMerchant ? 'No shipments found' : 'No orders or packages found'}
@@ -528,7 +558,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                     onClick={() => onSelectShipment(item)}
                     className="hover:bg-slate-50/80 transition cursor-pointer"
                   >
-                    {isMerchant && (
+                    {isMerchant && selectionMode && (
                       <td className="py-3.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
