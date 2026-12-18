@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   X, Printer, Sparkles, Palette, RefreshCw, ShieldCheck,
-  Gift, Truck, Tag, LayoutGrid, Square
+  Gift, Truck, Tag, LayoutGrid, Square, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 import { formatCarrierName, formatAwbCode } from '../utils/formatters';
@@ -720,12 +720,153 @@ function getDefaultMascotIndex(shipmentId = '') {
 const STORAGE_KEY_NOTE = 'securekaro_brand_label_note';
 const STORAGE_KEY_THEME = 'securekaro_brand_label_theme';
 
-export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
+function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOffset }) {
+  const baseIdx = getDefaultMascotIndex(item.shipmentId);
+  const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
+  const storeName = (user?.businessName || user?.fullName || item.senderName || 'SecureKaro Seller').trim();
+  const storeInitial = storeName.charAt(0).toUpperCase() || 'S';
+  const qrUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://securekaro.in'}/qr-confirm/${item.shipmentId}`;
+  const isCod = item.paymentMode === 'cod' || item.isCod;
+  const amountText = new Intl.NumberFormat('en-IN').format(Number(item.amount) || 0);
+  const addressText = item.receiverAddress || item.deliveryAddress || item.city || 'Address on carrier manifest';
+  const pincodeText = item.receiverPincode || item.destinationPincode || '—';
+
+  if (labelStyle === 'sticker') {
+    return (
+      <div
+        className="bg-white rounded-[26px] p-4 sm:p-5 border-2 shadow-lg relative overflow-hidden"
+        style={{ borderColor: theme.border }}
+      >
+        <div
+          className="absolute top-0 left-0 right-0 h-2"
+          style={{ background: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})` }}
+        />
+
+        <div className="flex items-center gap-4 pt-1">
+          <div
+            className="relative p-2.5 rounded-2xl shrink-0"
+            style={{ backgroundColor: theme.softBg }}
+          >
+            <span className="absolute top-1 left-1 w-3.5 h-3.5 border-t-[3px] border-l-[3px] rounded-tl-md" style={{ borderColor: theme.primary }} />
+            <span className="absolute top-1 right-1 w-3.5 h-3.5 border-t-[3px] border-r-[3px] rounded-tr-md" style={{ borderColor: theme.primary }} />
+            <span className="absolute bottom-1 left-1 w-3.5 h-3.5 border-b-[3px] border-l-[3px] rounded-bl-md" style={{ borderColor: theme.primary }} />
+            <span className="absolute bottom-1 right-1 w-3.5 h-3.5 border-b-[3px] border-r-[3px] rounded-br-md" style={{ borderColor: theme.primary }} />
+            <div className="bg-white p-1.5 rounded-xl">
+              <QRCodeSVG value={qrUrl} size={114} level="M" includeMargin={false} />
+            </div>
+          </div>
+
+          <div className="flex-1 min-w-0 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div
+                  className="w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: theme.primary }}
+                >
+                  {storeInitial}
+                </div>
+                <span className="text-xs font-extrabold text-slate-900 truncate">{storeName}</span>
+              </div>
+              <div className="w-12 h-12 shrink-0 -mr-1 -mt-1">{mascot.render()}</div>
+            </div>
+
+            <div className="mt-1">
+              <h4
+                className="text-xl font-black tracking-tight leading-none"
+                style={{ color: theme.primary }}
+              >
+                Thank you!
+              </h4>
+              <p className="text-[11px] font-semibold text-slate-700 mt-1 leading-snug">
+                {customNote || 'Scan to verify delivery & unlock rewards!'}
+              </p>
+            </div>
+
+            <div className="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold tracking-wider"
+                style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
+              >
+                {item.shipmentId}
+              </span>
+              <span className="text-[9.5px] font-bold text-slate-500 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                SecureKaro Shield
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="bg-white rounded-[24px] border-2 shadow-lg overflow-hidden"
+      style={{ borderColor: theme.primary }}
+    >
+      <div
+        className="px-4 py-3 text-white flex items-center justify-between"
+        style={{ background: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})` }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-full bg-white text-slate-900 text-xs font-black flex items-center justify-center shrink-0">
+            {storeInitial}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold truncate">{storeName}</p>
+            <p className="text-[9.5px] text-white/85 font-semibold">Protected by SecureKaro</p>
+          </div>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-black uppercase tracking-wider shrink-0">
+          {isCod ? `COD ₹${amountText}` : 'PREPAID'}
+        </span>
+      </div>
+
+      <div className="p-4 space-y-3">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-dashed border-slate-200">
+          <div className="min-w-0">
+            <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">Deliver To</p>
+            <p className="text-sm font-black text-slate-900 truncate">{item.receiverName || 'Customer'}</p>
+            <p className="text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">
+              {addressText}
+            </p>
+            <p className="text-[11px] font-bold text-slate-800 mt-1 font-mono">
+              PIN: {pincodeText} · Ph: {item.receiverPhone ? `••••${String(item.receiverPhone).slice(-4)}` : '—'}
+            </p>
+          </div>
+          <div className="w-14 h-14 shrink-0">{mascot.render()}</div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <p className="text-[10px] font-bold text-slate-500">
+              Courier: <span className="text-slate-900">{formatCarrierName(item.carrierSlug || item.pickupCarrier || 'Express')}</span>
+            </p>
+            <p className="text-[10px] font-bold text-slate-500 font-mono">
+              AWB: <span className="text-slate-900">{item.awbCode ? formatAwbCode(item.awbCode) : item.shipmentId}</span>
+            </p>
+            <p className="text-[10.5px] font-bold mt-1" style={{ color: theme.primary }}>
+              {customNote}
+            </p>
+          </div>
+          <div className="p-1.5 rounded-xl border border-slate-200 bg-white shrink-0">
+            <QRCodeSVG value={qrUrl} size={74} level="M" includeMargin={false} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments = [], user }) {
   useModalBackButton(isOpen, onClose, 'branded_label');
 
   const printAreaRef = useRef(null);
+  const bulkPrintRef = useRef(null);
   const [labelStyle, setLabelStyle] = useState('sticker'); // 'sticker' | 'shipping'
   const [printLayout, setPrintLayout] = useState('single'); // 'single' | 'four-up'
+  const [previewIdx, setPreviewIdx] = useState(0);
   const [themeId, setThemeId] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY_THEME) || 'electric';
@@ -742,17 +883,24 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
   });
   const [mascotOffset, setMascotOffset] = useState(0);
 
-  if (!isOpen || !shipment) return null;
+  const targetList = shipments && shipments.length > 0 ? shipments : shipment ? [shipment] : [];
+  const isBulk = targetList.length > 1;
+
+  useEffect(() => {
+    if (isOpen) {
+      setPreviewIdx(0);
+      if (isBulk) setPrintLayout('four-up');
+    }
+  }, [isOpen, isBulk]);
+
+  const activeItem = targetList[Math.min(previewIdx, Math.max(targetList.length - 1, 0))] || null;
+  if (!isOpen || !activeItem) return null;
 
   const theme = LABEL_THEMES.find((t) => t.id === themeId) || LABEL_THEMES[0];
-  const baseIdx = getDefaultMascotIndex(shipment.shipmentId);
+  const baseIdx = getDefaultMascotIndex(activeItem.shipmentId);
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
-
-  const storeName = (user?.businessName || user?.fullName || shipment.senderName || 'SecureKaro Seller').trim();
-  const storeInitial = storeName.charAt(0).toUpperCase() || 'S';
-  const qrUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://securekaro.in'}/qr-confirm/${shipment.shipmentId}`;
-  const isCod = shipment.paymentMode === 'cod' || shipment.isCod;
-  const amountText = new Intl.NumberFormat('en-IN').format(Number(shipment.amount) || 0);
+  const perPage = labelStyle === 'sticker' ? 8 : 6;
+  const pageCount = Math.max(1, Math.ceil(targetList.length / perPage));
 
   const handleSelectTheme = (id) => {
     setThemeId(id);
@@ -769,13 +917,12 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
   };
 
   const handlePrint = () => {
-    if (!printAreaRef.current) {
+    if (!printAreaRef.current && !bulkPrintRef.current) {
       window.print();
       return;
     }
-    const cardHtml = printAreaRef.current.innerHTML;
-    const isA4Full = printLayout === 'four-up';
-    const copies = isA4Full ? (labelStyle === 'sticker' ? 8 : 6) : 1;
+    const useBulkPages = isBulk && bulkPrintRef.current;
+    const isA4Full = useBulkPages || printLayout === 'four-up';
     const rows = labelStyle === 'sticker' ? 4 : 3;
     const printWin = window.open('', '_blank', 'width=920,height=780');
     if (!printWin) {
@@ -795,14 +942,29 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
       : `@page { margin: 4mm; }
          .single-wrap { display: flex; justify-content: center; align-items: center; min-height: 95vh; padding: 8px; }`;
 
-    const cardsMarkup = Array.from({ length: copies })
-      .map(() => (isA4Full ? `<div class="a4-cell">${cardHtml}</div>` : `<div style="break-inside:avoid;">${cardHtml}</div>`))
-      .join('');
+    let bodyMarkup = '';
+    if (useBulkPages) {
+      const cells = Array.from(bulkPrintRef.current.children).map((el) => `<div class="a4-cell">${el.innerHTML}</div>`);
+      const pages = [];
+      for (let i = 0; i < cells.length; i += perPage) {
+        pages.push(cells.slice(i, i + perPage));
+      }
+      bodyMarkup = pages
+        .map((page, idx) => `<div class="a4-grid" style="${idx < pages.length - 1 ? 'page-break-after: always;' : ''}">${page.join('')}</div>`)
+        .join('');
+    } else {
+      const cardHtml = printAreaRef.current.innerHTML;
+      const copies = isA4Full ? perPage : 1;
+      const cardsMarkup = Array.from({ length: copies })
+        .map(() => (isA4Full ? `<div class="a4-cell">${cardHtml}</div>` : `<div style="break-inside:avoid;">${cardHtml}</div>`))
+        .join('');
+      bodyMarkup = `<div class="${isA4Full ? 'a4-grid' : 'single-wrap'}">${cardsMarkup}</div>`;
+    }
 
     printWin.document.write(`<!doctype html>
 <html>
 <head>
-  <title>SecureKaro Branded Label - ${shipment.shipmentId}</title>
+  <title>SecureKaro Branded Labels - ${isBulk ? `${targetList.length} Orders` : activeItem.shipmentId}</title>
   ${styles}
   <style>
     @media print { body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
@@ -811,7 +973,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
   </style>
 </head>
 <body>
-  <div class="${isA4Full ? 'a4-grid' : 'single-wrap'}">${cardsMarkup}</div>
+  ${bodyMarkup}
   <script>setTimeout(function(){ window.print(); }, 350);</script>
 </body>
 </html>`);
@@ -837,7 +999,9 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
                 SecureKaro Label &amp; Mascot Studio
               </h3>
               <p className="text-[11px] text-slate-500">
-                Colorful QR stickers with rotating cute mascots for {shipment.shipmentId}
+                {isBulk
+                  ? `${targetList.length} customers selected · ${pageCount} Full A4 sheet${pageCount > 1 ? 's' : ''} (${perPage}/page)`
+                  : `Colorful QR stickers with rotating cute mascots for ${activeItem.shipmentId}`}
               </p>
             </div>
           </div>
@@ -957,137 +1121,55 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
 
           {/* LIVE PRINTABLE PREVIEW */}
           <div className="flex justify-center">
+            {isBulk && (
+              <div className="flex items-center justify-between gap-2 mb-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-bold text-slate-700 w-full max-w-[440px]">
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdx((i) => (i - 1 + targetList.length) % targetList.length)}
+                  className="p-1 rounded-full hover:bg-slate-100 cursor-pointer"
+                  aria-label="Previous customer label"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="truncate">
+                  Preview {previewIdx + 1} of {targetList.length}: {activeItem.receiverName || activeItem.shipmentId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewIdx((i) => (i + 1) % targetList.length)}
+                  className="p-1 rounded-full hover:bg-slate-100 cursor-pointer"
+                  aria-label="Next customer label"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
             <div ref={printAreaRef} className="w-full max-w-[440px]">
-              {labelStyle === 'sticker' ? (
-                /* ── THANK YOU & MASCOT QR STICKER (Inspired by "Har parcel pe yeh QR") ── */
-                <div
-                  className="bg-white rounded-[26px] p-4 sm:p-5 border-2 shadow-lg relative overflow-hidden"
-                  style={{ borderColor: theme.border }}
-                >
-                  {/* Top colorful accent bar */}
-                  <div
-                    className="absolute top-0 left-0 right-0 h-2"
-                    style={{ background: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})` }}
-                  />
-
-                  <div className="flex items-center gap-4 pt-1">
-                    {/* Left: Colorful Corner-Bracketed QR */}
-                    <div
-                      className="relative p-2.5 rounded-2xl shrink-0"
-                      style={{ backgroundColor: theme.softBg }}
-                    >
-                      <span className="absolute top-1 left-1 w-3.5 h-3.5 border-t-[3px] border-l-[3px] rounded-tl-md" style={{ borderColor: theme.primary }} />
-                      <span className="absolute top-1 right-1 w-3.5 h-3.5 border-t-[3px] border-r-[3px] rounded-tr-md" style={{ borderColor: theme.primary }} />
-                      <span className="absolute bottom-1 left-1 w-3.5 h-3.5 border-b-[3px] border-l-[3px] rounded-bl-md" style={{ borderColor: theme.primary }} />
-                      <span className="absolute bottom-1 right-1 w-3.5 h-3.5 border-b-[3px] border-r-[3px] rounded-br-md" style={{ borderColor: theme.primary }} />
-                      <div className="bg-white p-1.5 rounded-xl">
-                        <QRCodeSVG value={qrUrl} size={114} level="M" includeMargin={false} />
-                      </div>
-                    </div>
-
-                    {/* Right: Store Brand + Thank You + Cute Mascot */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <div
-                            className="w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: theme.primary }}
-                          >
-                            {storeInitial}
-                          </div>
-                          <span className="text-xs font-extrabold text-slate-900 truncate">{storeName}</span>
-                        </div>
-                        <div className="w-12 h-12 shrink-0 -mr-1 -mt-1">{mascot.render()}</div>
-                      </div>
-
-                      <div className="mt-1">
-                        <h4
-                          className="text-xl font-black tracking-tight leading-none"
-                          style={{ color: theme.primary }}
-                        >
-                          Thank you!
-                        </h4>
-                        <p className="text-[11px] font-semibold text-slate-700 mt-1 leading-snug">
-                          {customNote || 'Scan to verify delivery & unlock rewards!'}
-                        </p>
-                      </div>
-
-                      <div className="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
-                        <span
-                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold tracking-wider"
-                          style={{ backgroundColor: theme.badgeBg, color: theme.badgeText }}
-                        >
-                          {shipment.shipmentId}
-                        </span>
-                        <span className="text-[9.5px] font-bold text-slate-500 flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          SecureKaro Shield
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* ── FULL SECUREKARO BRANDED SHIPPING BOX LABEL ── */
-                <div
-                  className="bg-white rounded-[24px] border-2 shadow-lg overflow-hidden"
-                  style={{ borderColor: theme.primary }}
-                >
-                  {/* Header Strip */}
-                  <div
-                    className="px-4 py-3 text-white flex items-center justify-between"
-                    style={{ background: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})` }}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-white text-slate-900 text-xs font-black flex items-center justify-center shrink-0">
-                        {storeInitial}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold truncate">{storeName}</p>
-                        <p className="text-[9.5px] text-white/85 font-semibold">Protected by SecureKaro</p>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-black uppercase tracking-wider shrink-0">
-                      {isCod ? `COD ₹${amountText}` : 'PREPAID'}
-                    </span>
-                  </div>
-
-                  {/* Body: Receiver Address + Mascot + QR */}
-                  <div className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-dashed border-slate-200">
-                      <div className="min-w-0">
-                        <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">Deliver To</p>
-                        <p className="text-sm font-black text-slate-900 truncate">{shipment.receiverName || 'Customer'}</p>
-                        <p className="text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">
-                          {shipment.deliveryAddress || 'Address on carrier manifest'}
-                        </p>
-                        <p className="text-[11px] font-bold text-slate-800 mt-1 font-mono">
-                          PIN: {shipment.destinationPincode || '—'} · Ph: {shipment.receiverPhone ? `••••${String(shipment.receiverPhone).slice(-4)}` : '—'}
-                        </p>
-                      </div>
-                      <div className="w-14 h-14 shrink-0">{mascot.render()}</div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="space-y-1 min-w-0">
-                        <p className="text-[10px] font-bold text-slate-500">
-                          Courier: <span className="text-slate-900">{formatCarrierName(shipment.carrierSlug || shipment.pickupCarrier || 'Express')}</span>
-                        </p>
-                        <p className="text-[10px] font-bold text-slate-500 font-mono">
-                          AWB: <span className="text-slate-900">{shipment.awbCode ? formatAwbCode(shipment.awbCode) : shipment.shipmentId}</span>
-                        </p>
-                        <p className="text-[10.5px] font-bold mt-1" style={{ color: theme.primary }}>
-                          {customNote}
-                        </p>
-                      </div>
-                      <div className="p-1.5 rounded-xl border border-slate-200 bg-white shrink-0">
-                        <QRCodeSVG value={qrUrl} size={74} level="M" includeMargin={false} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              <BrandedLabelCard
+                item={activeItem}
+                user={user}
+                theme={theme}
+                labelStyle={labelStyle}
+                customNote={customNote}
+                mascotOffset={mascotOffset}
+              />
             </div>
+            {isBulk && (
+              <div ref={bulkPrintRef} className="hidden" aria-hidden="true">
+                {targetList.map((item) => (
+                  <div key={item.shipmentId}>
+                    <BrandedLabelCard
+                      item={item}
+                      user={user}
+                      theme={theme}
+                      labelStyle={labelStyle}
+                      customNote={customNote}
+                      mascotOffset={mascotOffset}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <p className="text-center text-[11px] text-slate-500">
@@ -1110,7 +1192,13 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, user }) {
             className="px-5 py-2.5 rounded-full bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer btn-press"
           >
             <Printer className="w-4 h-4" />
-            <span>{printLayout === 'four-up' ? `Print Full A4 Sheet (${labelStyle === 'sticker' ? '8 Stickers' : '6 Labels'})` : 'Print Branded Label'}</span>
+            <span>
+              {isBulk
+                ? `Print ${targetList.length} Labels (${pageCount} A4 Page${pageCount > 1 ? 's' : ''})`
+                : printLayout === 'four-up'
+                ? `Print Full A4 Sheet (${labelStyle === 'sticker' ? '8 Stickers' : '6 Labels'})`
+                : 'Print Branded Label'}
+            </span>
           </button>
         </div>
       </div>

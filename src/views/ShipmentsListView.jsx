@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw } from 'lucide-react';
+import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw, Printer } from 'lucide-react';
 import { shipmentAPI } from '../services/api';
 import QrScannerModal from '../components/QrScannerModal';
+import BrandedLabelModal from '../components/BrandedLabelModal';
 import { SkeletonLoader, BouncingBall } from '../components/Loaders';
 import { formatCarrierName } from '../utils/formatters';
 
@@ -54,7 +55,19 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   const [currentPage, setCurrentPage] = useState(1);
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [selectedShipmentForQr, setSelectedShipmentForQr] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [showBulkLabelModal, setShowBulkLabelModal] = useState(false);
   const rowsPerPage = 8;
+
+  const toggleSelectId = (id) => {
+    if (!id) return;
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const handleQrScanSuccess = async ({ token, shipmentId: scannedId, rawText }) => {
     try {
@@ -229,7 +242,27 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </button>
           )}
 
-          {/* Create Shipment button ONLY rendered for Merchants/Suppliers */}
+          {/* Bulk Print Labels & Create Shipment buttons ONLY rendered for Merchants/Suppliers */}
+          {isMerchant && selectedIds.size > 0 && (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowBulkLabelModal(true)}
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Labels ({selectedIds.size})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+                title="Clear selection"
+              >
+                Clear
+              </button>
+            </div>
+          )}
           {isMerchant && openNewShipmentModal && (
             <button
               onClick={openNewShipmentModal}
@@ -313,11 +346,23 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 onClick={() => onSelectShipment(item)}
                 className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-blue-400 hover:shadow-md transition active:scale-[0.99] cursor-pointer space-y-2.5"
               >
-                {/* Line 1: ID & Protection Status */}
+                {/* Line 1: Checkbox (Merchant) + ID & Protection Status */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-bold tabular-nums text-xs text-[#1E56E3] tracking-tight">
-                    {item.shipmentId}
-                  </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    {isMerchant && (
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(item.shipmentId)}
+                        onChange={() => toggleSelectId(item.shipmentId)}
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`Select ${item.shipmentId} for label printing`}
+                        className="w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-[#1E56E3] cursor-pointer shrink-0"
+                      />
+                    )}
+                    <span className="font-mono font-bold tabular-nums text-xs text-[#1E56E3] tracking-tight truncate">
+                      {item.shipmentId}
+                    </span>
+                  </div>
                   <div>{renderProtectionBadge(item.status)}</div>
                 </div>
 
@@ -387,6 +432,26 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400 tracking-wider">
+                {isMerchant && (
+                  <th className="py-3 pl-4 pr-2 w-10">
+                    <input
+                      type="checkbox"
+                      checked={paginated.length > 0 && paginated.every((item) => selectedIds.has(item.shipmentId))}
+                      onChange={() => {
+                        const pageIds = paginated.map((item) => item.shipmentId).filter(Boolean);
+                        const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          if (allSelected) pageIds.forEach((id) => next.delete(id));
+                          else pageIds.forEach((id) => next.add(id));
+                          return next;
+                        });
+                      }}
+                      aria-label="Select all shipments on this page"
+                      className="w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-[#1E56E3] cursor-pointer"
+                    />
+                  </th>
+                )}
                 <th className="py-3 px-4">Tracking ID</th>
                 <th className="py-3 px-4">{isMerchant ? 'Recipient' : 'Sender / Merchant'}</th>
                 <th className="py-3 px-4">Shipping Route</th>
@@ -413,7 +478,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 ))
               ) : paginated.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-12 text-center text-slate-400">
+                  <td colSpan={isMerchant ? 9 : 8} className="py-12 text-center text-slate-400">
                     <BouncingBall size="md" className="mx-auto mb-3" />
                     <p className="font-bold text-slate-600 text-sm">
                       {isMerchant ? 'No shipments found' : 'No orders or packages found'}
@@ -432,6 +497,17 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                     onClick={() => onSelectShipment(item)}
                     className="hover:bg-slate-50/80 transition cursor-pointer"
                   >
+                    {isMerchant && (
+                      <td className="py-3.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(item.shipmentId)}
+                          onChange={() => toggleSelectId(item.shipmentId)}
+                          aria-label={`Select ${item.shipmentId} for label printing`}
+                          className="w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-[#1E56E3] cursor-pointer"
+                        />
+                      </td>
+                    )}
                     <td className="py-3.5 px-4 font-bold text-[#1E56E3]">
                       {item.shipmentId}
                     </td>
@@ -528,6 +604,16 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
         }}
         onScanSuccess={handleQrScanSuccess}
       />
+
+      {/* ── BULK MULTI-CUSTOMER BRANDED LABEL STUDIO ── */}
+      {isMerchant && (
+        <BrandedLabelModal
+          isOpen={showBulkLabelModal}
+          onClose={() => setShowBulkLabelModal(false)}
+          shipments={shipments.filter((item) => selectedIds.has(item.shipmentId))}
+          user={user}
+        />
+      )}
     </div>
   );
 }
