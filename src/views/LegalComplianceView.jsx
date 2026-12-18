@@ -73,8 +73,8 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                   <Phone className="w-5 h-5" />
                   <span>Customer Support Helpline</span>
                 </div>
-                <p className="text-2xl font-black text-slate-900">1800-723-3227</p>
-                <p className="text-xs text-slate-600 font-semibold">Toll-Free All India Customer Helpline</p>
+                <p className="text-2xl font-black text-slate-900">+91 7044255626</p>
+                <p className="text-xs text-slate-600 font-semibold">Official Business Support &amp; Helpline</p>
                 <p className="text-xs text-slate-500 flex items-center gap-1.5 font-medium">
                   <Clock className="w-4 h-4 text-slate-400" />
                   <span>Operating Hours: Mon – Sat (9:00 AM to 7:00 PM IST)</span>
@@ -126,6 +126,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
                   <div>
                     <span className="text-slate-500 block text-[10px] uppercase font-bold">Direct Compliance Email</span>
                     <span className="font-mono font-bold text-[#1E56E3] text-xs">logistic@securekaro.in</span>
+                    <span className="block font-mono font-semibold text-slate-700 text-[11px] mt-0.5">+91 7044255626</span>
                     <span className="block text-slate-500 text-[11px]">Turnaround: within 24-48 business hours</span>
                   </div>
                   <div>

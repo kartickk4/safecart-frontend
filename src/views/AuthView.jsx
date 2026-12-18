@@ -1348,8 +1348,32 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
           </div>
 
+          {/* Public Business Contact & Transparent INR Pricing (Merchant Compliance) */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-slate-900">
+                Phone: <a href="tel:+917044255626" className="text-[#1E56E3] hover:underline font-mono">+91 7044255626</a>
+              </span>
+              <span className="font-bold text-slate-900">
+                Email: <a href="mailto:logistic@securekaro.in" className="text-[#1E56E3] hover:underline font-mono">logistic@securekaro.in</a>
+              </span>
+            </div>
+            <div className="pt-1.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-slate-600">
+              <span><strong>Courier Shipping:</strong> From ₹45.00 INR / 500g (Surface) · ₹69.00 INR / 500g (Air)</span>
+              <span><strong>Platform Account:</strong> ₹0 INR</span>
+            </div>
+          </div>
+
           {/* PhonePe Merchant Compliance Active Policy Links */}
           <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-slate-500">
+            <a
+              href="/contact"
+              onClick={(e) => { e.preventDefault(); setShowLegalModal('contact'); }}
+              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
+            >
+              Contact Us
+            </a>
+            <span>•</span>
             <a
               href="/terms"
               onClick={(e) => { e.preventDefault(); setShowLegalModal('terms'); }}
