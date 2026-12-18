@@ -22,12 +22,12 @@ export default function MobileNavDrawer({
   const isSupplier = currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier');
   const isAdmin = Boolean(
     user &&
-    (user.email || '').toLowerCase().trim() === 'kartickdas6289@gmail.com'
+    (user.isAdmin === true || user.role === 'Admin' || user.role === 'super_admin' || Boolean(user.adminRole))
   );
 
   const userInitials = user?.fullName
     ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
-    : 'KD';
+    : 'SK';
 
   // ── Gesture Navigation: Swipe-to-Dismiss (Left Swipe) ────────────────────
   const touchStartX = useRef(0);

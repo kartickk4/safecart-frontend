@@ -26,7 +26,7 @@ export default function Header({
   const isSupplier = (currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier'));
   const isAdmin = Boolean(
     user &&
-    (user.email || '').toLowerCase().trim() === 'kartickdas6289@gmail.com'
+    (user.isAdmin === true || user.role === 'Admin' || user.role === 'super_admin' || Boolean(user.adminRole))
   );
 
   const currentDate = new Date().toLocaleDateString('en-IN', {
