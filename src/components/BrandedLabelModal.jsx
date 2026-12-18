@@ -901,6 +901,8 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
   const perPage = labelStyle === 'sticker' ? 8 : 6;
   const pageCount = Math.max(1, Math.ceil(targetList.length / perPage));
+  const goPrevPreview = () => setPreviewIdx((i) => (i - 1 + targetList.length) % targetList.length);
+  const goNextPreview = () => setPreviewIdx((i) => (i + 1) % targetList.length);
 
   const handleSelectTheme = (id) => {
     setThemeId(id);
@@ -1120,12 +1122,12 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
           </div>
 
           {/* LIVE PRINTABLE PREVIEW */}
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center">
             {isBulk && (
-              <div className="flex items-center justify-between gap-2 mb-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-bold text-slate-700 w-full max-w-[440px]">
+              <div className="hidden sm:flex items-center justify-between gap-2 mb-3 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-bold text-slate-700 w-full max-w-[440px]">
                 <button
                   type="button"
-                  onClick={() => setPreviewIdx((i) => (i - 1 + targetList.length) % targetList.length)}
+                  onClick={goPrevPreview}
                   className="p-1 rounded-full hover:bg-slate-100 cursor-pointer"
                   aria-label="Previous customer label"
                 >
@@ -1136,7 +1138,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                 </span>
                 <button
                   type="button"
-                  onClick={() => setPreviewIdx((i) => (i + 1) % targetList.length)}
+                  onClick={goNextPreview}
                   className="p-1 rounded-full hover:bg-slate-100 cursor-pointer"
                   aria-label="Next customer label"
                 >
@@ -1144,15 +1146,37 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                 </button>
               </div>
             )}
-            <div ref={printAreaRef} className="w-full max-w-[440px]">
-              <BrandedLabelCard
-                item={activeItem}
-                user={user}
-                theme={theme}
-                labelStyle={labelStyle}
-                customNote={customNote}
-                mascotOffset={mascotOffset}
-              />
+            <div className="relative w-full max-w-[440px]">
+              {isBulk && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goPrevPreview}
+                    aria-label="Previous customer label"
+                    className="sm:hidden absolute -left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 active:scale-95 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNextPreview}
+                    aria-label="Next customer label"
+                    className="sm:hidden absolute -right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-slate-200 shadow-md flex items-center justify-center text-slate-700 active:scale-95 cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+              <div ref={printAreaRef} className="w-full">
+                <BrandedLabelCard
+                  item={activeItem}
+                  user={user}
+                  theme={theme}
+                  labelStyle={labelStyle}
+                  customNote={customNote}
+                  mascotOffset={mascotOffset}
+                />
+              </div>
             </div>
             {isBulk && (
               <div ref={bulkPrintRef} className="hidden" aria-hidden="true">
