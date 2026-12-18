@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package, Sparkles, Upload } from 'lucide-react';
+import { X, ArrowLeft, ShieldCheck, ShieldAlert, Box, CheckCircle2, AlertTriangle, ExternalLink, RefreshCw, Truck, Link2, Copy, CreditCard, XCircle, RotateCcw, Clock, Lock, Send, Camera, Tag, MapPin, Check, QrCode, Printer, Zap, Building, Image as ImageIcon, Eye, ZoomIn, Package, Sparkles, Upload, ChevronDown } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { shipmentAPI, profileAPI, claimAPI, downloadShippingLabel, downloadTaxInvoice, downloadManifestPdf } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
@@ -36,6 +36,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
   const [showAssignCourierModal, setShowAssignCourierModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedPickupToken, setCopiedPickupToken] = useState(false);
+  const [showMoreDocs, setShowMoreDocs] = useState(false);
 
   // ── Mandatory Refund Bank Details State ──────────────────────
   const [refundBankDetails, setRefundBankDetails] = useState({
@@ -1139,41 +1140,61 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 flex-wrap justify-end">
+              <div className="flex items-center gap-2 flex-wrap justify-end">
+                <button
+                  type="button"
+                  onClick={() => downloadShippingLabel(currentShipment.shipmentId, currentShipment.shippingLabelUrl)}
+                  className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer btn-press"
+                >
+                  <span>Courier Label</span>
+                  <ExternalLink className="w-3 h-3" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowBrandedLabelModal(true)}
                   className="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1E56E3] border border-blue-200/80 text-xs font-bold flex items-center gap-1 cursor-pointer btn-press"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Branded Sticker</span>
+                  <span>QR Label</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => downloadShippingLabel(currentShipment.shipmentId, currentShipment.shippingLabelUrl)}
-                  className="text-xs font-bold text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Label PDF</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadTaxInvoice(currentShipment.shipmentId)}
-                  className="text-xs font-bold text-slate-700 hover:text-[#1E56E3] hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Invoice PDF</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </button>
-                {isSupplier && (
+                <div className="relative">
                   <button
                     type="button"
-                    onClick={() => downloadManifestPdf(currentShipment.shipmentId)}
-                    className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
+                    onClick={() => setShowMoreDocs((prev) => !prev)}
+                    className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Manifest PDF</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>More Docs</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showMoreDocs ? 'rotate-180' : ''}`} />
                   </button>
-                )}
+                  {showMoreDocs && (
+                    <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-2xl shadow-xl border border-slate-200/80 p-1.5 z-20 space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMoreDocs(false);
+                          downloadTaxInvoice(currentShipment.shipmentId);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between cursor-pointer"
+                      >
+                        <span>Invoice PDF</span>
+                        <ExternalLink className="w-3 h-3 text-slate-400" />
+                      </button>
+                      {isSupplier && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowMoreDocs(false);
+                            downloadManifestPdf(currentShipment.shipmentId);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-bold text-emerald-700 hover:bg-emerald-50 flex items-center justify-between cursor-pointer"
+                        >
+                          <span>Manifest PDF</span>
+                          <ExternalLink className="w-3 h-3 text-emerald-500" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -1789,7 +1810,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                           className="flex-1 py-2.5 bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-blue-600/20 btn-press"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
-                          <span>Branded Sticker</span>
+                          <span>QR Label</span>
                         </button>
                         <button
                           type="button"
