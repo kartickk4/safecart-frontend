@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, Eye, ChevronLeft, ChevronRight, ChevronDown, Plus, Camera, RotateCcw, Printer, FileText } from 'lucide-react';
 import { shipmentAPI, downloadShippingLabel } from '../services/api';
 import QrScannerModal from '../components/QrScannerModal';
@@ -7,13 +8,13 @@ import { SkeletonLoader, BouncingBall } from '../components/Loaders';
 import { formatCarrierName } from '../utils/formatters';
 
 export default function ShipmentsListView({ onSelectShipment, openNewShipmentModal, user, currentRole, isSupplier, onRepeatShipment }) {
-  const isMerchant = isSupplier !== undefined 
-    ? isSupplier 
+  const isMerchant = isSupplier !== undefined
+    ? isSupplier
     : (currentRole ? currentRole === 'Supplier' : (user?.role === 'Supplier' || user?.activeRole === 'Supplier'));
 
   const userScope = user?._id || user?.id || user?.email || 'anon';
   const cacheKey = `securekaro_shipments_${userScope}_${isMerchant ? 'supplier' : 'receiver'}`;
-  
+
   const [ndrBusyId, setNdrBusyId] = useState(null);
   const [ndrNotice, setNdrNotice] = useState('');
   const [openNdrMenuId, setOpenNdrMenuId] = useState(null);
@@ -27,11 +28,13 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuWidth = 192;
-    const menuHeight = 160;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const top = spaceBelow < menuHeight + 12 ? Math.max(8, rect.top - menuHeight - 6) : rect.bottom + 6;
-    const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth));
+    const menuWidth = 208; // matches Tailwind w-52
+    const menuHeight = 190;
+    const viewportW = document.documentElement.clientWidth || window.innerWidth;
+    const viewportH = document.documentElement.clientHeight || window.innerHeight;
+    const spaceBelow = viewportH - rect.bottom;
+    const top = spaceBelow < menuHeight + 12 ? Math.max(12, rect.top - menuHeight - 6) : rect.bottom + 6;
+    const left = Math.max(12, Math.min(viewportW - menuWidth - 12, rect.right - menuWidth));
     setNdrMenuPos({ top, left });
     setOpenNdrMenuId(shipmentId);
   };
@@ -206,7 +209,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
         sessionStorage.setItem(cacheKey, JSON.stringify(cleanList));
         try {
           localStorage.setItem(cacheKey, JSON.stringify(cleanList));
-        } catch (_) {}
+        } catch (_) { }
       } else {
         setShipments([]);
       }
@@ -229,7 +232,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           try {
             sessionStorage.setItem(cacheKey, JSON.stringify(updated));
             localStorage.setItem(cacheKey, JSON.stringify(updated));
-          } catch (_) {}
+          } catch (_) { }
           return updated;
         });
         setCurrentPage(1);
@@ -251,7 +254,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           try {
             sessionStorage.setItem(cacheKey, JSON.stringify(updated));
             localStorage.setItem(cacheKey, JSON.stringify(updated));
-          } catch (_) {}
+          } catch (_) { }
           return updated;
         });
       }
@@ -302,13 +305,13 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
 
   const filtered = shipments.filter(item => {
     const matchesSearch = (item.shipmentId || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (item.receiverName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (item.city || '').toLowerCase().includes(searchTerm.toLowerCase());
+      (item.receiverName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.city || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTab = activeTab === 'All' ||
-                       (activeTab === 'Held' && (item.status === 'Awaiting Payment' || item.status === 'Pending Pickup' || item.status === 'In Transit')) ||
-                       (activeTab === 'Released' && item.status === 'Released') ||
-                       (activeTab === 'Returns' && ((item.returnStatus && item.returnStatus !== 'None') || item.status?.includes('Return') || item.returnAwbCode)) ||
-                       (activeTab === 'NDR' && hasActiveNdr(item));
+      (activeTab === 'Held' && (item.status === 'Awaiting Payment' || item.status === 'Pending Pickup' || item.status === 'In Transit')) ||
+      (activeTab === 'Released' && item.status === 'Released') ||
+      (activeTab === 'Returns' && ((item.returnStatus && item.returnStatus !== 'None') || item.status?.includes('Return') || item.returnAwbCode)) ||
+      (activeTab === 'NDR' && hasActiveNdr(item));
     return matchesSearch && matchesTab;
   });
 
@@ -324,8 +327,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             {isMerchant ? 'Shipment Management' : 'My Orders & Packages'}
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            {isMerchant 
-              ? 'View, track, and manage all your delivery-protected parcel shipments.' 
+            {isMerchant
+              ? 'View, track, and manage all your delivery-protected parcel shipments.'
               : 'Track your incoming parcels, delivery status, and protected order transactions.'}
           </p>
         </div>
@@ -373,8 +376,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                   {bulkCourierDownloading
                     ? 'Opening...'
                     : selectionMode && selectedIds.size > 0
-                    ? `Courier Labels (${selectedIds.size})`
-                    : 'Courier Labels'}
+                      ? `Courier Labels (${selectedIds.size})`
+                      : 'Courier Labels'}
                 </span>
               </button>
               <button
@@ -430,16 +433,14 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                   key={tab.key}
                   type="button"
                   onClick={() => { setActiveTab(tab.key); setCurrentPage(1); }}
-                  className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all text-xs font-bold flex items-center gap-1.5 btn-press cursor-pointer ${
-                    isActive 
-                      ? 'bg-white text-[#1E56E3] shadow-sm shadow-slate-900/5 font-extrabold scale-[1.01]' 
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all text-xs font-bold flex items-center gap-1.5 btn-press cursor-pointer ${isActive
+                    ? 'bg-white text-[#1E56E3] shadow-sm shadow-slate-900/5 font-extrabold scale-[1.01]'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
+                    }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-full font-mono tabular-nums ${
-                    isActive ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-200/80 text-slate-600'
-                  }`}>
+                  <span className={`text-[9.5px] font-black px-1.5 py-0.2 rounded-full font-mono tabular-nums ${isActive ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-200/80 text-slate-600'
+                    }`}>
                     {tabCounts[tab.key] || 0}
                   </span>
                 </button>
@@ -471,8 +472,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 {isMerchant ? 'No shipments found' : 'No orders or packages found'}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
-                {isMerchant 
-                  ? 'Create a shipment to start tracking parcels with delivery protection.' 
+                {isMerchant
+                  ? 'Create a shipment to start tracking parcels with delivery protection.'
                   : 'Any parcel shipments dispatched to your mobile number will appear here.'}
               </p>
             </div>
@@ -632,8 +633,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       {isMerchant ? 'No shipments found' : 'No orders or packages found'}
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      {isMerchant 
-                        ? 'Create a shipment to start tracking parcels with delivery protection.' 
+                      {isMerchant
+                        ? 'Create a shipment to start tracking parcels with delivery protection.'
                         : 'Any parcel shipments dispatched to your mobile number will appear here automatically.'}
                     </p>
                   </td>
@@ -677,13 +678,12 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                     <td className="py-3.5 px-4">
                       {hasActiveNdr(item) && !['Delivered', 'Released', 'Cancelled', 'Refunded', 'Returned & Refunded'].includes(item.status) ? (
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
-                            item.ndrStatus === 'RTO_Initiated'
-                              ? 'bg-rose-50 text-rose-700 border-rose-200'
-                              : item.ndrStatus === 'Buyer_Rescheduled'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border-amber-200'
-                          }`}
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${item.ndrStatus === 'RTO_Initiated'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : item.ndrStatus === 'Buyer_Rescheduled'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                            }`}
                           title={item.ndrReason || 'Delivery exception'}
                         >
                           {getNdrShortLabel(item)}
@@ -721,25 +721,25 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                           </button>
                         )}
                         {isMerchant && !hasActiveNdr(item) && onRepeatShipment && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRepeatShipment(item);
+                            }}
+                            className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-[#1E56E3] font-bold text-[11px] rounded-lg transition inline-flex items-center gap-1 border border-blue-200 mr-2 shadow-2xs hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                            title="Duplicate and ship another parcel to this recipient"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>Ship Again</span>
+                          </button>
+                        )}
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRepeatShipment(item);
-                          }}
-                          className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-[#1E56E3] font-bold text-[11px] rounded-lg transition inline-flex items-center gap-1 border border-blue-200 mr-2 shadow-2xs hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                          title="Duplicate and ship another parcel to this recipient"
+                          onClick={() => onSelectShipment(item)}
+                          className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition"
+                          title="View Shipment Details"
                         >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>Ship Again</span>
+                          <Eye className="w-4 h-4" />
                         </button>
-                      )}
-                      <button 
-                        onClick={() => onSelectShipment(item)}
-                        className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition"
-                        title="View Shipment Details"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
                       </div>
                     </td>
                   </tr>
@@ -794,11 +794,11 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           ndrReasonLower.includes('refus') ||
           ndrReasonLower.includes('cancel') ||
           ndrReasonLower.includes('fake');
-        return (
+        return createPortal(
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ top: `${ndrMenuPos.top}px`, left: `${ndrMenuPos.left}px` }}
-            className="fixed w-52 bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
+            style={{ top: `${ndrMenuPos.top}px`, left: `${ndrMenuPos.left}px`, width: '208px' }}
+            className="fixed bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
           >
             <div className="px-3 py-1.5 border-b border-slate-100 space-y-1">
               <span className={`inline-flex px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${
@@ -813,7 +813,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       : 'Suggest: Reattempt'}
               </span>
               {activeNdrItem.ndrReason && (
-                <div className="text-[10px] font-medium text-slate-500 leading-snug">
+                <div className="text-[10px] font-medium text-slate-500 leading-snug break-words">
                   {activeNdrItem.ndrReason}
                 </div>
               )}
@@ -839,7 +839,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             >
               Approve RTO
             </button>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 
