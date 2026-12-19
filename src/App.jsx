@@ -363,10 +363,17 @@ export default function App() {
   };
 
 
-  const savedActiveRole = typeof window !== 'undefined' ? localStorage.getItem('securekaro_active_role') : null;
-  const isSupplier = savedActiveRole
-    ? savedActiveRole === 'Supplier'
-    : (user?.activeRole === 'Receiver' ? false : true); // Defaults to Supplier (Seller Hub)
+  const isBuyerPortal = typeof window !== 'undefined' && (
+    window.location.hostname.toLowerCase() === 'buyer.securekaro.in' ||
+    window.location.hostname.toLowerCase().startsWith('buyer.') ||
+    new URLSearchParams(window.location.search).get('portal') === 'buyer'
+  );
+  const [showBuyerAuth, setShowBuyerAuth] = useState(false);
+
+  // Strictly separate portals:
+  // - securekaro.in      -> Seller Portal ONLY (isSupplier = true)
+  // - buyer.securekaro.in -> Buyer Portal ONLY  (isSupplier = false)
+  const isSupplier = !isBuyerPortal;
 
   const refreshCounts = async () => {
     if (!localStorage.getItem('securekaro_token')) return;
@@ -698,7 +705,21 @@ export default function App() {
     }
   };
 
+  // Keep role strictly separated per portal; clicking switcher navigates to the opposite portal
   const handleSwitchRole = (targetRole) => {
+    if (typeof window === 'undefined') return;
+    if (targetRole === 'Receiver' && !isBuyerPortal) {
+      window.open('https://buyer.securekaro.in', '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (targetRole === 'Supplier' && isBuyerPortal) {
+      window.open('https://securekaro.in', '_blank', 'noopener,noreferrer');
+      return;
+    }
+  };
+
+  // Preserve unused legacy ref safety in case any child passes callback
+  const _legacyUnusedSwitch = async (targetRole) => {
     const nextRole = targetRole === 'Supplier' ? 'Supplier' : 'Receiver';
     const currentRole = isSupplier ? 'Supplier' : 'Receiver';
     if (currentRole === nextRole) {
@@ -913,12 +934,6 @@ export default function App() {
     return searchParams.get('qr') || null;
   };
 
-  const isBuyerPortal = typeof window !== 'undefined' && (
-    window.location.hostname.toLowerCase() === 'buyer.securekaro.in' ||
-    window.location.hostname.toLowerCase().startsWith('buyer.') ||
-    new URLSearchParams(window.location.search).get('portal') === 'buyer'
-  );
-
   const photoReviewParams = getPhotoReviewParams();
   const publicPayShipmentId = getPayShipmentId();
   const publicTrackParams = getPublicTrackParams();
@@ -997,15 +1012,19 @@ export default function App() {
     );
   }
 
-  // Dedicated Buyer Portal (buyer.securekaro.in): zero-login tracking, NDR resolution, QR confirm & support
-  if (isBuyerPortal) {
+  // Dedicated Buyer Portal (buyer.securekaro.in):
+  // - Logged out: zero-login tracking + 1-click NDR resolution, plus "Buyer Login / Sign Up" button
+  // - Logged in:  full Buyer-only dashboard (falls through to main layout below with isSupplier = false)
+  if (isBuyerPortal && !user && !showBuyerAuth) {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
         <PublicTrackingView
           initialTrackingId={publicTrackParams?.trackingId || ''}
           initialPhone={publicTrackParams?.phone || ''}
+          authButtonLabel="Buyer Login / Sign Up"
           onBackToAuth={() => {
-            window.location.href = 'https://securekaro.in';
+            setShowBuyerAuth(true);
+            setCurrentTab('login');
           }}
         />
       </Suspense>

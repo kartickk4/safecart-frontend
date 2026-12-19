@@ -129,16 +129,16 @@ export default function Header({
 
           {/* Mobile Right Actions */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Quick Role Switcher Pill */}
-            <button
-              type="button"
-              onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
+            {/* Portal Link (replaces inline role switcher) */}
+            <a
+              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 text-[10px] font-bold flex items-center gap-1 transition-colors btn-press whitespace-nowrap cursor-pointer shadow-2xs"
-              title={`Switch to ${isSupplier ? 'Receiver' : 'Supplier'} Mode`}
+              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
             >
-              <ArrowLeftRight className="w-3 h-3 text-[#1E56E3]" />
-              <span>{isSupplier ? 'Buyer' : 'Seller'}</span>
-            </button>
+              <span>{isSupplier ? 'Buyer Portal ↗' : 'Seller Portal ↗'}</span>
+            </a>
 
             {/* Quick New Shipment on Mobile */}
             {isSupplier && (
@@ -185,44 +185,23 @@ export default function Header({
               </div>
 
               <p className="text-xs text-slate-500 font-normal mt-0.5 truncate">
-                {isSupplier ? 'Manage outgoing consignments, courier pickups, and automated payouts' : 'Track incoming deliveries, verify escrow security, and confirm orders'}
+                {isSupplier ? 'Manage outgoing consignments, courier pickups, and automated payouts' : 'Track incoming deliveries, resolve delivery attempts, and confirm orders'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 flex-nowrap justify-end shrink-0">
-            {/* INTERACTIVE SEGMENTED ROLE SWITCHER */}
-            <div className="bg-slate-200/65 p-1 rounded-full border border-slate-200/80 flex items-center shrink-0">
-              <button
-                type="button"
-                id="switch-to-supplier-btn"
-                onClick={() => onSwitchRole && onSwitchRole('Supplier')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  isSupplier
-                    ? 'bg-white text-[#1E56E3] font-semibold shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-                title="Switch to Supplier Mode (Merchant & Shipments)"
-              >
-                <Truck className="w-3.5 h-3.5" />
-                <span>Supplier</span>
-              </button>
-
-              <button
-                type="button"
-                id="switch-to-receiver-btn"
-                onClick={() => onSwitchRole && onSwitchRole('Receiver')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  !isSupplier
-                    ? 'bg-white text-emerald-700 font-semibold shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-                title="Switch to Receiver Mode (Buyer & Delivery Sign-Off)"
-              >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>Receiver</span>
-              </button>
-            </div>
+            {/* SEPARATED PORTAL LINK */}
+            <a
+              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 shadow-2xs transition-colors whitespace-nowrap"
+              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
+            >
+              {isSupplier ? <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" /> : <Truck className="w-3.5 h-3.5 text-[#1E56E3]" />}
+              <span>{isSupplier ? 'Buyer Portal ↗' : 'Seller Portal ↗'}</span>
+            </a>
 
             <button
               onClick={onRefresh}

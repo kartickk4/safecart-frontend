@@ -304,31 +304,33 @@ export default function Sidebar({
             </button>
           </div>
 
-          {/* Role Switch Pill */}
+          {/* Portal Link Pill */}
           {!isCollapsed ? (
-            <button
-              type="button"
-              onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
+            <a
+              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-2.5 w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-800 transition-colors group btn-press cursor-pointer"
-              title={`Switch to ${isSupplier ? 'Receiver (Buyer)' : 'Supplier (Merchant)'} Mode`}
+              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
             >
               <span className="flex items-center gap-1.5 truncate">
-                <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3] group-hover:rotate-180 transition-transform duration-300 shrink-0" />
-                <span>Switch to {isSupplier ? 'Receiver' : 'Supplier'}</span>
+                <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3] shrink-0" />
+                <span>{isSupplier ? 'Open Buyer Portal' : 'Open Seller Portal'}</span>
               </span>
               <span className="text-[10px] font-bold text-[#1E56E3] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md shrink-0">
-                {isSupplier ? 'Buyer' : 'Seller'}
+                ↗
               </span>
-            </button>
+            </a>
           ) : (
-            <button
-              type="button"
-              onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
-              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#1E56E3] border border-slate-200/80 transition btn-press cursor-pointer"
-              title={`Switch to ${isSupplier ? 'Receiver (Buyer)' : 'Supplier (Merchant)'} Mode`}
+            <a
+              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#1E56E3] border border-slate-200/80 transition btn-press cursor-pointer inline-flex"
+              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
             >
               <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3]" />
-            </button>
+            </a>
           )}
         </div>
 
@@ -423,20 +425,21 @@ export default function Sidebar({
                   {user?.fullName || 'SecureKaro User'}
                 </p>
                 <p className="text-[10px] text-blue-600 font-bold capitalize truncate">
-                  {user?.activeRole || user?.role || 'Supplier'}
+                  {isSupplier ? 'Seller' : 'Buyer'}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onSwitchRole && onSwitchRole(isSupplier ? 'Receiver' : 'Supplier')}
-                title={`Switch to ${isSupplier ? 'Receiver' : 'Supplier'} Mode`}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[#1E56E3] hover:bg-blue-50 transition"
+              <a
+                href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={isSupplier ? 'Open Buyer Portal' : 'Open Seller Portal'}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-[#1E56E3] hover:bg-blue-50 transition inline-flex"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
 
               <button
                 onClick={onSignOut}

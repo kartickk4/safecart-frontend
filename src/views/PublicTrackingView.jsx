@@ -9,7 +9,7 @@ import {
 import { shipmentAPI } from '../services/api';
 
 
-export default function PublicTrackingView({ initialTrackingId = '', initialPhone = '', onBackToAuth }) {
+export default function PublicTrackingView({ initialTrackingId = '', initialPhone = '', onBackToAuth, authButtonLabel = 'Merchant / User Login' }) {
   const [trackingId, setTrackingId] = useState(initialTrackingId);
   const [phone, setPhone] = useState(initialPhone);
   const [loading, setLoading] = useState(false);
@@ -265,7 +265,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
               className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Merchant / User Login</span>
+              <span>{authButtonLabel}</span>
             </button>
           ) : (
             <a
