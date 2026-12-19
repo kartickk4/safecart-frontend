@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Eye, ChevronLeft, ChevronRight, Plus, Camera, RotateCcw, Printer, FileText } from 'lucide-react';
+import { Search, Eye, ChevronLeft, ChevronRight, ChevronDown, Plus, Camera, RotateCcw, Printer, FileText } from 'lucide-react';
 import { shipmentAPI, downloadShippingLabel } from '../services/api';
 import QrScannerModal from '../components/QrScannerModal';
 import BrandedLabelModal from '../components/BrandedLabelModal';
@@ -16,10 +16,27 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   
   const [ndrBusyId, setNdrBusyId] = useState(null);
   const [ndrNotice, setNdrNotice] = useState('');
+  const [openNdrMenuId, setOpenNdrMenuId] = useState(null);
+
+  useEffect(() => {
+    if (!openNdrMenuId) return;
+    const closeMenu = () => setOpenNdrMenuId(null);
+    document.addEventListener('click', closeMenu);
+    return () => document.removeEventListener('click', closeMenu);
+  }, [openNdrMenuId]);
 
   const hasActiveNdr = (s) => Boolean(s?.ndrStatus && !['None', 'Resolved'].includes(s.ndrStatus));
 
+  const getNdrShortLabel = (s) => {
+    if (!s?.ndrStatus) return 'NDR';
+    if (s.ndrStatus === 'Buyer_Rescheduled') return 'Rescheduled';
+    if (s.ndrStatus === 'RTO_Initiated') return 'RTO Requested';
+    const match = String(s.ndrStatus).match(/(\d+)$/);
+    return match ? `NDR Attempt ${match[1]}` : 'NDR Action';
+  };
+
   const handleSellerNdrAction = async (shipmentId, mode) => {
+    setOpenNdrMenuId(null);
     setNdrBusyId(`${shipmentId}:${mode}`);
     setNdrNotice('');
     try {
@@ -494,24 +511,44 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       </button>
                     )}
                     {isMerchant && hasActiveNdr(item) && (
-                      <>
+                      <div className="relative" onClick={(e) => e.stopPropagation()}>
                         <button
-                          onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 're-attempt'); }}
+                          type="button"
+                          onClick={() => setOpenNdrMenuId(openNdrMenuId === item.shipmentId ? null : item.shipmentId)}
                           disabled={Boolean(ndrBusyId)}
-                          className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-lg border border-amber-200 transition cursor-pointer disabled:opacity-50"
+                          className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-lg border border-amber-200 inline-flex items-center gap-1 transition cursor-pointer disabled:opacity-50"
                         >
-                          {ndrBusyId === `${item.shipmentId}:re-attempt` ? '...' : 'Reattempt'}
+                          <span>{ndrBusyId?.startsWith(`${item.shipmentId}:`) ? 'Working...' : 'NDR'}</span>
+                          <ChevronDown className="w-3 h-3" />
                         </button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'send-link'); }}
-                          disabled={Boolean(ndrBusyId)}
-                          className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] rounded-lg border border-indigo-200 transition cursor-pointer disabled:opacity-50"
-                        >
-                          NDR Link
-                        </button>
-                      </>
+                        {openNdrMenuId === item.shipmentId && (
+                          <div className="absolute right-0 mt-1 w-40 bg-white rounded-xl border border-slate-200 shadow-lg py-1 z-30 text-left">
+                            <button
+                              type="button"
+                              onClick={() => handleSellerNdrAction(item.shipmentId, 'send-link')}
+                              className="w-full px-3 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 text-left cursor-pointer"
+                            >
+                              Send NDR Link
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSellerNdrAction(item.shipmentId, 're-attempt')}
+                              className="w-full px-3 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-50 text-left cursor-pointer"
+                            >
+                              Request Reattempt
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSellerNdrAction(item.shipmentId, 'rto')}
+                              className="w-full px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-50 text-left cursor-pointer"
+                            >
+                              Approve RTO
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     )}
-                    {isMerchant && onRepeatShipment && (
+                    {isMerchant && !hasActiveNdr(item) && onRepeatShipment && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -638,52 +675,79 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       {renderProtectionBadge(item.status)}
                     </td>
                     <td className="py-3.5 px-4">
-                      {renderDeliveryBadge(item.status)}
+                      <div className="flex flex-col items-start gap-1">
+                        {renderDeliveryBadge(item.status)}
+                        {hasActiveNdr(item) && (
+                          <span
+                            className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap"
+                            title={item.ndrReason || 'Delivery exception'}
+                          >
+                            {getNdrShortLabel(item)}
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right">
-                      {!isMerchant && ['In Transit', 'Out for Delivery', 'Delivered', 'Reached Destination Hub'].includes(item.status) && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedShipmentForQr(item);
-                            setShowQrScanner(true);
-                          }}
-                          className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-lg transition inline-flex items-center gap-1 border border-emerald-200 mr-2 shadow-2xs group"
-                          title="Scan In-Box QR Code"
-                        >
-                          <Camera className="w-3 h-3 text-emerald-600 group-hover:scale-110 transition-transform" />
-                          <span>Scan QR</span>
-                        </button>
-                      )}
-                      {isMerchant && hasActiveNdr(item) && (
-                        <div className="inline-flex items-center gap-1.5 mr-2">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-2">
+                        {!isMerchant && ['In Transit', 'Out for Delivery', 'Delivered', 'Reached Destination Hub'].includes(item.status) && (
                           <button
-                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'send-link'); }}
-                            disabled={Boolean(ndrBusyId)}
-                            className="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] rounded-lg border border-indigo-200 transition cursor-pointer disabled:opacity-50"
-                            title={item.ndrReason || 'Send 1-click NDR link to buyer'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedShipmentForQr(item);
+                              setShowQrScanner(true);
+                            }}
+                            className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-lg transition inline-flex items-center gap-1 border border-emerald-200 shadow-2xs group"
+                            title="Scan In-Box QR Code"
                           >
-                            {ndrBusyId === `${item.shipmentId}:send-link` ? 'Sending...' : 'Send NDR Link'}
+                            <Camera className="w-3 h-3 text-emerald-600 group-hover:scale-110 transition-transform" />
+                            <span>Scan QR</span>
                           </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 're-attempt'); }}
-                            disabled={Boolean(ndrBusyId)}
-                            className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-lg border border-amber-200 transition cursor-pointer disabled:opacity-50"
-                            title="Request courier delivery reattempt"
-                          >
-                            {ndrBusyId === `${item.shipmentId}:re-attempt` ? '...' : 'Reattempt'}
-                          </button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); handleSellerNdrAction(item.shipmentId, 'rto'); }}
-                            disabled={Boolean(ndrBusyId)}
-                            className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px] rounded-lg border border-rose-200 transition cursor-pointer disabled:opacity-50"
-                            title="Approve RTO (Return to Origin)"
-                          >
-                            {ndrBusyId === `${item.shipmentId}:rto` ? '...' : 'RTO'}
-                          </button>
-                        </div>
-                      )}
-                      {isMerchant && onRepeatShipment && (
+                        )}
+                        {isMerchant && hasActiveNdr(item) && (
+                          <div className="relative" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              onClick={() => setOpenNdrMenuId(openNdrMenuId === item.shipmentId ? null : item.shipmentId)}
+                              disabled={Boolean(ndrBusyId)}
+                              className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px] rounded-lg border border-amber-200 transition inline-flex items-center gap-1 shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                              title={item.ndrReason || 'Manage NDR action'}
+                            >
+                              <span>{ndrBusyId?.startsWith(`${item.shipmentId}:`) ? 'Working...' : 'NDR'}</span>
+                              <ChevronDown className="w-3 h-3" />
+                            </button>
+                            {openNdrMenuId === item.shipmentId && (
+                              <div className="absolute right-0 mt-1.5 w-44 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 z-30 text-left">
+                                {item.ndrReason && (
+                                  <div className="px-3 py-1 text-[10px] font-medium text-slate-500 border-b border-slate-100 truncate">
+                                    {item.ndrReason}
+                                  </div>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleSellerNdrAction(item.shipmentId, 'send-link')}
+                                  className="w-full px-3 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 text-left cursor-pointer"
+                                >
+                                  Send NDR Link
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSellerNdrAction(item.shipmentId, 're-attempt')}
+                                  className="w-full px-3 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-50 text-left cursor-pointer"
+                                >
+                                  Request Reattempt
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSellerNdrAction(item.shipmentId, 'rto')}
+                                  className="w-full px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-50 text-left cursor-pointer"
+                                >
+                                  Approve RTO
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {isMerchant && !hasActiveNdr(item) && onRepeatShipment && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -703,6 +767,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       >
                         <Eye className="w-4 h-4" />
                       </button>
+                      </div>
                     </td>
                   </tr>
                 ))
