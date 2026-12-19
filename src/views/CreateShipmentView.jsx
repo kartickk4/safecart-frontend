@@ -218,6 +218,49 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
   const isNonEcommerce = user?.platformType !== 'ecommerce';
   const [photoReviewEnabled, setPhotoReviewEnabled] = useState(false);
   const [rtoProtectionEnabled, setRtoProtectionEnabled] = useState(false);
+  const [rtoPrediction, setRtoPrediction] = useState(null);
+  const [rtoPredicting, setRtoPredicting] = useState(false);
+
+  // Debounced live RTO Predictor (address completeness + buyer historical RTO count)
+  useEffect(() => {
+    if (shipmentType === 'reverse') {
+      setRtoPrediction(null);
+      return;
+    }
+    const cleanPin = String(receiverPincode || '').replace(/\D/g, '').slice(0, 6);
+    const cleanPhone = String(receiverPhone || '').replace(/\D/g, '').slice(-10);
+    const trimmedAddr = String(receiverAddress || '').trim();
+    if (cleanPin.length !== 6 && trimmedAddr.length < 10 && cleanPhone.length !== 10) {
+      setRtoPrediction(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setRtoPredicting(true);
+      try {
+        const res = await shipmentAPI.predictRto({
+          address: trimmedAddr,
+          pincode: cleanPin,
+          phone: cleanPhone,
+          paymentMode: paymentMode === 'prepaid' ? 'prepaid' : 'cod',
+          amount: Number(amount) || 0
+        });
+        if (!cancelled && res.data?.success) {
+          setRtoPrediction(res.data);
+        }
+      } catch (_) {
+        // Silent fail: never block shipment creation
+      } finally {
+        if (!cancelled) setRtoPredicting(false);
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shipmentType, receiverAddress, receiverPincode, receiverPhone, paymentMode, amount]);
 
   // Volumetric weight helper
   const volWeight = parseFloat((((parseFloat(parcelLength) || 15) * (parseFloat(parcelWidth) || 10) * (parseFloat(parcelHeight) || 5)) / 5000).toFixed(2));
@@ -1519,6 +1562,57 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                   />
                 </div>
               </div>
+
+              {/* Live AI RTO Predictor Card */}
+              {shipmentType !== 'reverse' && (rtoPredicting || rtoPrediction) && (
+                <div className={`p-3.5 rounded-2xl border transition-all ${
+                  !rtoPrediction
+                    ? 'bg-slate-50 border-slate-200'
+                    : rtoPrediction.riskLevel === 'HIGH'
+                      ? 'bg-rose-50/80 border-rose-200'
+                      : rtoPrediction.riskLevel === 'MEDIUM'
+                        ? 'bg-amber-50/80 border-amber-200'
+                        : 'bg-emerald-50/70 border-emerald-200'
+                }`}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                        !rtoPrediction
+                          ? 'bg-slate-100 text-slate-600 border-slate-200'
+                          : rtoPrediction.riskLevel === 'HIGH'
+                            ? 'bg-rose-100 text-rose-700 border-rose-300'
+                            : rtoPrediction.riskLevel === 'MEDIUM'
+                              ? 'bg-amber-100 text-amber-800 border-amber-300'
+                              : 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                      }`}>
+                        {rtoPredicting && !rtoPrediction ? 'Analyzing...' : rtoPrediction.riskLabel}
+                      </span>
+                      {rtoPrediction && (
+                        <span className="text-[11px] font-bold text-slate-700">
+                          {rtoPrediction.rtoRiskPct}% RTO Risk · {rtoPrediction.deliveryProbability}% Delivery Chance
+                        </span>
+                      )}
+                    </div>
+                    {rtoPrediction && (
+                      <span className="text-[10px] font-mono font-bold text-slate-500">
+                        Address Score: {rtoPrediction.addressScore}/100
+                      </span>
+                    )}
+                  </div>
+                  {rtoPrediction && (
+                    <div className="mt-2 space-y-1">
+                      <p className="text-[11px] font-semibold text-slate-700">
+                        {rtoPrediction.recommendation}
+                      </p>
+                      {Array.isArray(rtoPrediction.reasons) && rtoPrediction.reasons.length > 0 && (
+                        <p className="text-[10px] text-slate-500">
+                          {rtoPrediction.reasons.slice(0, 2).join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Parcel Dimensions (L x W x H in cm) & Volumetric Weight Indicator */}
               <div className="p-3.5 bg-slate-50/80 border border-slate-200/90 rounded-2xl space-y-3">

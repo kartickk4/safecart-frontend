@@ -429,6 +429,7 @@ export const shipmentAPI = {
   triggerNdrAlert: (id, ndrReason) => api.post(`/shipments/${id}/trigger-ndr`, { ndrReason }),
   submitNdrAction: (id, payload) => api.post(`/shipments/${id}/ndr-action`, payload),
   publicNdrResolve: (id, payload) => api.post(`/shipments/public/ndr-resolve/${id}`, payload),
+  predictRto: (payload) => api.post('/shipments/predict-rto', payload),
 };
 
 export const claimAPI = {

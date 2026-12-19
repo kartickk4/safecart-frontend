@@ -786,17 +786,38 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
       {isMerchant && openNdrMenuId && ndrMenuPos && (() => {
         const activeNdrItem = shipments.find((s) => s.shipmentId === openNdrMenuId);
         if (!activeNdrItem) return null;
+        const ndrAttempts = Number(activeNdrItem.ndrAttemptCount) || 0;
+        const ndrReasonLower = String(activeNdrItem.ndrReason || '').toLowerCase();
+        const suggestRto =
+          activeNdrItem.ndrStatus === 'RTO_Initiated' ||
+          ndrAttempts >= 3 ||
+          ndrReasonLower.includes('refus') ||
+          ndrReasonLower.includes('cancel') ||
+          ndrReasonLower.includes('fake');
         return (
           <div
             onClick={(e) => e.stopPropagation()}
             style={{ top: `${ndrMenuPos.top}px`, left: `${ndrMenuPos.left}px` }}
-            className="fixed w-48 bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
+            className="fixed w-52 bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
           >
-            {activeNdrItem.ndrReason && (
-              <div className="px-3 py-1.5 text-[10px] font-medium text-slate-500 border-b border-slate-100 leading-snug">
-                {activeNdrItem.ndrReason}
-              </div>
-            )}
+            <div className="px-3 py-1.5 border-b border-slate-100 space-y-1">
+              <span className={`inline-flex px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${
+                suggestRto ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              }`}>
+                {activeNdrItem.ndrStatus === 'RTO_Initiated'
+                  ? 'RTO Requested'
+                  : activeNdrItem.ndrStatus === 'Buyer_Rescheduled'
+                    ? 'Buyer Rescheduled'
+                    : suggestRto
+                      ? 'Suggest: Approve RTO'
+                      : 'Suggest: Reattempt'}
+              </span>
+              {activeNdrItem.ndrReason && (
+                <div className="text-[10px] font-medium text-slate-500 leading-snug">
+                  {activeNdrItem.ndrReason}
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => handleSellerNdrAction(activeNdrItem.shipmentId, 'send-link')}
