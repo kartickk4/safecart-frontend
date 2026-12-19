@@ -303,35 +303,6 @@ export default function Sidebar({
               {isCollapsed ? <PanelLeftOpen className="w-4 h-4 text-[#1E56E3]" /> : <PanelLeftClose className="w-4 h-4" />}
             </button>
           </div>
-
-          {/* Portal Link Pill */}
-          {!isCollapsed ? (
-            <a
-              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2.5 w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-800 transition-colors group btn-press cursor-pointer"
-              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
-            >
-              <span className="flex items-center gap-1.5 truncate">
-                <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3] shrink-0" />
-                <span>{isSupplier ? 'Open Buyer Portal' : 'Open Seller Portal'}</span>
-              </span>
-              <span className="text-[10px] font-bold text-[#1E56E3] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md shrink-0">
-                ↗
-              </span>
-            </a>
-          ) : (
-            <a
-              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#1E56E3] border border-slate-200/80 transition btn-press cursor-pointer inline-flex"
-              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[#1E56E3]" />
-            </a>
-          )}
         </div>
 
         {/* Navigation Links */}
@@ -431,15 +402,6 @@ export default function Sidebar({
             </div>
 
             <div className="flex items-center gap-0.5 shrink-0">
-              <a
-                href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={isSupplier ? 'Open Buyer Portal' : 'Open Seller Portal'}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[#1E56E3] hover:bg-blue-50 transition inline-flex"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" />
-              </a>
 
               <button
                 onClick={onSignOut}

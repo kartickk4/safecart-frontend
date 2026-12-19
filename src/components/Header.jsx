@@ -129,16 +129,6 @@ export default function Header({
 
           {/* Mobile Right Actions */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Portal Link (replaces inline role switcher) */}
-            <a
-              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 text-[10px] font-bold flex items-center gap-1 transition-colors btn-press whitespace-nowrap cursor-pointer shadow-2xs"
-              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
-            >
-              <span>{isSupplier ? 'Buyer Portal ↗' : 'Seller Portal ↗'}</span>
-            </a>
 
             {/* Quick New Shipment on Mobile */}
             {isSupplier && (
@@ -191,17 +181,6 @@ export default function Header({
           </div>
 
           <div className="flex items-center gap-2.5 flex-nowrap justify-end shrink-0">
-            {/* SEPARATED PORTAL LINK */}
-            <a
-              href={isSupplier ? 'https://buyer.securekaro.in' : 'https://securekaro.in'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 shadow-2xs transition-colors whitespace-nowrap"
-              title={isSupplier ? 'Open Buyer Order Portal (buyer.securekaro.in)' : 'Open Seller Portal (securekaro.in)'}
-            >
-              {isSupplier ? <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" /> : <Truck className="w-3.5 h-3.5 text-[#1E56E3]" />}
-              <span>{isSupplier ? 'Buyer Portal ↗' : 'Seller Portal ↗'}</span>
-            </a>
 
             <button
               onClick={onRefresh}
