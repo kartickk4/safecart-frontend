@@ -675,17 +675,22 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       {renderProtectionBadge(item.status)}
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="flex flex-col items-start gap-1">
-                        {renderDeliveryBadge(item.status)}
-                        {hasActiveNdr(item) && (
-                          <span
-                            className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap"
-                            title={item.ndrReason || 'Delivery exception'}
-                          >
-                            {getNdrShortLabel(item)}
-                          </span>
-                        )}
-                      </div>
+                      {hasActiveNdr(item) && !['Delivered', 'Released', 'Cancelled', 'Refunded', 'Returned & Refunded'].includes(item.status) ? (
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+                            item.ndrStatus === 'RTO_Initiated'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : item.ndrStatus === 'Buyer_Rescheduled'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                          title={item.ndrReason || 'Delivery exception'}
+                        >
+                          {getNdrShortLabel(item)}
+                        </span>
+                      ) : (
+                        renderDeliveryBadge(item.status)
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-2">
