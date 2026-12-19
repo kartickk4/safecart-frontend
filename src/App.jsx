@@ -913,6 +913,12 @@ export default function App() {
     return searchParams.get('qr') || null;
   };
 
+  const isBuyerPortal = typeof window !== 'undefined' && (
+    window.location.hostname.toLowerCase() === 'buyer.securekaro.in' ||
+    window.location.hostname.toLowerCase().startsWith('buyer.') ||
+    new URLSearchParams(window.location.search).get('portal') === 'buyer'
+  );
+
   const photoReviewParams = getPhotoReviewParams();
   const publicPayShipmentId = getPayShipmentId();
   const publicTrackParams = getPublicTrackParams();
@@ -988,6 +994,21 @@ export default function App() {
           } catch (_) { }
         }}
       />
+    );
+  }
+
+  // Dedicated Buyer Portal (buyer.securekaro.in): zero-login tracking, NDR resolution, QR confirm & support
+  if (isBuyerPortal) {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <PublicTrackingView
+          initialTrackingId={publicTrackParams?.trackingId || ''}
+          initialPhone={publicTrackParams?.phone || ''}
+          onBackToAuth={() => {
+            window.location.href = 'https://securekaro.in';
+          }}
+        />
+      </Suspense>
     );
   }
 
