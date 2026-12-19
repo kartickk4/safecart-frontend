@@ -346,16 +346,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </button>
           )}
 
-          {/* Mobile-only New Shipment + Fixed Bulk Label Buttons for Merchants/Suppliers */}
-          {isMerchant && openNewShipmentModal && (
-            <button
-              onClick={openNewShipmentModal}
-              className="sm:hidden px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-1.5 w-fit active:scale-95"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" />
-              <span>New Shipment</span>
-            </button>
-          )}
+          {/* Fixed Bulk Label Buttons for Merchants/Suppliers */}
           {isMerchant && (
             <div className="inline-flex items-center gap-1.5 flex-wrap">
               <button
@@ -801,9 +792,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             className="fixed bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
           >
             <div className="px-3 py-1.5 border-b border-slate-100 space-y-1">
-              <span className={`inline-flex px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${
-                suggestRto ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              }`}>
+              <span className={`inline-flex px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase tracking-wider ${suggestRto ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}>
                 {activeNdrItem.ndrStatus === 'RTO_Initiated'
                   ? 'RTO Requested'
                   : activeNdrItem.ndrStatus === 'Buyer_Rescheduled'
