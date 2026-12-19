@@ -75,7 +75,8 @@ export const NAV_AVAILABLE_OPTIONS = [
     icon: Wallet,
     desc: 'Balance, payouts & passbook',
     color: 'text-emerald-600',
-    bg: 'bg-emerald-50'
+    bg: 'bg-emerald-50',
+    supplierOnly: true
   },
   {
     id: 'profile',
@@ -184,8 +185,8 @@ export default function BottomNavEditSheet({
   useModalBackButton(isOpen, onClose, 'bottom_nav_sheet');
   const sanitizeBuyerSlots = (slots) => {
     if (!isSupplier && Array.isArray(slots)) {
-      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard', 'refer']);
-      const validDefaults = ['shipments-list', 'track', 'wallet', 'profile'];
+      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard', 'refer', 'wallet']);
+      const validDefaults = ['shipments-list', 'track', 'notifications', 'profile'];
       return slots.map((s, idx) => supplierOnlyTabs.has(s) ? validDefaults[idx] : s);
     }
     return slots;

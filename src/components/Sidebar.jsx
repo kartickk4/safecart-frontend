@@ -173,23 +173,23 @@ export default function Sidebar({
         }] : [])
       ]
     },
-    {
+    ...(isSupplier ? [{
       section: 'Wallet & rewards',
       items: [
         {
           id: 'wallet',
-          label: isSupplier ? 'Wallet & Payouts' : 'Order Wallet',
+          label: 'Wallet & Payouts',
           icon: Wallet,
           iconColor: 'text-emerald-600',
           iconBg: 'bg-emerald-50 text-emerald-600',
           activeClass: 'bg-emerald-50/90 text-emerald-700 font-bold border-emerald-200/80',
-          customBadge: isSupplier && (Number(user?.walletBalance) || 0) < 0 ? (
+          customBadge: (Number(user?.walletBalance) || 0) < 0 ? (
             <span className="bg-rose-50 text-rose-700 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-rose-200">
               Due -₹{Math.abs(Number(user?.walletBalance)).toFixed(0)}
             </span>
           ) : null
         },
-        ...(isSupplier ? [{
+        {
           id: 'refer',
           label: 'Refer & Earn',
           icon: Gift,
@@ -201,9 +201,9 @@ export default function Sidebar({
               ₹30 bonus
             </span>
           )
-        }] : [])
+        }
       ]
-    },
+    }] : []),
     {
       section: 'Account & settings',
       items: [

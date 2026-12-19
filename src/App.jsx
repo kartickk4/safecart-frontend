@@ -1393,8 +1393,8 @@ export default function App() {
 
 
 
-                  {/* VIEW 7: WALLET & PAYOUTS */}
-                  {currentTab === 'wallet' && (
+                  {/* VIEW 7: WALLET & PAYOUTS (Seller-only: closed shipping wallet) */}
+                  {currentTab === 'wallet' && isSupplier && (
                     <WalletModal
                       key={`${user?._id || 'user'}_${isSupplier ? 'Supplier' : 'Receiver'}`}
                       user={user}

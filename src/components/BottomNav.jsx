@@ -25,18 +25,18 @@ export default function BottomNav({
 }) {
   const defaultSlots = isSupplier
     ? ['dashboard', 'ai-agent', 'wallet', 'profile']
-    : ['shipments-list', 'track', 'wallet', 'profile'];
+    : ['shipments-list', 'track', 'notifications', 'profile'];
 
   const storageKey = `securekaro_bottom_nav_slots_${user?._id || 'guest'}_${isSupplier ? 'supplier' : 'receiver'}`;
 
   // Read saved slots from localStorage or fallback to defaults
   const sanitizeBuyerSlots = (rawSlots, isSupp) => {
     if (!Array.isArray(rawSlots) || rawSlots.length !== 4) {
-      return isSupp ? ['dashboard', 'ai-agent', 'wallet', 'profile'] : ['shipments-list', 'track', 'wallet', 'profile'];
+      return isSupp ? ['dashboard', 'ai-agent', 'wallet', 'profile'] : ['shipments-list', 'track', 'notifications', 'profile'];
     }
     if (!isSupp) {
-      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard']);
-      const validDefaults = ['shipments-list', 'track', 'wallet', 'profile'];
+      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard', 'wallet', 'refer']);
+      const validDefaults = ['shipments-list', 'track', 'notifications', 'profile'];
       return rawSlots.map((s, idx) => supplierOnlyTabs.has(s) ? validDefaults[idx] : s);
     }
     return rawSlots;

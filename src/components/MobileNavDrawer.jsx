@@ -90,15 +90,13 @@ export default function MobileNavDrawer({
         ])
       ]
     },
-    {
+    ...(isSupplier ? [{
       title: 'Finance & Wallet',
       items: [
-        { id: 'wallet', label: isSupplier ? 'Wallet & Payouts' : 'Order Wallet', icon: Wallet },
-        ...(isSupplier ? [
-          { id: 'refer', label: 'Refer & Earn (₹30 Free)', icon: Gift, color: 'text-amber-500' }
-        ] : [])
+        { id: 'wallet', label: 'Wallet & Payouts', icon: Wallet },
+        { id: 'refer', label: 'Refer & Earn (₹30 Free)', icon: Gift, color: 'text-amber-500' }
       ]
-    },
+    }] : []),
     {
       title: 'Account & Support',
       items: [
