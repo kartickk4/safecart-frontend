@@ -189,7 +189,7 @@ export default function Sidebar({
             </span>
           ) : null
         },
-        {
+        ...(isSupplier ? [{
           id: 'refer',
           label: 'Refer & Earn',
           icon: Gift,
@@ -201,7 +201,7 @@ export default function Sidebar({
               ₹30 bonus
             </span>
           )
-        }
+        }] : [])
       ]
     },
     {

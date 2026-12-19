@@ -126,7 +126,8 @@ export const NAV_AVAILABLE_OPTIONS = [
     icon: Gift,
     desc: 'Ambassador earnings & bonus',
     color: 'text-indigo-600',
-    bg: 'bg-indigo-50'
+    bg: 'bg-indigo-50',
+    supplierOnly: true
   },
   {
     id: 'support',
@@ -183,7 +184,7 @@ export default function BottomNavEditSheet({
   useModalBackButton(isOpen, onClose, 'bottom_nav_sheet');
   const sanitizeBuyerSlots = (slots) => {
     if (!isSupplier && Array.isArray(slots)) {
-      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard']);
+      const supplierOnlyTabs = new Set(['ai-agent', 'return-orders', 'create-shipment', 'dashboard', 'refer']);
       const validDefaults = ['shipments-list', 'track', 'wallet', 'profile'];
       return slots.map((s, idx) => supplierOnlyTabs.has(s) ? validDefaults[idx] : s);
     }

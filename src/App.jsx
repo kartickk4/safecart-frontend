@@ -1402,8 +1402,8 @@ export default function App() {
                     />
                   )}
 
-                  {/* VIEW: REFER & EARN AMBASSADOR HUB */}
-                  {currentTab === 'refer' && (
+                  {/* VIEW: REFER & EARN AMBASSADOR HUB (Seller-only: closed wallet shipping credit) */}
+                  {currentTab === 'refer' && isSupplier && (
                     <ReferralView
                       user={user}
                       isSupplier={isSupplier}

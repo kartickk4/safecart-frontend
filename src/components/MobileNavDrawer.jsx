@@ -94,7 +94,9 @@ export default function MobileNavDrawer({
       title: 'Finance & Wallet',
       items: [
         { id: 'wallet', label: isSupplier ? 'Wallet & Payouts' : 'Order Wallet', icon: Wallet },
-        { id: 'refer', label: 'Refer & Earn (₹30 Free)', icon: Gift, color: 'text-amber-500' }
+        ...(isSupplier ? [
+          { id: 'refer', label: 'Refer & Earn (₹30 Free)', icon: Gift, color: 'text-amber-500' }
+        ] : [])
       ]
     },
     {
