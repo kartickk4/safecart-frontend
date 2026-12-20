@@ -3,8 +3,8 @@ import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, GoogleAuthProvider, 
 
 const resolvedAuthDomain =
   typeof window !== 'undefined' &&
-  (window.location.hostname === 'buyer.securekaro.in' || window.location.hostname.startsWith('buyer.'))
-    ? window.location.hostname
+  window.location.hostname.toLowerCase() === 'buyer.securekaro.in'
+    ? window.location.hostname.toLowerCase()
     : (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "");
 
 const firebaseConfig = {

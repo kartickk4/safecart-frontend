@@ -365,8 +365,7 @@ export default function App() {
 
   const isBuyerPortal = typeof window !== 'undefined' && (
     window.location.hostname.toLowerCase() === 'buyer.securekaro.in' ||
-    window.location.hostname.toLowerCase().startsWith('buyer.') ||
-    new URLSearchParams(window.location.search).get('portal') === 'buyer'
+    (import.meta.env.DEV && new URLSearchParams(window.location.search).get('portal') === 'buyer')
   );
   const [showBuyerAuth, setShowBuyerAuth] = useState(false);
 
@@ -404,7 +403,7 @@ export default function App() {
   }, [userId, userActiveRole, currentTab]);
 
   useEffect(() => {
-    if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent')) {
+    if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer')) {
       setCurrentTab('shipments-list');
     }
   }, [user, currentTab, isSupplier]);
@@ -551,18 +550,18 @@ export default function App() {
         return;
       }
 
-      const savedRole = localStorage.getItem('securekaro_active_role');
-      if (savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
-        loadedUser.activeRole = savedRole;
-        loadedUser.role = savedRole;
-      }
-      setUser(loadedUser);
-      setServerVerifiedAdmin(Boolean(
+      const isAdminFromServer = Boolean(
         loadedUser?.role === 'Admin' ||
         loadedUser?.role === 'super_admin' ||
         loadedUser?.isAdmin === true ||
         loadedUser?.adminRole
-      ));
+      );
+      const savedRole = localStorage.getItem('securekaro_active_role');
+      if (savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
+        loadedUser.activeRole = savedRole;
+      }
+      setUser(loadedUser);
+      setServerVerifiedAdmin(isAdminFromServer);
       localStorage.setItem('securekaro_user', JSON.stringify(loadedUser));
       prefetchWalletInBackground(loadedUser);
     } catch (err) {
@@ -614,7 +613,6 @@ export default function App() {
         const syncedUser = { ...res.data };
         if (savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
           syncedUser.activeRole = savedRole;
-          syncedUser.role = savedRole;
         }
         setUser(syncedUser);
         localStorage.setItem('securekaro_user', JSON.stringify(syncedUser));
@@ -875,13 +873,21 @@ export default function App() {
   };
 
 
+  const safeDecode = (val) => {
+    try {
+      return decodeURIComponent(val);
+    } catch {
+      return '';
+    }
+  };
+
   // Check if visitor is accessing a public payment link (/pay/:id or ?pay=:id)
   const getPayShipmentId = () => {
     if (typeof window === 'undefined') return null;
     const path = window.location.pathname;
     if (path.startsWith('/pay/')) {
       const parts = path.split('/pay/')[1];
-      return parts ? decodeURIComponent(parts.split('/')[0]) : null;
+      return parts ? safeDecode(parts.split('/')[0]) || null : null;
     }
     const searchParams = new URLSearchParams(window.location.search);
     return searchParams.get('pay');
@@ -892,7 +898,10 @@ export default function App() {
     if (typeof window === 'undefined') return null;
     const path = window.location.pathname;
     const match = path.match(/^\/photo-review\/([^/]+)\/(accept|skip)/);
-    if (match) return { shipmentId: decodeURIComponent(match[1]), action: match[2] };
+    if (match) {
+      const shipmentId = safeDecode(match[1]);
+      return shipmentId ? { shipmentId, action: match[2] } : null;
+    }
     return null;
   };
 
@@ -906,7 +915,7 @@ export default function App() {
     if (path === '/tracking' || path === '/track' || path.startsWith('/track/')) {
       const parts = path.startsWith('/track/') ? path.split('/track/')[1] : '';
       const trackingId = parts
-        ? decodeURIComponent(parts.split('/')[0])
+        ? safeDecode(parts.split('/')[0])
         : (searchParams.get('awb') || searchParams.get('id') || searchParams.get('track') || '');
       return { isTracking: true, trackingId, phone, ndr: searchParams.get('ndr') === 'true' };
     }
@@ -928,7 +937,7 @@ export default function App() {
     if (typeof window === 'undefined') return null;
     const path = window.location.pathname;
     const match = path.match(/^\/qr-confirm\/([^/]+)/);
-    if (match && match[1]) return decodeURIComponent(match[1]);
+    if (match && match[1]) return safeDecode(match[1]) || null;
     // Also support ?qr=token query param (fallback for SMS links)
     const searchParams = new URLSearchParams(window.location.search);
     return searchParams.get('qr') || null;
@@ -1073,8 +1082,8 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setCurrentTab('roi-calculator')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${currentTab === 'roi-calculator' ? 'bg-blue-50 text-[#1E56E3]' : 'text-slate-600 hover:text-slate-900'
+              onClick={() => setCurrentTab('rate-calculator')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${currentTab === 'rate-calculator' ? 'bg-blue-50 text-[#1E56E3]' : 'text-slate-600 hover:text-slate-900'
                 }`}
             >
               Rate Calculator

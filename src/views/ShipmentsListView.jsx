@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, Eye, ChevronLeft, ChevronRight, ChevronDown, Plus, Camera, RotateCcw, Printer, FileText } from 'lucide-react';
 import { shipmentAPI, downloadShippingLabel } from '../services/api';
@@ -19,6 +19,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   const [ndrNotice, setNdrNotice] = useState('');
   const [openNdrMenuId, setOpenNdrMenuId] = useState(null);
   const [ndrMenuPos, setNdrMenuPos] = useState(null);
+  const ndrMenuRef = useRef(null);
 
   const toggleNdrMenu = (e, shipmentId) => {
     e.stopPropagation();
@@ -41,7 +42,8 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
 
   useEffect(() => {
     if (!openNdrMenuId) return;
-    const closeMenu = () => {
+    const closeMenu = (ev) => {
+      if (ev?.type === 'click' && ndrMenuRef.current?.contains(ev.target)) return;
       setOpenNdrMenuId(null);
       setNdrMenuPos(null);
     };
@@ -67,6 +69,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
 
   const handleSellerNdrAction = async (shipmentId, mode) => {
     setOpenNdrMenuId(null);
+    setNdrMenuPos(null);
     setNdrBusyId(`${shipmentId}:${mode}`);
     setNdrNotice('');
     try {
@@ -699,7 +702,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                             <span>Scan QR</span>
                           </button>
                         )}
-                        {isMerchant && hasActiveNdr(item) && (
+                        {isMerchant && hasActiveNdr(item) && !['Delivered', 'Released', 'Cancelled', 'Refunded', 'Returned & Refunded'].includes(item.status) && (
                           <button
                             type="button"
                             onClick={(e) => toggleNdrMenu(e, item.shipmentId)}
@@ -787,6 +790,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
           ndrReasonLower.includes('fake');
         return createPortal(
           <div
+            ref={ndrMenuRef}
             onClick={(e) => e.stopPropagation()}
             style={{ top: `${ndrMenuPos.top}px`, left: `${ndrMenuPos.left}px`, width: '208px' }}
             className="fixed bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-[9999] flex flex-col text-left whitespace-normal"
