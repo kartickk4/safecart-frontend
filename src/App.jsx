@@ -659,7 +659,7 @@ export default function App() {
         }
       }
     } catch (_) { }
-    const savedRole = 'Supplier';
+    const savedRole = isBuyerPortal ? 'Receiver' : 'Supplier';
     userData.activeRole = savedRole;
     localStorage.setItem('securekaro_active_role', savedRole);
     setUser(userData);
@@ -674,8 +674,8 @@ export default function App() {
     setIsNewUser(!!newUserFlag);
     setShowWelcomeModal(true);
 
-    // Navigate directly to Seller Hub (Dashboard) on successful login
-    const destinationTab = 'dashboard';
+    // Navigate directly to Buyer Orders (on buyer.securekaro.in) or Seller Dashboard (on securekaro.in)
+    const destinationTab = isBuyerPortal ? 'shipments-list' : 'dashboard';
     localStorage.setItem('securekaro_last_tab', destinationTab);
     setCurrentTab(destinationTab, { replace: true });
 
