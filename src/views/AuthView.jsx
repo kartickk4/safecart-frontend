@@ -1015,26 +1015,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           </div>
 
           {/* Top Pill Tab Switcher */}
-          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-            {typeof window !== 'undefined' && window.location.hostname.toLowerCase() !== 'buyer.securekaro.in' ? (
-              <div className="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border border-emerald-200/90 shadow-xs ring-1 ring-emerald-500/10 self-start sm:self-auto">
-                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                  <Truck className="w-4 h-4" />
-                </span>
-                <div className="leading-tight">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700/80">
-                    Shipping Starts At
-                  </span>
-                  <div className="flex items-baseline gap-1 whitespace-nowrap">
-                    <span className="text-lg font-black tracking-tight text-slate-900">₹31</span>
-                    <span className="text-[11px] font-semibold text-slate-500">/ 500g</span>
-                    <span className="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded-md">
-                      ₹0 fee
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : <div />}
+          <div className="flex justify-end">
             <div className="bg-slate-100 p-1 rounded-xl inline-flex gap-1 text-sm font-medium text-slate-600 w-full sm:w-auto">
               <button
                 type="button"
