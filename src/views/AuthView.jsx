@@ -1015,7 +1015,13 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           </div>
 
           {/* Top Pill Tab Switcher */}
-          <div className="flex justify-end">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            {typeof window !== 'undefined' && window.location.hostname.toLowerCase() !== 'buyer.securekaro.in' ? (
+              <div className="inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold whitespace-nowrap self-start sm:self-auto">
+                <Truck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Shipping from <strong className="font-black">₹31</strong> / 500g</span>
+              </div>
+            ) : <div />}
             <div className="bg-slate-100 p-1 rounded-xl inline-flex gap-1 text-sm font-medium text-slate-600 w-full sm:w-auto">
               <button
                 type="button"
