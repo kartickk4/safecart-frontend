@@ -314,7 +314,7 @@ export default function LegalComplianceView({ initialTab = 'terms', onTabChange 
               <p className="text-xs text-slate-500 font-medium">Access real-time courier shipping rates, automated AWB generation, and door-to-door courier dispatch across 29,000+ Indian pincodes.</p>
               <div className="pt-2 border-t border-slate-200 flex items-baseline justify-between">
                 <span className="text-xs text-slate-500 font-bold uppercase">Courier Tariff</span>
-                <span className="text-base font-black text-slate-900">From ₹45.00 INR / 500g</span>
+                <span className="text-base font-black text-slate-900">From ₹31.00 INR / 500g</span>
               </div>
             </div>
 
