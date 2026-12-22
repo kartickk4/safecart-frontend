@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare } from 'lucide-react';
+import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare, Menu } from 'lucide-react';
 import { authAPI, profileAPI, clearApiCache } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
 import FanDeckOtpInput from '../components/FanDeckOtpInput';
@@ -45,6 +45,36 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showLegalModal, setShowLegalModal] = useState(null); // null | 'contact' | 'terms' | 'refunds' | 'services'
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeNav, setActiveNav] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      setIsScrolled(y > 20);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+
+      const sections = ['rate-calculator', 'pricing', 'how-it-works'];
+      let current = '';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160 && rect.bottom >= 160) {
+            current = id;
+            break;
+          }
+        }
+      }
+      setActiveNav(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Form states
   const [email, setEmail] = useState('');
@@ -842,47 +872,90 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
   return (
     <div className="w-full sk-hero-mesh min-h-screen">
-      {/* Unified Floating Glass Top Navigation */}
-      <header className="sticky top-0 z-40 w-full px-3 sm:px-6 pt-3 pointer-events-none">
-        <nav className="pointer-events-auto max-w-6xl mx-auto bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_-14px_rgba(15,31,75,0.18)] rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      {/* Full-Width Architectural Top Navigation Bar */}
+      <header
+        className={`sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow] duration-250 ease-out border-b ${
+          isScrolled
+            ? 'bg-white/92 backdrop-blur-xl border-slate-200/85 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.22)]'
+            : 'bg-[#F4F7FC]/75 backdrop-blur-md border-slate-200/40'
+        }`}
+      >
+        <nav
+          aria-label="Primary navigation"
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 transition-[padding] duration-250 ease-out ${
+            isScrolled ? 'py-2.5' : 'py-3.5'
+          }`}
+        >
+          {/* Left: Crisp Brand Lockup */}
           <a
             href="/"
-            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className="flex items-center gap-2.5 min-w-0 shrink-0"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileNavOpen(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-2.5 min-w-0 justify-self-start group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 rounded-xl"
           >
             <img
               src="/logo.jpg"
               alt="SecureKaro Logistics"
-              className="w-8 h-8 rounded-xl object-cover border border-slate-200/80 bg-white shadow-xs"
+              className="w-9 h-9 rounded-xl object-cover border border-slate-200/90 bg-white shadow-xs transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-black text-slate-900 text-sm sm:text-[15px] tracking-tight truncate">
-              SecureKaro Logistics
-            </span>
+            <div className="leading-none min-w-0">
+              <div className="font-black text-slate-900 text-[15px] tracking-tight truncate">
+                SecureKaro
+              </div>
+              <div className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#1E56E3] mt-0.5">
+                Logistics
+              </div>
+            </div>
           </a>
 
-          <div className="hidden md:flex items-center gap-5 text-xs font-bold text-slate-600">
-            <a href="#rate-calculator" className="hover:text-[#1E56E3] transition">Live Rates</a>
-            <a href="#pricing" className="hover:text-[#1E56E3] transition">Pricing</a>
-            <a href="#how-it-works" className="hover:text-[#1E56E3] transition">How It Works</a>
+          {/* Center: Mathematically Centered Pill Navigation Dock */}
+          <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-900/[0.045] border border-slate-200/70">
+            {[
+              { id: 'rate-calculator', label: 'Live Rates', href: '#rate-calculator' },
+              { id: 'pricing', label: 'Pricing', href: '#pricing' },
+              { id: 'how-it-works', label: 'How It Works', href: '#how-it-works' }
+            ].map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setActiveNav(item.id)}
+                  className={`press-spring px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 ${
+                    isActive
+                      ? 'bg-white text-[#1E56E3] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/65'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
             <button
               type="button"
               onClick={onOpenPublicTrack}
-              className="hover:text-[#1E56E3] transition cursor-pointer"
+              className="press-spring inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap text-slate-700 hover:text-[#1E56E3] hover:bg-white/80 transition-[background-color,color] duration-200 cursor-pointer"
             >
-              Track Order
+              <Truck className="w-3.5 h-3.5 text-[#1E56E3]" />
+              <span>Track Order</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right: Balanced Action Cluster */}
+          <div className="flex items-center gap-2 justify-self-end shrink-0">
             <button
               type="button"
               onClick={() => {
                 setIsSignUp(false);
                 setError('');
+                setMobileNavOpen(false);
                 onModeChange?.('login');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="press-spring hidden sm:inline-flex px-4 py-2 rounded-full text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-900/[0.05] transition-colors duration-150 cursor-pointer"
             >
               Log in
             </button>
@@ -891,16 +964,92 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               onClick={() => {
                 setIsSignUp(true);
                 setError('');
+                setMobileNavOpen(false);
                 onModeChange?.('register');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-sm cursor-pointer"
+              className="sk-cta-sheen btn-press inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-[#1E56E3] to-[#1240B8] hover:from-[#1848C4] hover:to-[#0F359A] text-white text-xs font-extrabold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
             >
               <span>Start Free</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileNavOpen}
+              className="press-spring lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:text-[#1E56E3] shadow-2xs cursor-pointer transition-colors"
+            >
+              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </nav>
+
+        {/* Smooth GPU Mobile Navigation Drawer */}
+        <div className="sk-accordion lg:hidden" data-open={mobileNavOpen ? 'true' : 'false'}>
+          <div className="sk-accordion-inner">
+            <div className="px-4 pb-4 pt-2 border-t border-slate-200/60 bg-white/95 backdrop-blur-xl space-y-1.5">
+              {[
+                { id: 'rate-calculator', label: 'Live Rates', href: '#rate-calculator' },
+                { id: 'pricing', label: 'Pricing', href: '#pricing' },
+                { id: 'how-it-works', label: 'How It Works', href: '#how-it-works' }
+              ].map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveNav(item.id);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`block px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                    activeNav === item.id
+                      ? 'bg-blue-50 text-[#1E56E3]'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  onOpenPublicTrack?.();
+                }}
+                className="w-full text-left flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Truck className="w-4 h-4 text-[#1E56E3]" />
+                <span>Track Order</span>
+              </button>
+              <div className="pt-2 flex items-center gap-2 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSignUp(false);
+                    setError('');
+                    setMobileNavOpen(false);
+                    onModeChange?.('login');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-800 hover:bg-slate-50 cursor-pointer"
+                >
+                  Log in
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* GPU Scroll-Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-transparent overflow-hidden"
+        >
+          <div
+            className="h-full origin-left bg-gradient-to-r from-[#1E56E3] via-[#0EA5E9] to-emerald-500 transition-transform duration-75 ease-out"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+          />
+        </div>
       </header>
 
       {/* Unified Seamless Hero Grid (Left Value Prop + Right Elevated Auth Card) */}
