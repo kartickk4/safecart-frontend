@@ -194,15 +194,20 @@ export default function RateCalculatorWidget({
           </p>
         </div>
 
-        {/* Forward Mode COD / Prepaid Toggle (Hidden for Reverse) */}
+        {/* Forward Mode COD / Prepaid Sliding Toggle (Hidden for Reverse) */}
         {!isReverseMode && (
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto border border-slate-200/60">
+          <div className="relative grid grid-cols-2 p-1 bg-slate-100 rounded-xl self-start sm:self-auto border border-slate-200/60 min-w-[152px]">
+            <span
+              aria-hidden="true"
+              className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-xs"
+              style={{ transform: paymentMode === 'cod' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
+            />
             <button
               type="button"
               onClick={() => { setPaymentMode('prepaid'); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 paymentMode === 'prepaid'
-                  ? 'bg-white text-[#1E56E3] shadow-xs'
+                  ? 'text-[#1E56E3]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -211,9 +216,9 @@ export default function RateCalculatorWidget({
             <button
               type="button"
               onClick={() => { setPaymentMode('cod'); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+              className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 paymentMode === 'cod'
-                  ? 'bg-white text-amber-700 shadow-xs'
+                  ? 'text-amber-700'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -223,18 +228,23 @@ export default function RateCalculatorWidget({
         )}
       </div>
 
-      {/* FREIGHT TYPE TOGGLE (FORWARD vs REVERSE FREIGHT) */}
+      {/* FREIGHT TYPE SLIDING TOGGLE (FORWARD vs REVERSE FREIGHT) */}
       <div className="pt-4 pb-1">
-        <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/70 gap-1">
+        <div className="relative grid grid-cols-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/70">
+          <span
+            aria-hidden="true"
+            className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm"
+            style={{ transform: isReverseMode ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
+          />
           <button
             type="button"
             onClick={() => {
               setFreightType('forward');
               handleCalculateRates(null, 'forward');
             }}
-            className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`relative z-10 py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
               !isReverseMode
-                ? 'bg-white text-[#1E56E3] shadow-sm'
+                ? 'text-[#1E56E3]'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -247,9 +257,9 @@ export default function RateCalculatorWidget({
               setFreightType('reverse');
               handleCalculateRates(null, 'reverse');
             }}
-            className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`relative z-10 py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
               isReverseMode
-                ? 'bg-white text-indigo-700 shadow-sm'
+                ? 'text-indigo-700'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -297,7 +307,7 @@ export default function RateCalculatorWidget({
                     handleCalculateRates(null, freightType, pin, toPincode);
                   }
                 }}
-                placeholder={isReverseMode ? "e.g. 110001" : "e.g. 700049"}
+                placeholder={isReverseMode ? "e.g. 110001" : "e.g. 400001"}
                 className={`w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-50/80 focus:bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 transition ${
                   fromPincode && validatePincode(fromPincode).isValid
                     ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
@@ -354,7 +364,7 @@ export default function RateCalculatorWidget({
                     handleCalculateRates(null, freightType, fromPincode, pin);
                   }
                 }}
-                placeholder={isReverseMode ? "e.g. 700049" : "e.g. 110001"}
+                placeholder={isReverseMode ? "e.g. 400001" : "e.g. 110001"}
                 className={`w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-50/80 focus:bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 transition ${
                   toPincode && validatePincode(toPincode).isValid
                     ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
@@ -536,7 +546,7 @@ export default function RateCalculatorWidget({
           loading={loading}
           loadingText="Calculating Live Rates..."
           icon={<Calculator className="w-4 h-4" />}
-          className="w-full py-3.5 rounded-2xl text-sm font-extrabold"
+          className="sk-cta-sheen btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold"
         >
           {isReverseMode ? 'Check Reverse Pickup Rates' : 'Check Available Courier Rates'}
         </ButtonLoader>

@@ -973,7 +973,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
         {/* RIGHT ELEVATED AUTH CARD */}
         <div className="lg:col-span-5 flex items-center justify-center w-full">
-          <div className="sk-hero-enter sk-hero-delay-2 w-full max-w-md space-y-5 sm:space-y-6 bg-white rounded-3xl border border-slate-200/90 shadow-[0_22px_60px_-24px_rgba(15,31,75,0.2)] p-5 sm:p-8">
+          <div className="sk-hero-enter sk-hero-delay-2 sk-card-accent w-full max-w-md space-y-5 sm:space-y-6 bg-white rounded-3xl border border-slate-200/90 shadow-[0_22px_60px_-24px_rgba(15,31,75,0.22)] p-5 sm:p-8">
 
           {/* Mobile Hero Headline (compact above auth form) */}
           <div className="lg:hidden pb-3 border-b border-slate-100 space-y-2">
@@ -996,9 +996,14 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </a>
           </div>
 
-          {/* Top Pill Tab Switcher */}
+          {/* Top Sliding Segmented Tab Switcher */}
           <div className="flex justify-end">
-            <div className="bg-slate-100 p-1 rounded-xl inline-flex gap-1 text-sm font-medium text-slate-600 w-full sm:w-auto">
+            <div className="relative bg-slate-100 p-1 rounded-xl grid grid-cols-2 text-sm font-medium text-slate-600 w-full sm:w-64 border border-slate-200/60">
+              <span
+                aria-hidden="true"
+                className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm"
+                style={{ transform: isSignUp ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -1006,7 +1011,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                   setError('');
                   onModeChange?.('login');
                 }}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${!isSignUp ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
+                className={`relative z-10 px-4 py-2 rounded-lg transition-colors text-center text-xs font-bold cursor-pointer ${!isSignUp ? 'text-slate-900' : 'hover:text-slate-900'}`}
               >
                 Sign In
               </button>
@@ -1017,15 +1022,15 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                   setError('');
                   onModeChange?.('register');
                 }}
-                className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg transition-all text-center text-xs font-bold cursor-pointer ${isSignUp ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'}`}
+                className={`relative z-10 px-4 py-2 rounded-lg transition-colors text-center text-xs font-bold cursor-pointer ${isSignUp ? 'text-slate-900' : 'hover:text-slate-900'}`}
               >
                 Create Account
               </button>
             </div>
           </div>
 
-          {/* Heading */}
-          <div>
+          {/* Heading (cross-transitions cleanly on Sign In ↔ Create Account) */}
+          <div key={isSignUp ? 'heading-signup' : 'heading-login'} className="sk-panel-swap">
             <h2 className="text-2xl font-bold text-slate-900">
               {isSignUp ? 'Create your SecureKaro account' : 'Welcome back'}
             </h2>

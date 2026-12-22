@@ -122,7 +122,11 @@
   .oneui-stagger-4,
   .sk-reveal,
   .sk-hero-enter,
-  .sk-scale-bar {
+  .sk-scale-bar,
+  .sk-card-accent::before,
+  .sk-cta-sheen::after,
+  .sk-panel-swap,
+  .sk-seg-thumb {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
@@ -134,9 +138,69 @@
 .sk-hero-mesh {
   background-color: #F4F7FC;
   background-image:
-    radial-gradient(ellipse 70% 55% at 14% 12%, rgba(30, 86, 227, 0.11), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 88% 18%, rgba(16, 185, 129, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(30, 86, 227, 0.06), transparent 65%);
+    radial-gradient(ellipse 70% 55% at 14% 12%, rgba(30, 86, 227, 0.13), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 18%, rgba(16, 185, 129, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(30, 86, 227, 0.07), transparent 65%);
+}
+
+@keyframes skAccentSlide {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.sk-card-accent {
+  position: relative;
+  overflow: hidden;
+}
+.sk-card-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1E56E3, #0EA5E9, #10B981, #1E56E3);
+  background-size: 260% 100%;
+  animation: skAccentSlide 6s ease infinite;
+}
+
+.sk-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sk-cta-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 600ms var(--ease-oneui);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sk-cta-sheen:hover::after {
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+.sk-seg-thumb {
+  transition: transform 280ms var(--ease-spring);
+  will-change: transform;
+}
+
+@keyframes skPanelSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.sk-panel-swap {
+  animation: skPanelSwap 240ms var(--ease-oneui) both;
 }
 
 @keyframes skHeroEnter {
