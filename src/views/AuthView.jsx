@@ -1256,7 +1256,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </h2>
             <p className="text-slate-500 text-xs sm:text-[13px] mt-1">
               {isSignUp
-                ? 'Free seller account · Compare live courier rates from ₹31 / 500 gm.'
+                ? 'Start shipping with SecureKaro'
                 : 'Sign in to manage orders, live rates & WhatsApp NDR recovery.'}
             </p>
           </div>
