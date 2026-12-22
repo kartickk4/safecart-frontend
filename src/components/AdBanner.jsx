@@ -5,30 +5,30 @@ const PROMO_SLIDES = [
   {
     id: 'welcome-offer-50',
     sticker: '🎁',
-    stickerLabel: 'First 100 Users Only',
+    stickerLabel: 'January Offer',
     primaryTag: {
       icon: Sparkles,
-      label: '🎁 ₹50 Welcome Offer',
+      label: '🎁 ₹50 First Shipment Off',
       className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
       iconClassName: 'text-emerald-600',
     },
     secondaryTag: {
       icon: Timer,
-      label: 'First 100 Users Only',
+      label: 'Valid Jan 1 – Jan 31',
       className: 'bg-amber-50 text-amber-800 border-amber-200/80',
       iconClassName: 'text-amber-500',
     },
     headline: (
       <>
-        &ldquo;Get <span className="text-emerald-600">₹50 Welcome Bonus</span> on your{' '}
-        <span className="text-[#1E56E3]">First Shipment</span> — First 100 Users Only!&rdquo; 🎁⚡
+        &ldquo;Get <span className="text-emerald-600">₹50 Off</span> on your{' '}
+        <span className="text-[#1E56E3]">First Shipment</span> — January Special!&rdquo; 🎁⚡
       </>
     ),
     description:
-      'Limited launch offer exclusively for the first 100 SecureKaro users! Book your first shipment today and claim ₹50 Welcome Offer before slots fill up.',
-    ctaLabel: 'Claim ₹50 Welcome Offer',
+      'January offer for new SecureKaro sellers! Book your first forward shipment in January and get a flat ₹50 discount.',
+    ctaLabel: 'Claim ₹50 Off',
     imageSrc: '/promo-cashback-art.jpg',
-    imageAlt: 'SecureKaro ₹50 Welcome Offer for First 100 Users',
+    imageAlt: 'SecureKaro ₹50 Off First Shipment January Offer',
   },
   {
     id: 'express-booking',
@@ -337,10 +337,7 @@ export default function AdBanner({ onBookNow, onNavigateTrack, user }) {
   const slide = slides[safeIndex];
   const PrimaryIcon = slide.primaryTag.icon;
   const SecondaryIcon = slide.secondaryTag.icon;
-  const secondaryLabel =
-    slide.id === 'welcome-offer-50' && welcomeOffer?.remainingSlots !== undefined
-      ? `First ${welcomeOffer.maxUsers || 100} Users · ${welcomeOffer.remainingSlots} Spots Left`
-      : slide.secondaryTag.label;
+  const secondaryLabel = slide.secondaryTag.label;
   const slideAnimClass = direction === 'prev' ? 'ad-banner-enter-prev' : 'ad-banner-enter-next';
 
   return (
