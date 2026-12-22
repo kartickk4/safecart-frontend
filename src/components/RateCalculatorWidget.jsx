@@ -20,6 +20,57 @@ const POPULAR_DESTINATIONS = [
 
 const WEIGHT_PRESETS = [0.5, 1.0, 2.0, 3.0, 5.0];
 
+// In-memory cache for India Post pincode -> District, State lookups
+const pincodeLocationCache = new Map();
+
+function usePincodeLocation(pin, isValidFormat) {
+  const [state, setState] = useState({ status: 'idle', label: '' });
+
+  useEffect(() => {
+    const clean = (pin || '').trim();
+    if (!isValidFormat || clean.length !== 6) {
+      setState({ status: 'idle', label: '' });
+      return;
+    }
+
+    if (pincodeLocationCache.has(clean)) {
+      setState(pincodeLocationCache.get(clean));
+      return;
+    }
+
+    const controller = new AbortController();
+    setState({ status: 'loading', label: '' });
+
+    fetch(`https://api.postalpincode.in/pincode/${clean}`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => {
+        const entry = Array.isArray(data) ? data[0] : null;
+        const office = entry?.Status === 'Success' && Array.isArray(entry.PostOffice) ? entry.PostOffice[0] : null;
+        if (office) {
+          const district = (office.District || office.Name || '').trim();
+          const region = (office.State || '').trim();
+          const label = [district, region].filter(Boolean).join(', ');
+          const result = { status: 'found', label };
+          pincodeLocationCache.set(clean, result);
+          setState(result);
+        } else {
+          const result = { status: 'not_found', label: 'Pincode not found' };
+          pincodeLocationCache.set(clean, result);
+          setState(result);
+        }
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setState({ status: 'idle', label: '' });
+        }
+      });
+
+    return () => controller.abort();
+  }, [pin, isValidFormat]);
+
+  return state;
+}
+
 const getQuoteFinalRate = (q) => {
   if (!q) return 0;
   const rate = Number(q.exactRate ?? q.price ?? q.totalRate ?? q.totalCodRate ?? q.freightCharge ?? 0);
@@ -81,6 +132,8 @@ export default function RateCalculatorWidget({
   const maxBarWeight = Math.max(deadWeightNum, volumetricWeight, 0.5);
   const fromValid = Boolean(fromPincode && validatePincode(fromPincode).isValid);
   const toValid = Boolean(toPincode && validatePincode(toPincode).isValid);
+  const fromLoc = usePincodeLocation(fromPincode, fromValid);
+  const toLoc = usePincodeLocation(toPincode, toValid);
   const routeReady = fromValid && toValid;
 
   const handleCalculateRates = async (e, forcedFreightType = null, forcedFromPin = null, forcedToPin = null) => {
@@ -298,7 +351,7 @@ export default function RateCalculatorWidget({
         <form onSubmit={handleCalculateRates} className="pt-5 space-y-5">
           {/* CONNECTED ROUTE CONSOLE (PICKUP ⇄ DELIVERY) */}
           <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F4F7FC] border border-slate-200/75 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 sm:gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 sm:gap-3 items-start">
               {/* Pickup Pincode */}
               <div className="min-w-0">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
@@ -324,7 +377,9 @@ export default function RateCalculatorWidget({
                     }}
                     placeholder={isReverseMode ? '110001' : '400001'}
                     className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
-                      fromValid
+                      fromLoc.status === 'not_found'
+                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                        : fromValid
                         ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
                         : fromPincode && fromPincode.length === 6 && !fromValid
                         ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
@@ -333,20 +388,37 @@ export default function RateCalculatorWidget({
                   />
                   {fromPincode && (
                     <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                      fromValid ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                      fromValid && fromLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
                     }`}>
-                      {fromValid ? (
+                      {fromValid && fromLoc.status !== 'not_found' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : fromLoc.status === 'not_found' ? (
+                        <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
                       ) : (
                         `${fromPincode.length}/6`
                       )}
                     </span>
                   )}
                 </div>
+                {fromLoc.status === 'loading' && (
+                  <p className="mt-1.5 text-[11px] font-medium text-slate-400">Checking location...</p>
+                )}
+                {fromLoc.status === 'found' && (
+                  <p className="sk-field-in mt-1.5 flex items-start gap-1 text-[11px] font-semibold text-emerald-700 leading-snug">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{fromLoc.label}</span>
+                  </p>
+                )}
+                {fromLoc.status === 'not_found' && (
+                  <p className="sk-field-in mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{fromLoc.label}</span>
+                  </p>
+                )}
               </div>
 
               {/* Animated Route Connector + Swap Button */}
-              <div className="flex sm:flex-col items-center justify-center sm:pb-1 gap-2">
+              <div className="flex sm:flex-col items-center justify-center sm:pt-7 gap-2">
                 <div className="hidden sm:block w-14 h-[2px] rounded-full overflow-hidden bg-slate-200">
                   {routeReady && <div className="w-full h-full sk-route-dash-flow" />}
                 </div>
@@ -395,7 +467,9 @@ export default function RateCalculatorWidget({
                     }}
                     placeholder={isReverseMode ? '400001' : '110001'}
                     className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
-                      toValid
+                      toLoc.status === 'not_found'
+                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                        : toValid
                         ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
                         : toPincode && toPincode.length === 6 && !toValid
                         ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
@@ -404,16 +478,33 @@ export default function RateCalculatorWidget({
                   />
                   {toPincode && (
                     <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                      toValid ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                      toValid && toLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
                     }`}>
-                      {toValid ? (
+                      {toValid && toLoc.status !== 'not_found' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : toLoc.status === 'not_found' ? (
+                        <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
                       ) : (
                         `${toPincode.length}/6`
                       )}
                     </span>
                   )}
                 </div>
+                {toLoc.status === 'loading' && (
+                  <p className="mt-1.5 text-[11px] font-medium text-slate-400">Checking location...</p>
+                )}
+                {toLoc.status === 'found' && (
+                  <p className="sk-field-in mt-1.5 flex items-start gap-1 text-[11px] font-semibold text-emerald-700 leading-snug">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>{toLoc.label}</span>
+                  </p>
+                )}
+                {toLoc.status === 'not_found' && (
+                  <p className="sk-field-in mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-rose-600">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{toLoc.label}</span>
+                  </p>
+                )}
               </div>
             </div>
 
