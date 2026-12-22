@@ -1265,6 +1265,7 @@ export default function App() {
                       user={user}
                       onBookNow={() => setCurrentTab('create-shipment')}
                       onNavigateTrack={() => setCurrentTab('track')}
+                      onOpenOffers={() => setCurrentTab('offers')}
                     />
                   </div>
                 )}

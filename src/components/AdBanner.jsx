@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, RefreshCw, Info, X, CheckCircle2, Truck, ChevronLeft, ChevronRight, MousePointerClick } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, RefreshCw, Info, X, CheckCircle2, Truck, ChevronLeft, ChevronRight, MousePointerClick, Tag } from 'lucide-react';
 
 const PROMO_SLIDES = [
   {
@@ -27,6 +27,7 @@ const PROMO_SLIDES = [
     description:
       'January offer for new SecureKaro sellers! Book your first forward shipment in January and get a flat ₹50 discount.',
     ctaLabel: 'Claim ₹50 Off',
+    hasOffersButton: true,
     imageSrc: '/promo-cashback-art.jpg',
     imageAlt: 'SecureKaro ₹50 Off First Shipment January Offer',
   },
@@ -113,6 +114,7 @@ const PROMO_SLIDES = [
     description:
       'Every eligible shipment booked through SecureKaro earns instant wallet cashback up to ₹10 — automatically credited with zero extra steps.',
     ctaLabel: 'Book & Earn Cashback',
+    hasOffersButton: true,
     imageSrc: '/promo-cashback-art.jpg',
     imageAlt: 'SecureKaro Courier Booking Cashback up to 10 Rupees',
   },
@@ -269,7 +271,7 @@ const RETURN_OPTIONS_OVERVIEW = [
 
 const LAST_BANNER_KEY = 'securekaro_last_ad_banner_index';
 
-export default function AdBanner({ onBookNow, onNavigateTrack, user }) {
+export default function AdBanner({ onBookNow, onNavigateTrack, onOpenOffers, user }) {
   const welcomeOffer = user?.welcomeOffer;
   const isWelcomeAvailable = !welcomeOffer || (welcomeOffer.enabled !== false && Number(welcomeOffer.remainingSlots ?? 100) > 0);
   const slides = isWelcomeAvailable ? PROMO_SLIDES : PROMO_SLIDES.filter((s) => s.id !== 'welcome-offer-50');
@@ -439,6 +441,20 @@ export default function AdBanner({ onBookNow, onNavigateTrack, user }) {
               <span>{slide.ctaLabel}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {slide.hasOffersButton && onOpenOffers && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenOffers();
+                }}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-violet-50 text-violet-700 border border-violet-200 font-bold text-xs sm:text-[13px] shadow-xs transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              >
+                <Tag className="w-4 h-4" />
+                <span>Check Out Offers</span>
+              </button>
+            )}
 
             {slide.hasInfoButton && (
               <button
