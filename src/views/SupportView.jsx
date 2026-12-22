@@ -199,10 +199,10 @@ export default function SupportView() {
           <div>
             <h3 className="font-extrabold text-slate-900 text-sm">Customer Helpline</h3>
             <a 
-              href="tel:+916290787006" 
+              href="tel:+917044255626" 
               className="text-xs text-emerald-700 font-extrabold mt-0.5 hover:underline block font-mono"
             >
-              +91 6290787006
+              +91 7044255626
             </a>
             <p className="text-[11px] text-slate-500 mt-1">Official Business &amp; Customer Support Helpline.</p>
           </div>

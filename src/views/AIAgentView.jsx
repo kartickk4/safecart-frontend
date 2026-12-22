@@ -378,11 +378,11 @@ const MessageBubble = ({ msg, isLatest, onCarrierSelect, selectedCarrierSlug, on
                   </div>
                   <div>
                     <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Support Helpline</div>
-                    <div className="text-xs font-black text-slate-900 font-mono">+91 6290787006</div>
+                    <div className="text-xs font-black text-slate-900 font-mono">+91 7044255626</div>
                   </div>
                 </div>
                 <a
-                  href="tel:+916290787006"
+                  href="tel:+917044255626"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                 >
                   <ExternalLink size={12} />

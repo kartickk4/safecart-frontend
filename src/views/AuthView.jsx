@@ -1366,7 +1366,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80">
               <span className="font-bold text-slate-900">
-                Phone: <a href="tel:+916290787006" className="text-[#1E56E3] hover:underline font-mono">+91 6290787006</a>
+                Phone: <a href="tel:+917044255626" className="text-[#1E56E3] hover:underline font-mono">+91 7044255626</a>
               </span>
               <span className="font-bold text-slate-900">
                 Email: <a href="mailto:logistic@securekaro.in" className="text-[#1E56E3] hover:underline font-mono">logistic@securekaro.in</a>
