@@ -904,7 +904,12 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       </header>
 
       {/* Unified Seamless Hero Grid (Left Value Prop + Right Elevated Auth Card) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div className="relative overflow-hidden">
+        {/* Ambient drifting depth orbs (GPU transform only) */}
+        <div aria-hidden="true" className="sk-orb-a pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/15 blur-3xl" />
+        <div aria-hidden="true" className="sk-orb-b pointer-events-none absolute top-20 -right-24 w-[28rem] h-[28rem] rounded-full bg-emerald-400/15 blur-3xl" />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* LEFT HERO COLUMN */}
         <div className="hidden lg:flex lg:col-span-7 flex-col gap-6 pr-4">
           <div className="sk-hero-enter inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs text-xs font-bold text-slate-700 self-start">
@@ -969,11 +974,79 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               <span>₹5 Off Every Rate</span>
             </span>
           </div>
+          {/* Animated Live Route Preview Strip (gives hero immediate kinetic identity) */}
+          <div className="sk-hero-enter sk-hero-delay-4 sk-float-slow rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-[0_14px_34px_-18px_rgba(15,31,75,0.2)] p-4 max-w-lg">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
+              <span className="inline-flex items-center gap-1.5 text-slate-900">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span>Origin Hub</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#1E56E3] border border-blue-200/80 font-extrabold">
+                Lowest Rate Auto-Picked
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-slate-900">
+                <span>Buyer Doorstep</span>
+                <span className="w-2 h-2 rounded-full bg-[#1E56E3]" />
+              </span>
+            </div>
+            <svg viewBox="0 0 420 44" className="w-full h-11 overflow-visible" aria-hidden="true">
+              <path d="M 16 34 Q 210 -6 404 34" fill="none" stroke="#CBD5E1" strokeWidth="2" />
+              <path
+                d="M 16 34 Q 210 -6 404 34"
+                fill="none"
+                stroke="#1E56E3"
+                strokeWidth="2.5"
+                strokeDasharray="8 8"
+                strokeLinecap="round"
+                className="sk-route-dot"
+              />
+              <circle cx="16" cy="34" r="5" fill="#10B981" />
+              <circle cx="404" cy="34" r="5" fill="#1E56E3" />
+            </svg>
+            <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+              <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-2.5 py-1.5">
+                <span className="text-slate-400 font-semibold block">Surface</span>
+                <span className="font-black text-slate-900 tabular-nums">From ₹31</span>
+              </div>
+              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/70 px-2.5 py-1.5">
+                <span className="text-emerald-700 font-semibold block">WhatsApp NDR</span>
+                <span className="font-black text-emerald-800">1-Click Save</span>
+              </div>
+              <div className="rounded-xl bg-blue-50/70 border border-blue-200/70 px-2.5 py-1.5">
+                <span className="text-[#1E56E3] font-semibold block">RTO Shield</span>
+                <span className="font-black text-[#1E56E3]">Live Risk AI</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* RIGHT ELEVATED AUTH CARD */}
         <div className="lg:col-span-5 flex items-center justify-center w-full">
-          <div className="sk-hero-enter sk-hero-delay-2 sk-card-accent w-full max-w-md space-y-5 sm:space-y-6 bg-white rounded-3xl border border-slate-200/90 shadow-[0_22px_60px_-24px_rgba(15,31,75,0.22)] p-5 sm:p-8">
+          <div className="sk-hero-enter sk-hero-delay-2 sk-card-accent w-full max-w-md bg-white/95 backdrop-blur-sm rounded-[1.75rem] border border-slate-200/90 shadow-[0_28px_70px_-24px_rgba(15,31,75,0.28)] overflow-hidden">
+            {/* Crisp Branded Card Header Band */}
+            <div className="bg-gradient-to-r from-[#0F1F4B] via-[#17399D] to-[#1E56E3] px-5 sm:px-7 py-4 text-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/logo.jpg"
+                  alt="SecureKaro Logistics"
+                  className="w-8 h-8 rounded-xl object-cover bg-white border border-white/30 shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-sm font-black tracking-tight truncate">
+                    {isSignUp ? 'Create Seller Account' : 'Seller Login'}
+                  </span>
+                  <span className="block text-[10.5px] text-blue-200 font-medium truncate">
+                    From ₹31 / 500 gm · ₹0 monthly fee
+                  </span>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-white shrink-0">
+                <CheckCircle2 className="w-3 h-3 text-emerald-300" />
+                <span>SSL</span>
+              </span>
+            </div>
+
+            <div className="p-5 sm:p-7 space-y-5">
 
           {/* Mobile Hero Headline (compact above auth form) */}
           <div className="lg:hidden pb-3 border-b border-slate-100 space-y-2">
@@ -1385,7 +1458,9 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               Products & Pricing (INR ₹)
             </a>
           </div>
+          </div>
         </div>
+      </div>
       </div>
 
 

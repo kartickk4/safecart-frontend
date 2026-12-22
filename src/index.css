@@ -126,12 +126,49 @@
   .sk-card-accent::before,
   .sk-cta-sheen::after,
   .sk-panel-swap,
-  .sk-seg-thumb {
+  .sk-seg-thumb,
+  .sk-orb-a,
+  .sk-orb-b,
+  .sk-float-slow,
+  .sk-route-dot {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+@keyframes skOrbDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+}
+@keyframes skOrbDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-24px, 22px, 0) scale(1.05); }
+}
+.sk-orb-a {
+  animation: skOrbDriftA 14s ease-in-out infinite;
+  will-change: transform;
+}
+.sk-orb-b {
+  animation: skOrbDriftB 17s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes skFloatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+.sk-float-slow {
+  animation: skFloatSlow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes skRouteDash {
+  to { stroke-dashoffset: -48; }
+}
+.sk-route-dot {
+  animation: skRouteDash 2.2s linear infinite;
 }
 
 /* ── Unified Landing Hero & Scroll-Reveal (GPU Compositor Only) ──────────── */
