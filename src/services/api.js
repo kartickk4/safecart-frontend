@@ -453,6 +453,8 @@ export const notificationAPI = {
 
 export const rewardAPI = {
   getRewardWallet: () => api.get('/rewards/wallet'),
+  getOffers: () => api.get('/rewards/offers'),
+  claimMilestone100: () => api.post('/rewards/offers/claim-milestone-100'),
 };
 
 export const walletAPI = {

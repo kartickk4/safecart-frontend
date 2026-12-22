@@ -18,6 +18,7 @@ const AIAgentView = lazyWithRetry(() => import('./views/AIAgentView'));
 const PhotoReviewResponseView = lazyWithRetry(() => import('./views/PhotoReviewResponseView'));
 const ConfirmPasswordChangeView = lazyWithRetry(() => import('./views/ConfirmPasswordChangeView'));
 const ReferralView = lazyWithRetry(() => import('./views/ReferralView'));
+const OffersView = lazyWithRetry(() => import('./views/OffersView'));
 const PublicQrConfirmView = lazyWithRetry(() => import('./views/PublicQrConfirmView'));
 const AdminView = lazyWithRetry(() => import('./views/AdminView'));
 const ROISavingsCalculatorView = lazyWithRetry(() => import('./views/ROISavingsCalculatorView'));
@@ -403,7 +404,7 @@ export default function App() {
   }, [userId, userActiveRole, currentTab]);
 
   useEffect(() => {
-    if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer')) {
+    if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer' || currentTab === 'offers')) {
       setCurrentTab('shipments-list');
     }
   }, [user, currentTab, isSupplier]);
@@ -1447,6 +1448,15 @@ export default function App() {
                     <WalletModal
                       key={`${user?._id || 'user'}_${isSupplier ? 'Supplier' : 'Receiver'}`}
                       user={user}
+                      onUpdateUser={(updated) => setUser(updated)}
+                    />
+                  )}
+
+                  {/* VIEW: OFFERS & COMPLETION REWARDS (Seller-only) */}
+                  {currentTab === 'offers' && isSupplier && (
+                    <OffersView
+                      user={user}
+                      onNavigate={(tab) => setCurrentTab(tab)}
                       onUpdateUser={(updated) => setUser(updated)}
                     />
                   )}

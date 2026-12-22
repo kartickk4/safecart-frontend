@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   ShieldCheck, LayoutDashboard, PlusCircle, Navigation, Wallet,
-  AlertCircle, FileText, Bell, Settings, LogOut, Package, CheckCircle2, UserCheck, HelpCircle, ChevronRight, Sparkles, RotateCcw, ArrowLeftRight, Truck, ShoppingBag, Crown, Gift, QrCode, Calculator,
+  AlertCircle, FileText, Bell, Settings, LogOut, Package, CheckCircle2, UserCheck, HelpCircle, ChevronRight, Sparkles, RotateCcw, ArrowLeftRight, Truck, ShoppingBag, Crown, Gift, Tag, QrCode, Calculator,
   PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { TAB_ROUTES } from '../utils/routes';
@@ -188,6 +188,19 @@ export default function Sidebar({
               Due -₹{Math.abs(Number(user?.walletBalance)).toFixed(0)}
             </span>
           ) : null
+        },
+        {
+          id: 'offers',
+          label: 'Offers & Rewards',
+          icon: Tag,
+          iconColor: 'text-violet-600',
+          iconBg: 'bg-violet-50 text-violet-600',
+          activeClass: 'bg-violet-50/90 text-violet-700 font-bold border-violet-200/80',
+          customBadge: (
+            <span className="bg-violet-50 text-violet-700 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-violet-200">
+              4 live
+            </span>
+          )
         },
         {
           id: 'refer',

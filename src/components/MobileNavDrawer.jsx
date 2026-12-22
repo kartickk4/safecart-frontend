@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { 
   X, LayoutDashboard, Package, PlusCircle, Sparkles, RotateCcw, 
-  Navigation, Wallet, Gift, Bell, Settings, HelpCircle, FileText, 
+  Navigation, Wallet, Gift, Tag, Bell, Settings, HelpCircle, FileText, 
   ShieldCheck, LogOut, ArrowLeftRight, Calculator, Truck, ShoppingBag, 
   ChevronRight, CheckCircle2
 } from 'lucide-react';
@@ -94,6 +94,7 @@ export default function MobileNavDrawer({
       title: 'Finance & Wallet',
       items: [
         { id: 'wallet', label: 'Wallet & Payouts', icon: Wallet },
+        { id: 'offers', label: 'Offers & Rewards', icon: Tag, color: 'text-violet-600', badge: '4' },
         { id: 'refer', label: 'Refer & Earn (₹30 Free)', icon: Gift, color: 'text-amber-500' }
       ]
     }] : []),
