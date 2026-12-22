@@ -130,13 +130,33 @@
   .sk-orb-a,
   .sk-orb-b,
   .sk-float-slow,
-  .sk-route-dot {
+  .sk-route-dot,
+  .sk-field-in {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
 }
+
+@keyframes skFieldIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.sk-field-in {
+  animation: skFieldIn 260ms var(--ease-oneui) both;
+}
+.sk-field-d1 { animation-delay: 25ms; }
+.sk-field-d2 { animation-delay: 60ms; }
+.sk-field-d3 { animation-delay: 95ms; }
+.sk-field-d4 { animation-delay: 130ms; }
+.sk-field-d5 { animation-delay: 165ms; }
 
 @keyframes skOrbDriftA {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }

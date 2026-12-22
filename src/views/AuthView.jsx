@@ -1069,84 +1069,63 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </a>
           </div>
 
-          {/* Top Sliding Segmented Tab Switcher */}
-          <div className="flex justify-end">
-            <div className="relative bg-slate-100 p-1 rounded-xl grid grid-cols-2 text-sm font-medium text-slate-600 w-full sm:w-64 border border-slate-200/60">
-              <span
-                aria-hidden="true"
-                className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm"
-                style={{ transform: isSignUp ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSignUp(false);
-                  setError('');
-                  onModeChange?.('login');
-                }}
-                className={`relative z-10 px-4 py-2 rounded-lg transition-colors text-center text-xs font-bold cursor-pointer ${!isSignUp ? 'text-slate-900' : 'hover:text-slate-900'}`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSignUp(true);
-                  setError('');
-                  onModeChange?.('register');
-                }}
-                className={`relative z-10 px-4 py-2 rounded-lg transition-colors text-center text-xs font-bold cursor-pointer ${isSignUp ? 'text-slate-900' : 'hover:text-slate-900'}`}
-              >
-                Create Account
-              </button>
-            </div>
+          {/* Full-Width Sliding Segmented Tab Switcher */}
+          <div className="relative bg-slate-100/90 p-1 rounded-2xl grid grid-cols-2 text-sm font-medium text-slate-600 w-full border border-slate-200/70">
+            <span
+              aria-hidden="true"
+              className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm ring-1 ring-slate-200/60"
+              style={{ transform: isSignUp ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(false);
+                setError('');
+                onModeChange?.('login');
+              }}
+              className={`relative z-10 px-4 py-2.5 rounded-xl transition-colors text-center text-xs font-extrabold cursor-pointer ${!isSignUp ? 'text-[#1E56E3]' : 'hover:text-slate-900'}`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(true);
+                setError('');
+                onModeChange?.('register');
+              }}
+              className={`relative z-10 px-4 py-2.5 rounded-xl transition-colors text-center text-xs font-extrabold cursor-pointer ${isSignUp ? 'text-[#1E56E3]' : 'hover:text-slate-900'}`}
+            >
+              Create Account
+            </button>
           </div>
 
           {/* Heading (cross-transitions cleanly on Sign In ↔ Create Account) */}
           <div key={isSignUp ? 'heading-signup' : 'heading-login'} className="sk-panel-swap">
-            <h2 className="text-2xl font-bold text-slate-900">
-              {isSignUp ? 'Create your SecureKaro account' : 'Welcome back'}
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+              {isSignUp ? 'Start shipping in 60 seconds' : 'Welcome back'}
             </h2>
-            <p className="text-slate-500 text-sm mt-1">
+            <p className="text-slate-500 text-xs sm:text-[13px] mt-1">
               {isSignUp
-                ? 'Join thousands of businesses streamlining courier shipping & delivery protection.'
-                : 'Sign in to access your SecureKaro shipping dashboard and tracking.'}
+                ? 'Free seller account · Compare live courier rates from ₹31 / 500 gm.'
+                : 'Sign in to manage orders, live rates & WhatsApp NDR recovery.'}
             </p>
-          </div>
-
-          {/* Quick Public Parcel Tracking Banner */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                <Truck className="w-4 h-4 text-slate-600" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-900">Tracking an incoming parcel?</p>
-                <p className="text-[11px] text-slate-500">Check milestones and delivery protection without signing in.</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenPublicTrack}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-[#1E56E3] border border-slate-200 text-xs font-medium transition shrink-0 flex items-center gap-1 cursor-pointer"
-            >
-              <span>Track</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
 
           {/* Alert Error Message */}
           {error && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-                <span>{error}</span>
-              </div>
+            <div className="sk-panel-swap p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Redesigned Animated Form */}
+          <form
+            key={isSignUp ? 'form-signup' : 'form-login'}
+            onSubmit={handleSubmit}
+            className="space-y-3.5"
+          >
             <input
               type="text"
               name="_hp_field"
@@ -1157,22 +1136,49 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               aria-hidden="true"
               style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
             />
-            {isSignUp && (
+
+            {isSignUp ? (
               <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Rahul Sharma"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
-                  />
+                {/* Compact 2-column Full Name + Email row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sk-field-in sk-field-d1">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Full Name</label>
+                    <div className="relative">
+                      <UserCheck className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="Rahul Sharma"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2.5 bg-[#F4F7FC] border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/12 focus:border-[#1E56E3] focus:bg-white transition"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-bold uppercase tracking-wide text-slate-600">Email</label>
+                      {email && validateEmail(email).isValid && (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      )}
+                    </div>
+                    <input
+                      type="email"
+                      required
+                      placeholder="you@brand.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value.trim())}
+                      className={`w-full px-3.5 py-2.5 bg-[#F4F7FC] border rounded-2xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:bg-white transition ${
+                        email && validateEmail(email).isValid
+                          ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
+                          : 'border-slate-200/90 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                      }`}
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                <div className="sk-field-in sk-field-d2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Mobile Number</label>
                   <PhoneInput
                     required
                     value={phone}
@@ -1180,54 +1186,56 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                   />
                 </div>
               </>
+            ) : (
+              <div className="sk-field-in sk-field-d1">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                    Email or Mobile Number
+                  </label>
+                  {email && (
+                    <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
+                      validateEmail(email).isValid || email.replace(/\D/g, '').length >= 10
+                        ? 'text-emerald-600'
+                        : 'text-slate-400'
+                    }`}>
+                      {validateEmail(email).isValid ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>Valid Email</span>
+                        </>
+                      ) : email.replace(/\D/g, '').length >= 10 ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>Valid Mobile</span>
+                        </>
+                      ) : null}
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <UserCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    required
+                    placeholder="you@brand.com or 10-digit mobile"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value.trim())}
+                    className={`w-full pl-10 pr-3.5 py-2.5 bg-[#F4F7FC] border rounded-2xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:bg-white transition ${
+                      email && (validateEmail(email).isValid || email.replace(/\D/g, '').length >= 10)
+                        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
+                        : 'border-slate-200/90 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                    }`}
+                  />
+                </div>
+              </div>
             )}
 
-            <div>
+            <div className={isSignUp ? 'sk-field-in sk-field-d3' : 'sk-field-in sk-field-d2'}>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-slate-700">
-                  {isSignUp ? 'Email Address' : 'Email Address or Mobile Number'}
-                </label>
-                {email && (
-                  <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
-                    validateEmail(email).isValid || (!isSignUp && email.replace(/\D/g, '').length >= 10)
-                      ? 'text-emerald-600'
-                      : 'text-slate-400'
-                  }`}>
-                    {validateEmail(email).isValid ? (
-                      <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Valid Email ✓</span>
-                      </>
-                    ) : (!isSignUp && email.replace(/\D/g, '').length >= 10) ? (
-                      <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Valid Mobile ✓</span>
-                      </>
-                    ) : null}
-                  </span>
-                )}
-              </div>
-              <input
-                type={isSignUp ? "email" : "text"}
-                required
-                placeholder={isSignUp ? "you@company.com" : "you@company.com or 10-digit mobile"}
-                value={email}
-                onChange={(e) => setEmail(e.target.value.trim())}
-                className={`w-full px-3.5 py-2.5 bg-slate-50 border rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:bg-white transition ${
-                  email && (validateEmail(email).isValid || (!isSignUp && email.replace(/\D/g, '').length >= 10))
-                    ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
-                    : 'border-slate-200 focus:border-blue-500 focus:ring-blue-500'
-                }`}
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700">Password</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-600">Password</label>
                 {isSignUp && password && (
-                  <span className={`text-[10px] font-mono font-bold ${password.length >= 6 ? 'text-emerald-600' : 'text-amber-600'
-                    }`}>
-                    {password.length >= 6 ? 'Strong (6+ chars) ✓' : `${password.length}/6 chars`}
+                  <span className={`text-[10px] font-mono font-bold ${password.length >= 6 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    {password.length >= 6 ? 'Strong ✓' : `${password.length}/6 chars`}
                   </span>
                 )}
                 {!isSignUp && (
@@ -1241,20 +1249,21 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                       setResetStep(1);
                       setShowForgotModal(true);
                     }}
-                    className="text-xs text-[#1E56E3] font-bold hover:underline"
+                    className="text-xs text-[#1E56E3] font-bold hover:underline cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 )}
               </div>
               <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition pr-10"
+                  className="w-full pl-10 pr-10 py-2.5 bg-[#F4F7FC] border border-slate-200/90 rounded-2xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/12 focus:border-[#1E56E3] focus:bg-white transition"
                 />
                 <button
                   type="button"
@@ -1268,33 +1277,33 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </div>
 
             {isSignUp && (
-              <div className="pt-0.5">
+              <div className="sk-field-in sk-field-d4">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Referral / Invite Code <span className="text-slate-400 font-normal">(Optional)</span>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                    Referral Code <span className="text-slate-400 font-normal normal-case">(Optional)</span>
                   </label>
                   {referralCode && (
                     <span className="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      Invite Applied
+                      Applied
                     </span>
                   )}
                 </div>
                 <div className="relative">
+                  <Tag className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="e.g. SK-7L7RR"
                     value={referralCode}
                     onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono uppercase text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition pr-9"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#F4F7FC] border border-slate-200/90 rounded-2xl text-sm font-mono uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/12 focus:border-[#1E56E3] focus:bg-white transition"
                   />
-                  <Tag className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             )}
 
             {!isSignUp && (
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2 pt-0.5 sk-field-in sk-field-d3">
                 <input
                   type="checkbox"
                   id="remember"
@@ -1302,14 +1311,14 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
                 />
-                <label htmlFor="remember" className="text-xs text-slate-600 font-medium">Keep me signed in for 30 days</label>
+                <label htmlFor="remember" className="text-xs text-slate-600 font-medium cursor-pointer">Keep me signed in for 30 days</label>
               </div>
             )}
 
             {/* DPDP Act, 2023 Explicit Statutory Consent (Single Non-Automated Checkbox) */}
             {isSignUp && (
-              <div className="pt-2 pb-1 text-left">
-                <label className="flex items-start gap-2.5 p-3 bg-slate-50 border border-slate-200/90 rounded-2xl cursor-pointer select-none group transition hover:bg-slate-100/70">
+              <div className="sk-field-in sk-field-d5">
+                <label className="flex items-start gap-2.5 p-2.5 bg-[#F4F7FC] border border-slate-200/85 rounded-2xl cursor-pointer select-none transition hover:bg-slate-100/80">
                   <input
                     type="checkbox"
                     checked={agreedToDpdpConsent}
@@ -1319,16 +1328,16 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     }}
                     className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-blue-500 cursor-pointer shrink-0 transition"
                   />
-                  <span className="text-[11px] text-slate-700 leading-snug">
-                    I confirm I am <strong>18 years or older</strong>, and give explicit consent to the collection and processing of my contact, delivery, and payment details for courier logistics, live tracking, and order settlements under the{' '}
+                  <span className="text-[10.5px] text-slate-600 leading-snug">
+                    I am <strong>18+</strong> and consent to processing my contact, delivery &amp; payment details for courier logistics under the{' '}
                     <button
                       type="button"
                       onClick={() => setShowLegalModal('terms')}
                       className="text-[#1E56E3] font-bold underline hover:text-blue-800 cursor-pointer"
                     >
-                      Terms of Service
+                      Terms
                     </button>{' '}
-                    and{' '}
+                    &amp;{' '}
                     <button
                       type="button"
                       onClick={() => setShowLegalModal('privacy')}
@@ -1336,7 +1345,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     >
                       Privacy Policy
                     </button>{' '}
-                    in accordance with the <strong>DPDP Act, 2023</strong>.
+                    (<strong>DPDP Act, 2023</strong>).
                   </span>
                 </label>
               </div>
@@ -1345,13 +1354,13 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             <button
               type="submit"
               disabled={loading || (isSignUp && !agreedToDpdpConsent)}
-              className="w-full py-3 px-4 bg-[#1E56E3] hover:bg-[#1649CC] text-white font-medium text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2 disabled:opacity-50 mt-4 cursor-pointer"
+              className="sk-cta-sheen btn-press w-full py-3.5 px-4 bg-gradient-to-r from-[#1E56E3] to-[#1240B8] hover:from-[#1649CC] hover:to-[#0E3399] text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
               ) : (
                 <>
-                  <span>{isSignUp ? 'Create Account' : 'Sign In'}</span>
+                  <span>{isSignUp ? 'Create Free Account' : 'Sign In to Dashboard'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
