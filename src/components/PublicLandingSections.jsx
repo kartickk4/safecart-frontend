@@ -67,6 +67,17 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
   const chargeableKg = Math.max(actualKg, volumetricKg);
   const isVolumetric = volumetricKg > actualKg;
   const maxBar = Math.max(chargeableKg, 1);
+  const weightDiff = Math.abs(volumetricKg - actualKg).toFixed(2);
+  // Visual box scale factors (clamped for crisp isometric proportions)
+  const boxL = Math.round(48 + (lengthCm / 80) * 62);
+  const boxW = Math.round(36 + (widthCm / 60) * 44);
+  const boxH = Math.round(28 + (heightCm / 60) * 54);
+  const PARCEL_PRESETS = [
+    { label: 'Apparel', kg: 0.5, l: 25, w: 18, h: 6 },
+    { label: 'Shoebox', kg: 0.8, l: 32, w: 22, h: 12 },
+    { label: 'Books', kg: 2.5, l: 24, w: 16, h: 10 },
+    { label: 'Appliance', kg: 2.0, l: 42, w: 34, h: 28 },
+  ];
 
   const handleTrackSubmit = (e) => {
     e.preventDefault();
@@ -225,28 +236,202 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
         </div>
       </RevealSection>
 
-      {/* 3. Interactive Volumetric vs Actual Weight Estimator */}
-      <RevealSection id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 scroll-mt-24">
-        <div className="bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 lg:p-10 shadow-[0_12px_40px_-20px_rgba(15,31,75,0.12)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-5 space-y-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#1E56E3]">
+      {/* 3. Interactive 3D Isometric Parcel Lab (Actual vs Volumetric Weight) */}
+      <RevealSection id="how-it-works" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 scroll-mt-24 space-y-5">
+        <div className="sk-card-accent bg-white rounded-3xl border border-slate-200/85 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.16)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          {/* Left: Live 3D Isometric Parcel Visualizer Stage */}
+          <div className={`lg:col-span-5 relative overflow-hidden p-6 sm:p-8 text-white flex flex-col justify-between gap-6 transition-colors duration-300 ${
+            isVolumetric
+              ? 'bg-gradient-to-br from-[#191B36] via-[#1B244D] to-[#4A2F0F]'
+              : 'bg-gradient-to-br from-[#0B1733] via-[#10234E] to-[#17398A]'
+          }`}>
+            <div aria-hidden="true" className="sk-blueprint-grid pointer-events-none absolute inset-0 opacity-60" />
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -top-16 -right-12 w-52 h-52 rounded-full blur-3xl transition-colors duration-300 ${
+                isVolumetric ? 'bg-amber-400/20' : 'bg-blue-400/20'
+              }`}
+            />
+
+            {/* Top Preset Strip */}
+            <div className="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-blue-200">
                 <Scale className="w-3.5 h-3.5" />
-                <span>How Charges Work</span>
+                Live Parcel Lab
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-1.5">
-                Actual vs Volumetric Weight
-              </h2>
+              <div className="flex items-center gap-1 flex-wrap">
+                {PARCEL_PRESETS.map((preset) => {
+                  const active = actualKg === preset.kg && lengthCm === preset.l && widthCm === preset.w && heightCm === preset.h;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setActualKg(preset.kg);
+                        setLengthCm(preset.l);
+                        setWidthCm(preset.w);
+                        setHeightCm(preset.h);
+                      }}
+                      className={`press-spring px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-white text-slate-900 border-white shadow-sm'
+                          : 'bg-white/10 text-blue-100 border-white/15 hover:bg-white/20'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Interactive Isometric 3D Box */}
+            <div className="relative z-10 h-52 flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="relative flex items-center justify-center"
+                style={{ perspective: '700px' }}
+              >
+                {/* Ground shadow */}
+                <div
+                  className={`absolute -bottom-6 rounded-full blur-xl transition-[width,opacity,background-color] duration-300 ${
+                    isVolumetric ? 'bg-amber-500/35' : 'bg-sky-400/30'
+                  }`}
+                  style={{ width: `${Math.max(88, boxL + boxW * 0.6)}px`, height: '22px' }}
+                />
+
+                {/* Isometric SVG Box that morphs smoothly with L/W/H */}
+                <svg
+                  viewBox="0 0 220 180"
+                  className="w-56 h-44 overflow-visible drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)]"
+                >
+                  {(() => {
+                    const cx = 110;
+                    const cy = 104 + (boxH * 0.14);
+                    const lx = boxL * 0.56;
+                    const ly = boxL * 0.28;
+                    const wx = boxW * 0.56;
+                    const wy = boxW * 0.28;
+                    const h = boxH * 0.82;
+
+                    const bCenter = `${cx},${cy}`;
+                    const bLeft = `${cx - lx},${cy - ly}`;
+                    const bRight = `${cx + wx},${cy - wy}`;
+                    const bBack = `${cx - lx + wx},${cy - ly - wy}`;
+
+                    const tCenter = `${cx},${cy - h}`;
+                    const tLeft = `${cx - lx},${cy - ly - h}`;
+                    const tRight = `${cx + wx},${cy - wy - h}`;
+                    const tBack = `${cx - lx + wx},${cy - ly - wy - h}`;
+
+                    const topFill = isVolumetric ? '#FBBF24' : '#38BDF8';
+                    const leftFill = isVolumetric ? '#D97706' : '#1E56E3';
+                    const rightFill = isVolumetric ? '#B45309' : '#153BA3';
+
+                    return (
+                      <g className="transition-all duration-300" style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}>
+                        {/* Left face */}
+                        <polygon
+                          points={`${bLeft} ${bCenter} ${tCenter} ${tLeft}`}
+                          fill={leftFill}
+                          stroke="rgba(255,255,255,0.22)"
+                          strokeWidth="1"
+                        />
+                        {/* Right face */}
+                        <polygon
+                          points={`${bCenter} ${bRight} ${tRight} ${tCenter}`}
+                          fill={rightFill}
+                          stroke="rgba(255,255,255,0.18)"
+                          strokeWidth="1"
+                        />
+                        {/* Top face */}
+                        <polygon
+                          points={`${tLeft} ${tBack} ${tRight} ${tCenter}`}
+                          fill={topFill}
+                          stroke="rgba(255,255,255,0.35)"
+                          strokeWidth="1"
+                        />
+                        {/* Packing tape stripe across top */}
+                        <line
+                          x1={(cx - lx + cx - lx + wx) / 2}
+                          y1={(cy - ly - h + cy - ly - wy - h) / 2}
+                          x2={(cx + wx + cx) / 2}
+                          y2={(cy - wy - h + cy - h) / 2}
+                          stroke="rgba(255,255,255,0.55)"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                        />
+                        {/* Floating L, W, H tags */}
+                        <text x={cx - lx * 0.65 - 6} y={cy - ly * 0.45 + 16} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="end">
+                          L {lengthCm}cm
+                        </text>
+                        <text x={cx + wx * 0.65 + 6} y={cy - wy * 0.45 + 16} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="start">
+                          W {widthCm}cm
+                        </text>
+                        <text x={cx + wx + 10} y={cy - wy - h * 0.5 + 3} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="start">
+                          H {heightCm}cm
+                        </text>
+                        <text x="0" y="0" opacity="0">{bBack}</text>
+                      </g>
+                    );
+                  })()}
+                </svg>
+              </div>
+            </div>
+
+            {/* Bottom Live Billed Weight Readout */}
+            <div className="relative z-10 p-3.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-100/80 block">
+                  Courier Bills On
+                </span>
+                <span
+                  key={chargeableKg}
+                  className="sk-weight-pop inline-block text-2xl font-black text-white font-mono tabular-nums leading-tight"
+                >
+                  {chargeableKg.toFixed(2)} kg
+                </span>
+              </div>
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                isVolumetric
+                  ? 'bg-amber-400/20 text-amber-200 border-amber-300/35'
+                  : 'bg-emerald-400/20 text-emerald-200 border-emerald-300/35'
+              }`}>
+                {isVolumetric ? `Vol. +${weightDiff} kg` : 'Actual Wins'}
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Sliders & Side-by-Side Comparison Deck */}
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div className="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E56E3]">
+                    <Scale className="w-3.5 h-3.5" />
+                    How Charges Work
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-1">
+                    Actual vs Volumetric Weight
+                  </h2>
+                </div>
+                <span className="font-mono text-[11px] font-bold bg-[#F4F7FC] border border-slate-200/80 text-slate-600 px-2.5 py-1 rounded-lg">
+                  L × W × H ÷ 5000
+                </span>
+              </div>
               <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                Couriers bill whichever is higher between your parcel&apos;s dead weight and box size (<span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">L × W × H ÷ 5000</span>).
+                Drag any slider or tap a preset box on the left — couriers automatically bill whichever weight is higher.
               </p>
             </div>
 
-            <div className="space-y-4">
+            {/* Styled Interactive Sliders */}
+            <div className="space-y-4 p-4 sm:p-5 rounded-2xl bg-[#F4F7FC] border border-slate-200/75">
               <div>
-                <div className="flex justify-between text-xs font-bold mb-1.5">
-                  <span className="text-slate-600">Actual Weight</span>
-                  <span className="font-mono text-slate-900 tabular-nums">{actualKg.toFixed(1)} kg</span>
+                <div className="flex justify-between text-xs font-bold mb-2">
+                  <span className="text-slate-700">Actual Dead Weight</span>
+                  <span className="font-mono font-extrabold text-[#1E56E3] tabular-nums bg-white px-2 py-0.5 rounded-md border border-slate-200/70">
+                    {actualKg.toFixed(1)} kg
+                  </span>
                 </div>
                 <input
                   type="range"
@@ -255,82 +440,143 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
                   step="0.5"
                   value={actualKg}
                   onChange={(e) => setActualKg(Number(e.target.value))}
-                  className="w-full accent-[#1E56E3] cursor-pointer"
+                  aria-label="Actual weight in kilograms"
+                  className="sk-range w-full"
+                  style={{
+                    background: `linear-gradient(to right, #1E56E3 ${((actualKg - 0.5) / 9.5) * 100}%, #CBD5E1 ${((actualKg - 0.5) / 9.5) * 100}%)`
+                  }}
                 />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                 {[
                   { label: 'Length', val: lengthCm, set: setLengthCm, max: 80 },
                   { label: 'Width', val: widthCm, set: setWidthCm, max: 60 },
                   { label: 'Height', val: heightCm, set: setHeightCm, max: 60 },
-                ].map((dim) => (
-                  <div key={dim.label}>
-                    <div className="flex justify-between text-[11px] font-bold mb-1.5">
-                      <span className="text-slate-500">{dim.label}</span>
-                      <span className="font-mono text-slate-900 tabular-nums">{dim.val}cm</span>
+                ].map((dim) => {
+                  const pct = ((dim.val - 5) / (dim.max - 5)) * 100;
+                  return (
+                    <div key={dim.label}>
+                      <div className="flex justify-between text-[11px] font-bold mb-2">
+                        <span className="text-slate-600">{dim.label}</span>
+                        <span className="font-mono font-bold text-slate-900 tabular-nums">{dim.val} cm</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="5"
+                        max={dim.max}
+                        step="1"
+                        value={dim.val}
+                        onChange={(e) => dim.set(Number(e.target.value))}
+                        aria-label={`${dim.label} in centimeters`}
+                        className="sk-range w-full"
+                        style={{
+                          background: `linear-gradient(to right, ${isVolumetric ? '#F59E0B' : '#0EA5E9'} ${pct}%, #CBD5E1 ${pct}%)`
+                        }}
+                      />
                     </div>
-                    <input
-                      type="range"
-                      min="5"
-                      max={dim.max}
-                      step="1"
-                      value={dim.val}
-                      onChange={(e) => dim.set(Number(e.target.value))}
-                      className="w-full accent-[#1E56E3] cursor-pointer"
-                    />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-7 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <span className="text-xs font-semibold text-slate-500">Dead Weight</span>
+            {/* Tug-of-War Metric Comparison Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className={`p-4 rounded-2xl border transition-colors duration-200 space-y-2 ${
+                !isVolumetric
+                  ? 'bg-blue-50/70 border-[#1E56E3]/35'
+                  : 'bg-slate-50/80 border-slate-200/80'
+              }`}>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Dead Weight</span>
                 <p className="text-2xl font-black text-slate-900 font-mono tabular-nums">{actualKg.toFixed(2)} kg</p>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-slate-500 sk-scale-bar"
-                    style={{ transform: `scaleX(${Math.min(1, actualKg / maxBar)})` }}
+                    className="h-full rounded-full bg-[#1E56E3] origin-left transition-transform duration-300"
+                    style={{
+                      transform: `scaleX(${Math.min(1, actualKg / maxBar)})`,
+                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
                   />
                 </div>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <span className="text-xs font-semibold text-slate-500">Volumetric</span>
+
+              <div className={`p-4 rounded-2xl border transition-colors duration-200 space-y-2 ${
+                isVolumetric
+                  ? 'bg-amber-50/80 border-amber-300/80'
+                  : 'bg-slate-50/80 border-slate-200/80'
+              }`}>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Volumetric</span>
                 <p className="text-2xl font-black text-slate-900 font-mono tabular-nums">{volumetricKg.toFixed(2)} kg</p>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-sky-500 sk-scale-bar"
-                    style={{ transform: `scaleX(${Math.min(1, volumetricKg / maxBar)})` }}
+                    className={`h-full rounded-full origin-left transition-transform duration-300 ${
+                      isVolumetric ? 'bg-amber-500' : 'bg-sky-500'
+                    }`}
+                    style={{
+                      transform: `scaleX(${Math.min(1, volumetricKg / maxBar)})`,
+                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
                   />
                 </div>
               </div>
-              <div className="p-4 rounded-2xl bg-blue-50 border-2 border-[#1E56E3]/30 space-y-2">
-                <span className="text-xs font-bold text-[#1E56E3]">Billed Weight</span>
-                <p className="text-2xl font-black text-[#1E56E3] font-mono tabular-nums">{chargeableKg.toFixed(2)} kg</p>
-                <span className="block text-[11px] font-semibold text-blue-700/80">
+
+              <div className={`p-4 rounded-2xl border-2 transition-colors duration-200 space-y-1.5 ${
+                isVolumetric
+                  ? 'bg-amber-50 border-amber-400/60'
+                  : 'bg-blue-50 border-[#1E56E3]/40'
+              }`}>
+                <span className={`text-[11px] font-extrabold uppercase tracking-wider ${
+                  isVolumetric ? 'text-amber-700' : 'text-[#1E56E3]'
+                }`}>
+                  Billed Weight
+                </span>
+                <p
+                  key={`billed-${chargeableKg}`}
+                  className={`sk-weight-pop text-2xl font-black font-mono tabular-nums ${
+                    isVolumetric ? 'text-amber-700' : 'text-[#1E56E3]'
+                  }`}
+                >
+                  {chargeableKg.toFixed(2)} kg
+                </p>
+                <span className={`block text-[11px] font-bold ${
+                  isVolumetric ? 'text-amber-700/85' : 'text-blue-700/85'
+                }`}>
                   {isVolumetric ? 'Volumetric applies' : 'Actual weight applies'}
                 </span>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="shadow-card-hover p-4 rounded-2xl border border-slate-200/75 bg-white space-y-1.5">
-                <MessageSquare className="w-4 h-4 text-emerald-600" />
-                <p className="text-xs font-black text-slate-900">Smart WhatsApp NDR</p>
-                <p className="text-[11px] text-slate-500 leading-snug">Buyers reschedule failed attempts in 1 click to cut RTOs.</p>
-              </div>
-              <div className="shadow-card-hover p-4 rounded-2xl border border-slate-200/75 bg-white space-y-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#1E56E3]" />
-                <p className="text-xs font-black text-slate-900">RTO Risk Predictor</p>
-                <p className="text-[11px] text-slate-500 leading-snug">Flags suspicious COD orders &amp; pincodes before dispatch.</p>
-              </div>
-              <div className="shadow-card-hover p-4 rounded-2xl border border-slate-200/75 bg-white space-y-1.5">
-                <Clock className="w-4 h-4 text-amber-600" />
-                <p className="text-xs font-black text-slate-900">₹5 Off Every Rate</p>
-                <p className="text-[11px] text-slate-500 leading-snug">Auto-applied discount plus up to ₹10 cashback per order.</p>
-              </div>
+        {/* Clean 3-Column Protection & Savings Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="shadow-card-hover p-5 rounded-2xl border border-slate-200/80 bg-white flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center shrink-0">
+              <MessageSquare className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-slate-900">Smart WhatsApp NDR</p>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Buyers reschedule failed attempts in 1 click to cut RTO losses.</p>
+            </div>
+          </div>
+
+          <div className="shadow-card-hover p-5 rounded-2xl border border-slate-200/80 bg-white flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 text-[#1E56E3] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-slate-900">RTO Risk Predictor</p>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Flags suspicious COD orders &amp; pincodes before dispatch.</p>
+            </div>
+          </div>
+
+          <div className="shadow-card-hover p-5 rounded-2xl border border-slate-200/80 bg-white flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
+              <Clock className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-slate-900">₹5 Off Every Rate</p>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Auto-applied discount plus up to ₹10 cashback per order.</p>
             </div>
           </div>
         </div>

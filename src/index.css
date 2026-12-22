@@ -176,6 +176,51 @@
   animation: skRouteDashFlow 0.9s linear infinite;
 }
 
+/* Blueprint grid for interactive 3D parcel stage */
+.sk-blueprint-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Tactile custom range slider */
+.sk-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+.sk-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #1E56E3;
+  box-shadow: 0 2px 6px rgba(30, 86, 227, 0.28);
+  transition: transform 150ms var(--ease-spring), box-shadow 150ms var(--ease-oneui);
+}
+.sk-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 3px 10px rgba(30, 86, 227, 0.4);
+}
+.sk-range::-webkit-slider-thumb:active {
+  transform: scale(0.96);
+}
+.sk-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #1E56E3;
+  box-shadow: 0 2px 6px rgba(30, 86, 227, 0.28);
+  transition: transform 150ms var(--ease-spring), box-shadow 150ms var(--ease-oneui);
+}
+
 @keyframes skFieldIn {
   from {
     opacity: 0;
