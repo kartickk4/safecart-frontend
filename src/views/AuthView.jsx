@@ -1350,36 +1350,6 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
           </div>
 
-          {/* Public Business Contact, B2C LOB, Closed Wallet & INR Pricing (Merchant KYC Compliance) */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-extrabold text-slate-900">
-                Registered Business: SecureKaro Logistics
-              </span>
-              <span className="text-[10px] font-mono text-slate-500">
-                Trade Licence: 0917P453826577951
-              </span>
-            </div>
-            <p className="text-[10.5px] text-slate-600 leading-snug">
-              <strong>B2C Logistics Aggregator:</strong> Compare live courier rates, book B2C parcel shipments, generate AWB labels &amp; track deliveries across India.
-            </p>
-            <p className="text-[10.5px] text-slate-600 leading-snug">
-              <strong>Closed Shipping Wallet:</strong> Prepaid wallet funds loaded via PhonePe are used solely for booking courier shipments on securekaro.in (no wallet withdrawal, cash-out, or P2P transfers; COD proceeds settle separately to verified bank accounts).
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80">
-              <span className="font-bold text-slate-900">
-                Phone: <a href="tel:+917044255626" className="text-[#1E56E3] hover:underline font-mono">+91 7044255626</a>
-              </span>
-              <span className="font-bold text-slate-900">
-                Email: <a href="mailto:logistic@securekaro.in" className="text-[#1E56E3] hover:underline font-mono">logistic@securekaro.in</a>
-              </span>
-            </div>
-            <div className="pt-1.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-slate-600">
-              <span><strong>Courier Shipping:</strong> From ₹31.00 INR / 500g (Surface) · ₹69.00 INR / 500g (Air)</span>
-              <span><strong>Platform Account:</strong> ₹0 INR</span>
-            </div>
-          </div>
-
           {/* PhonePe Merchant Compliance Active Policy Links */}
           <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-slate-500">
             <a
