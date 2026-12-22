@@ -68,10 +68,10 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
   const isVolumetric = volumetricKg > actualKg;
   const maxBar = Math.max(chargeableKg, 1);
   const weightDiff = Math.abs(volumetricKg - actualKg).toFixed(2);
-  // Visual box scale factors (clamped for crisp isometric proportions)
-  const boxL = Math.round(48 + (lengthCm / 80) * 62);
-  const boxW = Math.round(36 + (widthCm / 60) * 44);
-  const boxH = Math.round(28 + (heightCm / 60) * 54);
+  // Visual box scale factors (generous proportions so box fills the blueprint stage)
+  const boxL = Math.round(80 + (lengthCm / 80) * 86);
+  const boxW = Math.round(66 + (widthCm / 60) * 72);
+  const boxH = Math.round(46 + (heightCm / 60) * 76);
   const PARCEL_PRESETS = [
     { label: 'Apparel', kg: 0.5, l: 25, w: 18, h: 6 },
     { label: 'Shoebox', kg: 0.8, l: 32, w: 22, h: 12 },
@@ -286,38 +286,36 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
             </div>
 
             {/* Interactive Isometric 3D Box */}
-            <div className="relative z-10 h-52 flex items-center justify-center">
+            <div className="relative z-10 h-64 sm:h-72 flex items-center justify-center">
               <div
                 aria-hidden="true"
-                className="relative flex items-center justify-center"
-                style={{ perspective: '700px' }}
+                className="relative w-full h-full flex items-center justify-center"
               >
                 {/* Ground shadow */}
                 <div
-                  className={`absolute -bottom-6 rounded-full blur-xl transition-[width,opacity,background-color] duration-300 ${
-                    isVolumetric ? 'bg-amber-500/35' : 'bg-sky-400/30'
+                  className={`absolute bottom-4 rounded-full blur-2xl transition-[width,opacity,background-color] duration-300 ${
+                    isVolumetric ? 'bg-amber-500/40' : 'bg-sky-400/35'
                   }`}
-                  style={{ width: `${Math.max(88, boxL + boxW * 0.6)}px`, height: '22px' }}
+                  style={{ width: `${Math.max(140, Math.min(280, (boxL + boxW) * 0.95))}px`, height: '30px' }}
                 />
 
                 {/* Isometric SVG Box that morphs smoothly with L/W/H */}
                 <svg
-                  viewBox="0 0 220 180"
-                  className="w-56 h-44 overflow-visible drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)]"
+                  viewBox="0 0 300 230"
+                  className="w-full max-w-[360px] h-full overflow-visible drop-shadow-[0_18px_32px_rgba(0,0,0,0.42)]"
                 >
                   {(() => {
-                    const cx = 110;
-                    const cy = 104 + (boxH * 0.14);
-                    const lx = boxL * 0.56;
-                    const ly = boxL * 0.28;
-                    const wx = boxW * 0.56;
-                    const wy = boxW * 0.28;
-                    const h = boxH * 0.82;
+                    const cx = 148;
+                    const cy = 140 + (boxH * 0.22);
+                    const lx = boxL * 0.72;
+                    const ly = boxL * 0.36;
+                    const wx = boxW * 0.72;
+                    const wy = boxW * 0.36;
+                    const h = boxH * 0.9;
 
                     const bCenter = `${cx},${cy}`;
                     const bLeft = `${cx - lx},${cy - ly}`;
                     const bRight = `${cx + wx},${cy - wy}`;
-                    const bBack = `${cx - lx + wx},${cy - ly - wy}`;
 
                     const tCenter = `${cx},${cy - h}`;
                     const tLeft = `${cx - lx},${cy - ly - h}`;
@@ -329,27 +327,27 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
                     const rightFill = isVolumetric ? '#B45309' : '#153BA3';
 
                     return (
-                      <g className="transition-all duration-300" style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}>
+                      <g>
                         {/* Left face */}
                         <polygon
                           points={`${bLeft} ${bCenter} ${tCenter} ${tLeft}`}
                           fill={leftFill}
                           stroke="rgba(255,255,255,0.22)"
-                          strokeWidth="1"
+                          strokeWidth="1.2"
                         />
                         {/* Right face */}
                         <polygon
                           points={`${bCenter} ${bRight} ${tRight} ${tCenter}`}
                           fill={rightFill}
                           stroke="rgba(255,255,255,0.18)"
-                          strokeWidth="1"
+                          strokeWidth="1.2"
                         />
                         {/* Top face */}
                         <polygon
                           points={`${tLeft} ${tBack} ${tRight} ${tCenter}`}
                           fill={topFill}
-                          stroke="rgba(255,255,255,0.35)"
-                          strokeWidth="1"
+                          stroke="rgba(255,255,255,0.38)"
+                          strokeWidth="1.2"
                         />
                         {/* Packing tape stripe across top */}
                         <line
@@ -357,21 +355,26 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
                           y1={(cy - ly - h + cy - ly - wy - h) / 2}
                           x2={(cx + wx + cx) / 2}
                           y2={(cy - wy - h + cy - h) / 2}
-                          stroke="rgba(255,255,255,0.55)"
-                          strokeWidth="5"
+                          stroke="rgba(255,255,255,0.58)"
+                          strokeWidth="7"
                           strokeLinecap="round"
                         />
+                        {/* Shipping label sticker on right face */}
+                        <polygon
+                          points={`${cx + wx * 0.22},${cy - wy * 0.22 - h * 0.62} ${cx + wx * 0.62},${cy - wy * 0.62 - h * 0.62} ${cx + wx * 0.62},${cy - wy * 0.62 - h * 0.22} ${cx + wx * 0.22},${cy - wy * 0.22 - h * 0.22}`}
+                          fill="rgba(255,255,255,0.88)"
+                          rx="2"
+                        />
                         {/* Floating L, W, H tags */}
-                        <text x={cx - lx * 0.65 - 6} y={cy - ly * 0.45 + 16} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="end">
-                          L {lengthCm}cm
+                        <text x={cx - lx * 0.58 - 8} y={cy - ly * 0.4 + 22} fill="rgba(255,255,255,0.95)" fontSize="11.5" fontWeight="800" textAnchor="end">
+                          L {lengthCm} cm
                         </text>
-                        <text x={cx + wx * 0.65 + 6} y={cy - wy * 0.45 + 16} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="start">
-                          W {widthCm}cm
+                        <text x={cx + wx * 0.58 + 8} y={cy - wy * 0.4 + 22} fill="rgba(255,255,255,0.95)" fontSize="11.5" fontWeight="800" textAnchor="start">
+                          W {widthCm} cm
                         </text>
-                        <text x={cx + wx + 10} y={cy - wy - h * 0.5 + 3} fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="700" textAnchor="start">
-                          H {heightCm}cm
+                        <text x={cx + wx + 12} y={cy - wy - h * 0.5 + 4} fill="rgba(255,255,255,0.95)" fontSize="11.5" fontWeight="800" textAnchor="start">
+                          H {heightCm} cm
                         </text>
-                        <text x="0" y="0" opacity="0">{bBack}</text>
                       </g>
                     );
                   })()}
