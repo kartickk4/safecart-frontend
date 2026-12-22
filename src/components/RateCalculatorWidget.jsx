@@ -69,12 +69,19 @@ export default function RateCalculatorWidget({
   const [error, setError] = useState('');
   const [hasCalculated, setHasCalculated] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState(null);
+  const [swapCount, setSwapCount] = useState(0);
 
   // Volumetric weight calculation: (L * W * H) / 5000
   const volumetricWeight = showDimensions 
     ? parseFloat(((parseFloat(length) || 0) * (parseFloat(width) || 0) * (parseFloat(height) || 0) / 5000).toFixed(2))
     : 0;
-  const chargeableWeight = Math.max(parseFloat(weightKg) || 0.5, volumetricWeight);
+  const deadWeightNum = parseFloat(weightKg) || 0.5;
+  const chargeableWeight = Math.max(deadWeightNum, volumetricWeight);
+  const isVolumetricHigher = showDimensions && volumetricWeight > deadWeightNum;
+  const maxBarWeight = Math.max(deadWeightNum, volumetricWeight, 0.5);
+  const fromValid = Boolean(fromPincode && validatePincode(fromPincode).isValid);
+  const toValid = Boolean(toPincode && validatePincode(toPincode).isValid);
+  const routeReady = fromValid && toValid;
 
   const handleCalculateRates = async (e, forcedFreightType = null, forcedFromPin = null, forcedToPin = null) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -164,6 +171,7 @@ export default function RateCalculatorWidget({
   const potentialSavings = Math.max(25, standardCounterRate - Math.round(lowestRateNum));
 
   const handleSwapPincodes = () => {
+    setSwapCount((c) => c + 1);
     const temp = fromPincode;
     setFromPincode(toPincode);
     setToPincode(temp);
@@ -174,66 +182,84 @@ export default function RateCalculatorWidget({
   };
 
   return (
-    <div className={`w-full bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden ${
-      variant === 'embedded' ? 'p-4 sm:p-6' : 'p-5 sm:p-7'
-    }`}>
-      {/* HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1E56E3] text-[11px] font-extrabold uppercase tracking-wide">
-            <Zap className="w-3.5 h-3.5 text-[#1E56E3]" />
-            Live Courier Rate Calculator
-          </div>
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-1">
-            {isReverseMode ? 'Reverse Freight Rate Calculator' : 'Compare Forward Courier Rates'}
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {isReverseMode 
-              ? 'Real-time reverse pickup rates from Delhivery, Shadowfax & Xpressbees'
-              : 'Real-time rates from Delhivery, Shadowfax, Xpressbees & Ekart • Free Doorstep Pickup'}
-          </p>
-        </div>
+    <div className="sk-card-accent w-full bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.18)] overflow-hidden">
+      {/* BRANDED CONSOLE HEADER */}
+      <div className={`relative overflow-hidden px-5 sm:px-7 py-5 text-white transition-colors duration-300 ${
+        isReverseMode
+          ? 'bg-gradient-to-br from-[#131836] via-[#1E2356] to-[#3730A3]'
+          : 'bg-gradient-to-br from-[#0B1733] via-[#10234E] to-[#17398A]'
+      }`}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-blue-400/15 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 left-12 w-36 h-36 rounded-full bg-emerald-400/10 blur-2xl"
+        />
 
-        {/* Forward Mode COD / Prepaid Sliding Toggle (Hidden for Reverse) */}
-        {!isReverseMode && (
-          <div className="relative grid grid-cols-2 p-1 bg-slate-100 rounded-xl self-start sm:self-auto border border-slate-200/60 min-w-[152px]">
-            <span
-              aria-hidden="true"
-              className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-xs"
-              style={{ transform: paymentMode === 'cod' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
-            />
-            <button
-              type="button"
-              onClick={() => { setPaymentMode('prepaid'); }}
-              className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                paymentMode === 'prepaid'
-                  ? 'text-[#1E56E3]'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Prepaid
-            </button>
-            <button
-              type="button"
-              onClick={() => { setPaymentMode('cod'); }}
-              className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                paymentMode === 'cod'
-                  ? 'text-amber-700'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              COD
-            </button>
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-blue-100">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+              </span>
+              Live Courier Rate Calculator
+            </div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight mt-2">
+              {isReverseMode ? 'Reverse Freight Rate Console' : 'Compare Live Courier Rates'}
+            </h3>
+            <p className="text-xs text-blue-100/75 mt-0.5">
+              {isReverseMode
+                ? 'Doorstep return pickups across Delhivery, Shadowfax & Xpressbees'
+                : 'Delhivery · Shadowfax · Xpressbees · Ekart — free doorstep pickup'}
+            </p>
           </div>
-        )}
+
+          {/* Forward Mode COD / Prepaid Sliding Toggle (glass pill inside header) */}
+          {!isReverseMode && (
+            <div className="relative grid grid-cols-2 p-1 bg-white/10 border border-white/15 backdrop-blur-sm rounded-xl self-start sm:self-auto min-w-[160px] shrink-0">
+              <span
+                aria-hidden="true"
+                className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm"
+                style={{ transform: paymentMode === 'cod' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
+              />
+              <button
+                type="button"
+                onClick={() => setPaymentMode('prepaid')}
+                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${
+                  paymentMode === 'prepaid'
+                    ? 'text-[#1E56E3]'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                Prepaid
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMode('cod')}
+                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${
+                  paymentMode === 'cod'
+                    ? 'text-amber-600'
+                    : 'text-white/80 hover:text-white'
+                }`}
+              >
+                COD
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* FREIGHT TYPE SLIDING TOGGLE (FORWARD vs REVERSE FREIGHT) */}
-      <div className="pt-4 pb-1">
-        <div className="relative grid grid-cols-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/70">
+      <div className={variant === 'embedded' ? 'p-4 sm:p-6' : 'p-5 sm:p-7'}>
+        {/* FREIGHT TYPE SLIDING TOGGLE (FORWARD vs REVERSE) */}
+        <div className="relative grid grid-cols-2 p-1 bg-[#F1F5FB] rounded-2xl border border-slate-200/75">
           <span
             aria-hidden="true"
-            className="sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm"
+            className={`sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm border ${
+              isReverseMode ? 'border-indigo-100' : 'border-blue-100'
+            }`}
             style={{ transform: isReverseMode ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           />
           <button
@@ -242,10 +268,10 @@ export default function RateCalculatorWidget({
               setFreightType('forward');
               handleCalculateRates(null, 'forward');
             }}
-            className={`relative z-10 py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
               !isReverseMode
                 ? 'text-[#1E56E3]'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <Truck className="w-4 h-4" />
@@ -257,317 +283,377 @@ export default function RateCalculatorWidget({
               setFreightType('reverse');
               handleCalculateRates(null, 'reverse');
             }}
-            className={`relative z-10 py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
               isReverseMode
                 ? 'text-indigo-700'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <RotateCcw className="w-4 h-4 text-indigo-600" />
+            <RotateCcw className="w-4 h-4" />
             <span>Reverse Freight</span>
           </button>
         </div>
-      </div>
 
-      {/* INPUT FORM */}
-      <form onSubmit={handleCalculateRates} className="pt-4 space-y-4">
-        {/* PINCODES ROW WITH SWAP BUTTON */}
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#1E56E3]" />
-                {isReverseMode ? 'Return Pickup Pincode' : 'Pickup Pincode'}
-              </label>
-              {fromPincode && (
-                <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
-                  validatePincode(fromPincode).isValid ? 'text-emerald-600' : 'text-slate-400'
-                }`}>
-                  {validatePincode(fromPincode).isValid ? (
-                    <>
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      <span>Valid PIN ✓</span>
-                    </>
-                  ) : (
-                    <span>{fromPincode.length}/6</span>
+        {/* INPUT FORM */}
+        <form onSubmit={handleCalculateRates} className="pt-5 space-y-5">
+          {/* CONNECTED ROUTE CONSOLE (PICKUP ⇄ DELIVERY) */}
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F4F7FC] border border-slate-200/75 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 sm:gap-3 items-end">
+              {/* Pickup Pincode */}
+              <div className="min-w-0">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
+                  <span className={`w-2 h-2 rounded-full ${isReverseMode ? 'bg-indigo-500' : 'bg-[#1E56E3]'}`} />
+                  {isReverseMode ? 'Return Pickup' : 'Pickup PIN'}
+                </label>
+                <div className="relative">
+                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    fromValid ? 'text-emerald-600' : 'text-slate-400'
+                  }`} />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={fromPincode}
+                    onChange={(e) => {
+                      const pin = sanitizePincode(e.target.value);
+                      setFromPincode(pin);
+                      if (error) setError('');
+                      if (pin.length === 6 && toPincode && toPincode.length === 6) {
+                        handleCalculateRates(null, freightType, pin, toPincode);
+                      }
+                    }}
+                    placeholder={isReverseMode ? '110001' : '400001'}
+                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
+                      fromValid
+                        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
+                        : fromPincode && fromPincode.length === 6 && !fromValid
+                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                        : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                    }`}
+                  />
+                  {fromPincode && (
+                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
+                      fromValid ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                    }`}>
+                      {fromValid ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        `${fromPincode.length}/6`
+                      )}
+                    </span>
                   )}
-                </span>
-              )}
-            </div>
-            <div className="relative">
-              <input
-                type="text"
-                maxLength={6}
-                value={fromPincode}
-                onChange={(e) => {
-                  const pin = sanitizePincode(e.target.value);
-                  setFromPincode(pin);
-                  if (error) setError('');
-                  if (pin.length === 6 && toPincode && toPincode.length === 6) {
-                    handleCalculateRates(null, freightType, pin, toPincode);
-                  }
-                }}
-                placeholder={isReverseMode ? "e.g. 110001" : "e.g. 400001"}
-                className={`w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-50/80 focus:bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 transition ${
-                  fromPincode && validatePincode(fromPincode).isValid
-                    ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
-                    : fromPincode && fromPincode.length === 6 && !validatePincode(fromPincode).isValid
-                    ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15 bg-rose-50/40'
-                    : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/20'
-                }`}
-              />
-            </div>
-          </div>
+                </div>
+              </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                {isReverseMode ? 'Return Destination Pincode' : 'Delivery Pincode'}
-              </label>
-              <div className="flex items-center gap-2">
-                {toPincode && (
-                  <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
-                    validatePincode(toPincode).isValid ? 'text-emerald-600' : 'text-slate-400'
-                  }`}>
-                    {validatePincode(toPincode).isValid ? (
-                      <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Valid PIN ✓</span>
-                      </>
-                    ) : (
-                      <span>{toPincode.length}/6</span>
-                    )}
-                  </span>
-                )}
+              {/* Animated Route Connector + Swap Button */}
+              <div className="flex sm:flex-col items-center justify-center sm:pb-1 gap-2">
+                <div className="hidden sm:block w-14 h-[2px] rounded-full overflow-hidden bg-slate-200">
+                  {routeReady && <div className="w-full h-full sk-route-dash-flow" />}
+                </div>
                 <button
                   type="button"
                   onClick={handleSwapPincodes}
-                  className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer transition"
                   title="Swap origin and destination"
+                  aria-label="Swap pickup and delivery pincodes"
+                  className="press-spring w-9 h-9 rounded-full bg-white border border-slate-200 shadow-xs hover:border-[#1E56E3] hover:text-[#1E56E3] text-slate-600 flex items-center justify-center cursor-pointer transition-colors duration-150"
                 >
-                  <ArrowLeftRight className="w-3 h-3" />
-                  <span>Swap</span>
+                  <ArrowLeftRight
+                    className="w-4 h-4 transition-transform duration-300"
+                    style={{
+                      transform: `rotate(${swapCount * 180}deg)`,
+                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
+                  />
                 </button>
+                <div className="hidden sm:block w-14 h-[2px] rounded-full overflow-hidden bg-slate-200">
+                  {routeReady && <div className="w-full h-full sk-route-dash-flow" />}
+                </div>
+              </div>
+
+              {/* Delivery Pincode */}
+              <div className="min-w-0">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  {isReverseMode ? 'Return Warehouse' : 'Delivery PIN'}
+                </label>
+                <div className="relative">
+                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    toValid ? 'text-emerald-600' : 'text-slate-400'
+                  }`} />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={toPincode}
+                    onChange={(e) => {
+                      const pin = sanitizePincode(e.target.value);
+                      setToPincode(pin);
+                      if (error) setError('');
+                      if (pin.length === 6 && fromPincode && fromPincode.length === 6) {
+                        handleCalculateRates(null, freightType, fromPincode, pin);
+                      }
+                    }}
+                    placeholder={isReverseMode ? '400001' : '110001'}
+                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
+                      toValid
+                        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
+                        : toPincode && toPincode.length === 6 && !toValid
+                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                        : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                    }`}
+                  />
+                  {toPincode && (
+                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
+                      toValid ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                    }`}>
+                      {toValid ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        `${toPincode.length}/6`
+                      )}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="relative">
-              <input
-                type="text"
-                maxLength={6}
-                value={toPincode}
-                onChange={(e) => {
-                  const pin = sanitizePincode(e.target.value);
-                  setToPincode(pin);
-                  if (error) setError('');
-                  if (pin.length === 6 && fromPincode && fromPincode.length === 6) {
-                    handleCalculateRates(null, freightType, fromPincode, pin);
-                  }
-                }}
-                placeholder={isReverseMode ? "e.g. 400001" : "e.g. 110001"}
-                className={`w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-50/80 focus:bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 transition ${
-                  toPincode && validatePincode(toPincode).isValid
-                    ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
-                    : toPincode && toPincode.length === 6 && !validatePincode(toPincode).isValid
-                    ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/15 bg-rose-50/40'
-                    : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/20'
-                }`}
-              />
+
+            {/* Quick City Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5 text-[11px]">
+              <span className="shrink-0 font-semibold text-slate-400 mr-0.5">
+                {isReverseMode ? 'Quick Return:' : 'Popular:'}
+              </span>
+              {POPULAR_DESTINATIONS.map((dest) => {
+                const active = toPincode === dest.pincode;
+                return (
+                  <button
+                    key={dest.pincode}
+                    type="button"
+                    onClick={() => {
+                      setToPincode(dest.pincode);
+                      if (error) setError('');
+                      if (fromPincode && fromPincode.length === 6) {
+                        handleCalculateRates(null, freightType, fromPincode, dest.pincode);
+                      }
+                    }}
+                    className={`press-spring shrink-0 px-2.5 py-1 rounded-full font-semibold transition-colors duration-150 border cursor-pointer ${
+                      active
+                        ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200/90 hover:border-blue-300 hover:text-[#1E56E3]'
+                    }`}
+                  >
+                    {dest.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
 
-        {/* POPULAR CITIES CHIPS */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] text-slate-500">
-          <span className="shrink-0 font-semibold text-slate-400">
-            {isReverseMode ? 'Quick Return Destination:' : 'Quick Deliver To:'}
-          </span>
-          {POPULAR_DESTINATIONS.map((dest) => (
-            <button
-              key={dest.pincode}
-              type="button"
-              onClick={() => {
-                setToPincode(dest.pincode);
-                if (error) setError('');
-                if (fromPincode && fromPincode.length === 6) {
-                  handleCalculateRates(null, freightType, fromPincode, dest.pincode);
-                }
-              }}
-              className={`shrink-0 px-2 py-0.5 rounded-md font-semibold transition border cursor-pointer ${
-                toPincode === dest.pincode
-                  ? 'bg-blue-100 text-[#1E56E3] border-blue-300 font-bold'
-                  : 'bg-slate-100/80 text-slate-600 border-slate-200 hover:bg-slate-200/70'
-              }`}
-            >
-              {dest.name} ({dest.pincode})
-            </button>
-          ))}
-        </div>
+          {/* WEIGHT PRESETS & CHARGEABLE BADGE */}
+          <div>
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                <Package className="w-3.5 h-3.5 text-[#1E56E3]" />
+                Parcel Weight
+              </span>
+              <span
+                key={chargeableWeight}
+                className="sk-weight-pop inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/70 text-[11px] font-extrabold text-[#1E56E3] tabular-nums"
+              >
+                Chargeable: {chargeableWeight} kg
+                {isVolumetricHigher && (
+                  <span className="text-[10px] font-bold text-amber-600">· Vol.</span>
+                )}
+              </span>
+            </div>
 
-        {/* WEIGHT PRESETS */}
-        <div>
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
-            <span className="flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-slate-600" />
-              Dead Weight
-            </span>
-            <span className="text-[11px] text-[#1E56E3] font-extrabold">
-              Chargeable: {chargeableWeight} kg
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {WEIGHT_PRESETS.map((w) => {
+                const active = !isCustomWeight && weightKg === w;
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => {
+                      setWeightKg(w);
+                      setIsCustomWeight(false);
+                    }}
+                    className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer tabular-nums ${
+                      active
+                        ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
+                        : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
+                    }`}
+                  >
+                    {w} kg
+                  </button>
+                );
+              })}
 
-          <div className="flex flex-wrap items-center gap-2">
-            {WEIGHT_PRESETS.map((w) => (
               <button
-                key={w}
                 type="button"
-                onClick={() => {
-                  setWeightKg(w);
-                  setIsCustomWeight(false);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
-                  !isCustomWeight && weightKg === w
-                    ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                onClick={() => setIsCustomWeight(true)}
+                className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer ${
+                  isCustomWeight
+                    ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
+                    : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
                 }`}
               >
-                {w} kg
+                Custom
               </button>
-            ))}
 
+              {isCustomWeight && (
+                <div className="sk-field-in flex items-center gap-1.5 bg-white border border-blue-200 rounded-xl px-2.5 py-1.5 shadow-xs">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    max="100"
+                    value={customWeight || weightKg}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0.1;
+                      setCustomWeight(e.target.value);
+                      setWeightKg(val);
+                    }}
+                    className="w-16 text-xs font-mono font-bold text-slate-900 focus:outline-none tabular-nums"
+                    placeholder="0.5"
+                    autoFocus
+                  />
+                  <span className="text-[11px] text-slate-500 font-bold">kg</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* DIMENSIONS ACCORDION (SMOOTH GPU REVEAL + VOLUMETRIC COMPARISON BAR) */}
+          <div>
             <button
               type="button"
-              onClick={() => setIsCustomWeight(true)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
-                isCustomWeight
-                  ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
+              onClick={() => setShowDimensions(!showDimensions)}
+              className="text-xs text-[#1E56E3] font-bold hover:text-[#1240B8] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              Custom
+              <ChevronDown
+                className="w-3.5 h-3.5 transition-transform duration-200"
+                style={{ transform: showDimensions ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              />
+              {showDimensions ? 'Hide Parcel Dimensions' : 'Add Dimensions (L × W × H in cm)'}
             </button>
 
-            {isCustomWeight && (
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  max="100"
-                  value={customWeight || weightKg}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value) || 0.1;
-                    setCustomWeight(e.target.value);
-                    setWeightKg(val);
-                  }}
-                  className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:border-[#1E56E3]"
-                  placeholder="kg"
-                />
-                <span className="text-xs text-slate-500 font-semibold">kg</span>
+            <div className="sk-accordion" data-open={showDimensions ? 'true' : 'false'}>
+              <div className="sk-accordion-inner">
+                <div className="mt-3 p-4 rounded-2xl bg-[#F4F7FC] border border-slate-200/80 space-y-3">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {[
+                      { label: 'Length (cm)', val: length, setter: setLength },
+                      { label: 'Width (cm)', val: width, setter: setWidth },
+                      { label: 'Height (cm)', val: height, setter: setHeight }
+                    ].map((dim) => (
+                      <div key={dim.label}>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                          {dim.label}
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={dim.val}
+                          onChange={(e) => dim.setter(e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#1E56E3] focus:ring-2 focus:ring-blue-500/15 tabular-nums transition-[border-color,box-shadow]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Live Actual vs Volumetric Comparison */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-600 font-semibold">Actual Weight</span>
+                      <span className="font-mono font-bold text-slate-800 tabular-nums">{deadWeightNum} kg</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                      <div
+                        className="h-full origin-left rounded-full bg-[#1E56E3] transition-transform duration-300"
+                        style={{
+                          transform: `scaleX(${Math.min(1, deadWeightNum / maxBarWeight)})`,
+                          transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] pt-1">
+                      <span className="text-slate-600 font-semibold">Volumetric ({length}×{width}×{height}/5000)</span>
+                      <span className={`font-mono font-bold tabular-nums ${isVolumetricHigher ? 'text-amber-600' : 'text-slate-800'}`}>
+                        {volumetricWeight} kg {isVolumetricHigher ? '(billed)' : ''}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                      <div
+                        className={`h-full origin-left rounded-full transition-transform duration-300 ${
+                          isVolumetricHigher ? 'bg-amber-500' : 'bg-emerald-500'
+                        }`}
+                        style={{
+                          transform: `scaleX(${Math.min(1, volumetricWeight / maxBarWeight)})`,
+                          transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
           </div>
-        </div>
 
-        {/* DIMENSIONS TOGGLE */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setShowDimensions(!showDimensions)}
-            className="text-xs text-[#1E56E3] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+          {/* COD VALUE ACCORDION (IF COD AND FORWARD MODE) */}
+          <div className="sk-accordion" data-open={!isReverseMode && paymentMode === 'cod' ? 'true' : 'false'}>
+            <div className="sk-accordion-inner">
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-extrabold text-amber-900 block">COD Order Value</span>
+                  <span className="text-[11px] text-amber-700 block">Amount courier collects at doorstep</span>
+                </div>
+                <div className="flex items-center gap-1 bg-white px-3 py-2 rounded-xl border border-amber-200 shadow-xs">
+                  <span className="text-xs font-bold text-amber-900">₹</span>
+                  <input
+                    type="number"
+                    min="100"
+                    max="50000"
+                    value={declaredValue}
+                    onChange={(e) => setDeclaredValue(e.target.value)}
+                    className="w-20 text-xs font-mono font-bold text-slate-900 focus:outline-none tabular-nums"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* SUBMIT BUTTON */}
+          <ButtonLoader
+            type="submit"
+            loading={loading}
+            loadingText="Calculating Live Rates..."
+            icon={<Calculator className="w-4 h-4" />}
+            className={`sk-cta-sheen btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold shadow-lg transition-colors duration-200 ${
+              isReverseMode
+                ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-indigo-600/25'
+                : 'bg-gradient-to-r from-[#1E56E3] to-[#1240B8] hover:from-[#1848C4] hover:to-[#0F359A] shadow-blue-600/25'
+            }`}
           >
-            {showDimensions ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            {showDimensions ? 'Hide Parcel Dimensions' : '+ Add Dimensions (L × W × H in cm)'}
-          </button>
+            {isReverseMode ? 'Check Reverse Pickup Rates' : 'Check Available Courier Rates'}
+          </ButtonLoader>
 
-          {showDimensions && (
-            <div className="mt-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-3 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-0.5">Length (cm)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={length}
-                  onChange={(e) => setLength(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"
-                />
+          {error && (
+            <div className="sk-field-in p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+                <span>{error}</span>
               </div>
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-0.5">Width (cm)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={width}
-                  onChange={(e) => setWidth(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-0.5">Height (cm)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={height}
-                  onChange={(e) => setHeight(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800"
-                />
-              </div>
-              <div className="col-span-3 text-[11px] text-slate-500 pt-1">
-                Volumetric Weight: <strong className="text-slate-700">{volumetricWeight} kg</strong> ({length} × {width} × {height} / 5000)
-              </div>
+              <button
+                type="button"
+                onClick={() => setError('')}
+                className="text-rose-500 hover:text-rose-800 p-0.5 rounded cursor-pointer"
+                title="Dismiss"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
-        </div>
-
-        {/* COD VALUE (IF COD AND FORWARD MODE) */}
-        {!isReverseMode && paymentMode === 'cod' && (
-          <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-bold text-amber-900 block">COD Order Value</span>
-              <span className="text-[11px] text-amber-700 block">Amount courier collects at doorstep</span>
-            </div>
-            <div className="flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-xl border border-amber-200">
-              <span className="text-xs font-bold text-amber-900">₹</span>
-              <input
-                type="number"
-                min="100"
-                max="50000"
-                value={declaredValue}
-                onChange={(e) => setDeclaredValue(e.target.value)}
-                className="w-20 text-xs font-bold text-slate-900 focus:outline-none"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* SUBMIT BUTTON */}
-        <ButtonLoader
-          type="submit"
-          loading={loading}
-          loadingText="Calculating Live Rates..."
-          icon={<Calculator className="w-4 h-4" />}
-          className="sk-cta-sheen btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold"
-        >
-          {isReverseMode ? 'Check Reverse Pickup Rates' : 'Check Available Courier Rates'}
-        </ButtonLoader>
-
-        {error && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
-              <span>{error}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setError('')}
-              className="text-rose-500 hover:text-rose-800 p-0.5 rounded cursor-pointer"
-              title="Dismiss"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-      </form>
+        </form>
 
       {/* LOADING SKELETON DISPLAY */}
       {loading && (
@@ -732,7 +818,7 @@ export default function RateCalculatorWidget({
                   });
                 }
               }}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="sk-cta-sheen btn-press w-full py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg shadow-emerald-600/20 transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>
                 {isReverseMode
@@ -752,6 +838,7 @@ export default function RateCalculatorWidget({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

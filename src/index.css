@@ -131,12 +131,49 @@
   .sk-orb-b,
   .sk-float-slow,
   .sk-route-dot,
-  .sk-field-in {
+  .sk-field-in,
+  .sk-accordion-inner,
+  .sk-weight-pop,
+  .sk-route-dash-flow {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Smooth GPU-friendly Accordion Reveal (grid-template-rows) */
+.sk-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms var(--ease-oneui), opacity 220ms var(--ease-oneui);
+}
+.sk-accordion[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.sk-accordion-inner {
+  overflow: hidden;
+}
+
+@keyframes skWeightPop {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.sk-weight-pop {
+  animation: skWeightPop 240ms var(--ease-spring) both;
+}
+
+@keyframes skRouteDashFlow {
+  to { background-position: 24px 0; }
+}
+.sk-route-dash-flow {
+  background-image: linear-gradient(90deg, #1E56E3 50%, transparent 50%);
+  background-size: 12px 2px;
+  background-repeat: repeat-x;
+  animation: skRouteDashFlow 0.9s linear infinite;
 }
 
 @keyframes skFieldIn {
