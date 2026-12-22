@@ -1565,57 +1565,6 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               <span>Instant UPI</span>
             </span>
           </div>
-
-          {/* PhonePe Merchant Compliance Active Policy Links */}
-          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-slate-500">
-            <a
-              href="/contact"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('contact'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Contact Us
-            </a>
-            <span>•</span>
-            <a
-              href="/terms"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('terms'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Terms & Conditions
-            </a>
-            <span>•</span>
-            <a
-              href="/privacy"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('privacy'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Privacy Policy
-            </a>
-            <span>•</span>
-            <a
-              href="/shipping"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('shipping'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Shipping & Delivery
-            </a>
-            <span>•</span>
-            <a
-              href="/refunds"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('refunds'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Refunds & Cancellations
-            </a>
-            <span>•</span>
-            <a
-              href="/pricing"
-              onClick={(e) => { e.preventDefault(); setShowLegalModal('services'); }}
-              className="hover:text-[#1E56E3] hover:underline transition cursor-pointer"
-            >
-              Products & Pricing (INR ₹)
-            </a>
-          </div>
           </div>
         </div>
       </div>
