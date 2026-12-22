@@ -857,7 +857,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             />
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                SecureKaro
+                SecureKaro Logistics
               </h1>
               <p className="text-xs text-blue-200 font-medium">Logistics Aggregator &amp; Shipping Software</p>
             </div>
@@ -1352,7 +1352,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-extrabold text-slate-900">
-                Registered Business: SecureKaro
+                Registered Business: SecureKaro Logistics
               </span>
               <span className="text-[10px] font-mono text-slate-500">
                 Trade Licence: 0917P453826577951
@@ -1713,7 +1713,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               </div>
               <div>
                 <span className="text-[10px] font-black tracking-wider uppercase text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full inline-block mb-1">
-                  SecureKaro Ambassador Program
+                  SecureKaro Logistics Ambassador Program
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900">Have a Referral Code?</h3>
               </div>

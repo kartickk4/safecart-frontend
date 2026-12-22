@@ -299,7 +299,7 @@ export default function Sidebar({
               />
               {!isCollapsed && (
                 <div className="min-w-0 animate-in fade-in duration-150">
-                  <h1 className="font-black text-slate-900 text-sm tracking-tight truncate">SecureKaro</h1>
+                  <h1 className="font-black text-slate-900 text-sm tracking-tight truncate">SecureKaro Logistics</h1>
                   <p className="text-[10px] text-slate-500 font-semibold truncate leading-tight">{roleTitle}</p>
                 </div>
               )}
