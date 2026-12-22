@@ -1,5 +1,5 @@
 import { AnimatedBalance } from './AnimatedNumber';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   ArrowLeft, 
@@ -41,12 +41,17 @@ export default function PaymentCheckoutModal({
   user
 }) {
   useModalBackButton(isOpen, onClose, 'payment_checkout');
+  const [liveWalletBalance, setLiveWalletBalance] = useState(null);
   const rawPayableAmount = parseFloat((Number(amount) || 0).toFixed(2));
   const isServerWelcomeEligible = user?.welcomeOffer?.eligible === true && !isDeductFromSettlement && rawPayableAmount > 0;
   const welcomeDiscount = isServerWelcomeEligible ? Math.min(Number(user?.welcomeOffer?.amount || 50), rawPayableAmount) : 0;
   const payableAmount = Math.max(0, parseFloat((rawPayableAmount - welcomeDiscount).toFixed(2)));
-  const currentWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
-  const hasSufficientWallet = currentWallet > 0 && currentWallet >= payableAmount;
+  const propWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
+  const userWalletFallback = parseFloat((Number(user?.walletBalance ?? user?.totalWalletBalance ?? 0) || 0).toFixed(2));
+  const currentWallet = liveWalletBalance !== null
+    ? liveWalletBalance
+    : (propWallet > 0 ? propWallet : userWalletFallback);
+  const hasSufficientWallet = payableAmount <= 0 || (currentWallet > 0 && currentWallet >= payableAmount);
   const isRawWalletInsufficient = currentWallet < rawPayableAmount && rawPayableAmount > 0;
   const shortfall = Math.max(0, parseFloat((payableAmount - currentWallet).toFixed(2)));
   const rechargeAmount = Math.max(200, shortfall > 0 ? shortfall : payableAmount);
@@ -56,6 +61,35 @@ export default function PaymentCheckoutModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [processingNote, setProcessingNote] = useState('');
+
+  // Always fetch authoritative live wallet balance when checkout opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    walletAPI.getBalance()
+      .then((res) => {
+        if (!active || !res?.data) return;
+        const serverBal = parseFloat(
+          (Number(res.data.walletBalance ?? res.data.totalWalletBalance ?? 0) || 0).toFixed(2)
+        );
+        setLiveWalletBalance(serverBal);
+        if (onUpdateUser && user && Number(user.walletBalance) !== serverBal) {
+          onUpdateUser({ ...user, walletBalance: serverBal });
+        }
+      })
+      .catch(() => {
+        // Keep prop/user fallback if request fails
+      });
+    return () => { active = false; };
+  }, [isOpen]);
+
+  // Auto-select WALLET once live balance loads or when payable amount is ₹0.00
+  useEffect(() => {
+    if (!isOpen) return;
+    if (isDeductFromSettlement || hasSufficientWallet) {
+      setSelectedMethod('WALLET');
+    }
+  }, [isOpen, isDeductFromSettlement, hasSufficientWallet]);
 
   if (!isOpen) return null;
 
@@ -453,7 +487,9 @@ export default function PaymentCheckoutModal({
               <span>Book Shipment (Deduct from COD)</span>
             ) : selectedMethod === 'WALLET' ? (
               hasSufficientWallet ? (
-                paymentMode === 'prepaid' ? (
+                payableAmount <= 0 ? (
+                  <span>Book Shipment (₹0.00 — Offer Applied)</span>
+                ) : paymentMode === 'prepaid' ? (
                   <span>Book Shipment (₹{payableAmount.toFixed(2)} from Wallet)</span>
                 ) : (
                   <span>Pay ₹{payableAmount.toFixed(2)} from Wallet &amp; Book</span>
