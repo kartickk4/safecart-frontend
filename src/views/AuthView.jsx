@@ -1093,14 +1093,10 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           </div>
 
           {/* Key Metric Strip */}
-          <div className="sk-hero-enter sk-hero-delay-4 grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg">
+          <div className="sk-hero-enter sk-hero-delay-4 grid grid-cols-2 gap-6 pt-4 border-t border-slate-200/80 max-w-sm">
             <div>
               <div className="text-2xl xl:text-3xl font-black text-slate-900 tracking-tight tabular-nums">29,000+</div>
               <div className="text-xs font-semibold text-slate-500 mt-0.5">Indian pincodes</div>
-            </div>
-            <div>
-              <div className="text-2xl xl:text-3xl font-black text-[#1E56E3] tracking-tight tabular-nums">4+</div>
-              <div className="text-xs font-semibold text-slate-500 mt-0.5">Courier networks</div>
             </div>
             <div>
               <div className="text-2xl xl:text-3xl font-black text-emerald-600 tracking-tight tabular-nums">₹0</div>
