@@ -228,9 +228,9 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
               <div>
                 <div className="flex items-center gap-1.5 text-sm sm:text-base font-black text-slate-900">
                   <MapPin className="w-4 h-4 text-[#1E56E3]" />
-                  <span>700049 → 700124</span>
+                  <span>Kolkata → Local Zone</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">0.5 kg · Prepaid · Sample local route (incl. GST)</p>
+                <p className="text-xs text-slate-500 mt-0.5">0.5 kg · Prepaid · Illustrative local route (incl. GST)</p>
               </div>
               <div className="inline-flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
                 <button
