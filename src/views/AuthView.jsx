@@ -4,6 +4,7 @@ import { authAPI, profileAPI, clearApiCache } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
 import FanDeckOtpInput from '../components/FanDeckOtpInput';
 import { validateEmail, validatePincode, sanitizePincode } from '../utils/validators';
+import PublicLandingSections from '../components/PublicLandingSections';
 const LegalComplianceView = React.lazy(() => import('./LegalComplianceView'));
 import { auth, RecaptchaVerifier, googleProvider, signInWithPopup, GoogleAuthProvider } from '../firebase';
 
@@ -840,7 +841,8 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-[#F7F9FC]">
+    <div className="w-full bg-[#F7F9FC]">
+      <div className="min-h-screen w-full flex bg-[#F7F9FC]">
       {/* LEFT HERO COLUMN - ROYAL BLUE SECUREKARO BRANDING */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#1E56E3] via-[#1649CC] to-[#0D38A8] text-white p-8 xl:p-12 flex-col justify-between relative overflow-hidden select-none">
         {/* Background glow elements */}
@@ -933,7 +935,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               <div>
                 <h3 className="font-bold text-xs text-white">Cheapest Multi-Carrier Rates</h3>
                 <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Compare Delhivery, Shadowfax &amp; DTDC from just ₹42/500g across India.
+                  Compare Delhivery, Shadowfax &amp; DTDC from just ₹31/500g across India.
                 </p>
               </div>
             </div>
@@ -2319,6 +2321,16 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
       {/* Invisible reCAPTCHA container for Firebase Phone Auth */}
       <div id="recaptcha-container"></div>
+      </div>
+
+      {/* Public Pricing, Weight Estimator, Features & Corporate Footer (Seller Portal) */}
+      {typeof window !== 'undefined' && window.location.hostname.toLowerCase() !== 'buyer.securekaro.in' && (
+        <PublicLandingSections
+          onScrollToAuth={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onOpenLegal={(tab) => setShowLegalModal(tab)}
+          onOpenTrack={onOpenPublicTrack}
+        />
+      )}
     </div>
   );
 }
