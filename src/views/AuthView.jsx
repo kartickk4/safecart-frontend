@@ -841,179 +841,159 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   };
 
   return (
-    <div className="w-full bg-[#F7F9FC]">
-      <div className="min-h-screen w-full flex bg-[#F7F9FC]">
-      {/* LEFT HERO COLUMN - ROYAL BLUE SECUREKARO BRANDING */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#1E56E3] via-[#1649CC] to-[#0D38A8] text-white p-8 xl:p-12 flex-col justify-between relative overflow-hidden select-none">
-        {/* Background glow elements */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-24 -right-24 w-[30rem] h-[30rem] bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
-
-        {/* Brand Header */}
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
+    <div className="w-full sk-hero-mesh min-h-screen">
+      {/* Unified Floating Glass Top Navigation */}
+      <header className="sticky top-0 z-40 w-full px-3 sm:px-6 pt-3 pointer-events-none">
+        <nav className="pointer-events-auto max-w-6xl mx-auto bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-[0_8px_30px_-14px_rgba(15,31,75,0.18)] rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+          <a
+            href="/"
+            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="flex items-center gap-2.5 min-w-0 shrink-0"
+          >
             <img
               src="/logo.jpg"
-              alt="SecureKaro"
-              className="w-10 h-10 rounded-xl object-cover shadow-lg border border-white/40 bg-white"
+              alt="SecureKaro Logistics"
+              className="w-8 h-8 rounded-xl object-cover border border-slate-200/80 bg-white shadow-xs"
             />
+            <span className="font-black text-slate-900 text-sm sm:text-[15px] tracking-tight truncate">
+              SecureKaro Logistics
+            </span>
+          </a>
+
+          <div className="hidden md:flex items-center gap-5 text-xs font-bold text-slate-600">
+            <a href="#rate-calculator" className="hover:text-[#1E56E3] transition">Live Rates</a>
+            <a href="#pricing" className="hover:text-[#1E56E3] transition">Pricing</a>
+            <a href="#how-it-works" className="hover:text-[#1E56E3] transition">How It Works</a>
+            <button
+              type="button"
+              onClick={onOpenPublicTrack}
+              className="hover:text-[#1E56E3] transition cursor-pointer"
+            >
+              Track Order
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(false);
+                setError('');
+                onModeChange?.('login');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsSignUp(true);
+                setError('');
+                onModeChange?.('register');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs font-extrabold shadow-sm cursor-pointer"
+            >
+              <span>Start Free</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Unified Seamless Hero Grid (Left Value Prop + Right Elevated Auth Card) */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* LEFT HERO COLUMN */}
+        <div className="hidden lg:flex lg:col-span-7 flex-col gap-6 pr-4">
+          <div className="sk-hero-enter inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs text-xs font-bold text-slate-700 self-start">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>B2C Courier Booking &amp; Delivery Protection</span>
+          </div>
+
+          <div className="space-y-4">
+            <h1 className="sk-hero-enter sk-hero-delay-1 text-4xl xl:text-[52px] font-black tracking-tight leading-[1.08] text-slate-900">
+              Ship smarter from <span className="text-[#1E56E3]">₹31 / 500 gm.</span>
+            </h1>
+            <p className="sk-hero-enter sk-hero-delay-2 text-base xl:text-[17px] text-slate-600 leading-relaxed max-w-xl">
+              Compare live rates across <strong className="text-slate-900">Delhivery, Shadowfax, NimbusPost &amp; Shiprocket</strong>, recover failed deliveries automatically via WhatsApp NDR, and track every order in one clean dashboard.
+            </p>
+          </div>
+
+          <div className="sk-hero-enter sk-hero-delay-3 flex items-center gap-3">
+            <a
+              href="#rate-calculator"
+              className="btn-press inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-sm font-extrabold shadow-md shadow-blue-500/20"
+            >
+              <span>Calculate Live Rates</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a
+              href="#pricing"
+              className="btn-press inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 text-sm font-bold shadow-2xs"
+            >
+              <span>View Pricing</span>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </a>
+          </div>
+
+          {/* Key Metric Strip */}
+          <div className="sk-hero-enter sk-hero-delay-4 grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                SecureKaro Logistics
-              </h1>
-              <p className="text-xs text-blue-200 font-medium">Logistics Aggregator &amp; Shipping Software</p>
+              <div className="text-2xl xl:text-3xl font-black text-slate-900 tracking-tight tabular-nums">29,000+</div>
+              <div className="text-xs font-semibold text-slate-500 mt-0.5">Indian pincodes</div>
             </div>
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] text-blue-100 font-semibold mt-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            B2C Courier Booking &amp; Delivery Protection Platform
-          </div>
-        </div>
-
-        {/* Hero Copy & Highlight Badges */}
-        <div className="relative z-10 max-w-xl my-4">
-          <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight text-white mb-2">
-            Ship with confidence.<br />
-            <span className="text-blue-200">Protected on Delivery.</span>
-          </h2>
-          <p className="text-blue-100 text-xs xl:text-sm leading-relaxed mb-4">
-            All-in-one logistics copilot with guaranteed 24-hour COD remittances, instant AI WhatsApp booking, and zero-loss RTO fraud shield across 29,000+ Indian pincodes.
-          </p>
-
-          {/* Key Stat Counter Capsules */}
-          <div className="grid grid-cols-3 gap-2.5 mb-4">
-            <div className="p-2.5 xl:p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center transition hover:bg-white/15">
-              <div className="text-base xl:text-lg font-black text-white flex items-center justify-center gap-1">
-                <Zap className="w-4 h-4 text-amber-300" />
-                <span>24 Hours</span>
-              </div>
-              <div className="text-[10px] xl:text-[11px] text-blue-200 font-medium mt-0.5">COD Wallet Payout</div>
+            <div>
+              <div className="text-2xl xl:text-3xl font-black text-[#1E56E3] tracking-tight tabular-nums">4+</div>
+              <div className="text-xs font-semibold text-slate-500 mt-0.5">Courier networks</div>
             </div>
-            <div className="p-2.5 xl:p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center transition hover:bg-white/15">
-              <div className="text-base xl:text-lg font-black text-emerald-300">Pay Later</div>
-              <div className="text-[10px] xl:text-[11px] text-blue-200 font-medium mt-0.5 leading-tight">Pay after parcel delivered</div>
-            </div>
-            <div className="p-2.5 xl:p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center transition hover:bg-white/15">
-              <div className="text-base xl:text-lg font-black text-white">29,000+</div>
-              <div className="text-[10px] xl:text-[11px] text-blue-200 font-medium mt-0.5">Pincodes Connected</div>
+            <div>
+              <div className="text-2xl xl:text-3xl font-black text-emerald-600 tracking-tight tabular-nums">₹0</div>
+              <div className="text-xs font-semibold text-slate-500 mt-0.5">Monthly fee</div>
             </div>
           </div>
 
-          {/* 6 High-Impact Merchant Benefit Cards */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-2.5">
-            {/* Benefit 1: 24h Settlement */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-amber-400/20 text-amber-300 shrink-0 mt-0.5">
-                <Zap className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">24h Express Settlement</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Automated wallet &amp; bank transfer within 24 hours of verified delivery.
-                </p>
-              </div>
-            </div>
-
-            {/* Benefit 2: Smart RTO Protection */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-emerald-400/20 text-emerald-300 shrink-0 mt-0.5">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">Smart RTO &amp; NDR Shield</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Automated WhatsApp recovery for failed attempts + ₹40 weekly seller relief.
-                </p>
-              </div>
-            </div>
-
-            {/* Benefit 3: Multi-Carrier Shipping Rates */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-blue-400/20 text-blue-200 shrink-0 mt-0.5">
-                <Truck className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">Cheapest Multi-Carrier Rates</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Compare Delhivery, Shadowfax &amp; DTDC from just ₹31/500g across India.
-                </p>
-              </div>
-            </div>
-
-            {/* Benefit 4: AI WhatsApp Copilot */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-purple-400/20 text-purple-200 shrink-0 mt-0.5">
-                <MessageSquare className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">AI WhatsApp Dispatch</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Paste buyer orders or voice notes to generate instant AWB shipping labels.
-                </p>
-              </div>
-            </div>
-
-            {/* Benefit 5: Weight Shield */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-teal-400/20 text-teal-200 shrink-0 mt-0.5">
-                <Scale className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">Weight Dispute Shield</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Pre-pickup parcel scale photo proof stops fake courier weight penalties.
-                </p>
-              </div>
-            </div>
-
-            {/* Benefit 6: In-Box QR Sign-Off */}
-            <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-start gap-3 transition hover:bg-white/15">
-              <div className="p-2 rounded-xl bg-rose-400/20 text-rose-300 shrink-0 mt-0.5">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-xs text-white">In-Box QR &amp; OTP Sign-Off</h3>
-                <p className="text-[10.5px] text-blue-100 leading-snug mt-0.5">
-                  Doorstep verification eliminates package theft and fraudulent returns.
-                </p>
-              </div>
-            </div>
+          {/* Compact Feature Pills */}
+          <div className="sk-hero-enter sk-hero-delay-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs">
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Smart WhatsApp NDR</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#1E56E3]" />
+              <span>RTO Risk Predictor</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs">
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <span>₹5 Off Every Rate</span>
+            </span>
           </div>
         </div>
 
-        {/* Footer info */}
-        <div className="relative z-10 text-xs text-blue-200 flex items-center justify-between border-t border-white/10 pt-3">
-          <span>&copy; {new Date().getFullYear()} SecureKaro · B2C Courier &amp; Logistics Aggregator</span>
-          <span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" /> 256-Bit SSL Encrypted</span>
-        </div>
-      </div>
+        {/* RIGHT ELEVATED AUTH CARD */}
+        <div className="lg:col-span-5 flex items-center justify-center w-full">
+          <div className="sk-hero-enter sk-hero-delay-2 w-full max-w-md space-y-5 sm:space-y-6 bg-white rounded-3xl border border-slate-200/90 shadow-[0_22px_60px_-24px_rgba(15,31,75,0.2)] p-5 sm:p-8">
 
-      {/* RIGHT AUTH FORM COLUMN */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center px-4 py-6 sm:p-12 bg-white">
-        <div className="w-full max-w-md space-y-6 sm:space-y-8">
-
-          {/* MOBILE BRAND IDENTITY HEADER (SHOWN ONLY ON MOBILE PHONES) */}
-          <div className="lg:hidden pb-4 border-b border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/logo.jpg"
-                alt="SecureKaro"
-                className="w-10 h-10 rounded-2xl object-cover shadow-md shadow-blue-600/15 border border-slate-200/80 bg-white"
-              />
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-lg font-black tracking-tight text-slate-900">SecureKaro</h1>
-                  <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-50 text-[#1E56E3] border border-blue-200">
-                    Logistics
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 font-medium">B2C Courier Booking & Delivery Protection</p>
-              </div>
+          {/* Mobile Hero Headline (compact above auth form) */}
+          <div className="lg:hidden pb-3 border-b border-slate-100 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[10.5px] font-extrabold text-[#1E56E3]">
+                <Truck className="w-3 h-3" />
+                <span>From ₹31 / 500 gm</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold">
+                <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                <span>SSL Secured</span>
+              </span>
             </div>
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold shadow-2xs">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>SSL Secured</span>
-            </div>
+            <h1 className="text-xl font-black tracking-tight text-slate-900">
+              Ship smarter across India.
+            </h1>
+            <a href="#rate-calculator" className="inline-flex items-center gap-1 text-xs font-bold text-[#1E56E3]">
+              <span>Try live rate calculator below</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
 
           {/* Top Pill Tab Switcher */}

@@ -119,10 +119,62 @@
   .oneui-stagger-1,
   .oneui-stagger-2,
   .oneui-stagger-3,
-  .oneui-stagger-4 {
+  .oneui-stagger-4,
+  .sk-reveal,
+  .sk-hero-enter,
+  .sk-scale-bar {
     animation: none !important;
     transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
+}
+
+/* ── Unified Landing Hero & Scroll-Reveal (GPU Compositor Only) ──────────── */
+.sk-hero-mesh {
+  background-color: #F4F7FC;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 14% 12%, rgba(30, 86, 227, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 18%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(30, 86, 227, 0.06), transparent 65%);
+}
+
+@keyframes skHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sk-hero-enter {
+  animation: skHeroEnter 520ms var(--ease-oneui) both;
+}
+.sk-hero-delay-1 { animation-delay: 60ms; }
+.sk-hero-delay-2 { animation-delay: 120ms; }
+.sk-hero-delay-3 { animation-delay: 180ms; }
+.sk-hero-delay-4 { animation-delay: 240ms; }
+
+.sk-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition:
+    opacity 540ms var(--ease-oneui),
+    transform 540ms var(--ease-oneui);
+  will-change: opacity, transform;
+}
+.sk-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.sk-scale-bar {
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-oneui);
 }
 
 .shadow-card-hover {
