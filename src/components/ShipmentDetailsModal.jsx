@@ -1781,7 +1781,8 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
               </div>
             )}
 
-            {/* Return Policy Status & Seller Toggle */}
+            {/* Return Policy Status & Seller Toggle (hidden for reverse pickup shipments) */}
+            {!currentShipment.isReverse && currentShipment.shipmentType !== 'reverse' && (
             <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className={`p-2 rounded-xl ${currentShipment.returnAllowed !== false ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}`}>
@@ -1840,6 +1841,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                 )
               )}
             </div>
+            )}
 
 
 
