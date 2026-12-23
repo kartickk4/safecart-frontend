@@ -3533,30 +3533,78 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
                 {/* Seller Cashback Credited / Pending Settlement Card */}
                 {cashbackEarned > 0 ? (
-                  <div className="flex items-center gap-3 mx-auto max-w-xs mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-left shadow-sm animate-in zoom-in-95 duration-300">
-                    <div className="w-9 h-9 rounded-xl bg-[#1E56E3] text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <Wallet className="w-4 h-4" />
+                  <div className="mx-auto max-w-sm mt-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-white border border-emerald-200/85 shadow-[0_10px_28px_-14px_rgba(16,185,129,0.28)] overflow-hidden text-left animate-in zoom-in-95 duration-250">
+                    <div className="p-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <Wallet className="w-4.5 h-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-black text-emerald-700 tabular-nums">
+                              +₹{cashbackEarned}
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-900 truncate">
+                              Cashback Credited
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
+                            {cashbackDetails?.tierLabel || cashbackDetails?.tier
+                              ? `${cashbackDetails.tierLabel || cashbackDetails.tier} · Added to Wallet`
+                              : 'Added to your SecureKaro Wallet'}
+                          </p>
+                        </div>
+                      </div>
+                      {cashbackDetails?.orderNumberToday && (
+                        <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums">
+                          Order #{cashbackDetails.orderNumberToday}
+                        </span>
+                      )}
                     </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-blue-900">₹{cashbackEarned} Cashback Credited! 🎉</p>
-                      <p className="text-[11px] text-blue-700 leading-snug">
-                        {cashbackDetails?.orderNumberToday
-                          ? `Order #${cashbackDetails.orderNumberToday} today (${cashbackDetails.tierLabel || cashbackDetails.tier}) • Daily tiers: 1–10 ₹8, 11–25 ₹7, 26–50 ₹6, 51+ ₹${cashbackDetails.floorAmount ?? 5} min floor (resets midnight IST).`
-                          : 'Added to your SecureKaro Wallet. Use it to save on your next shipment.'}
-                      </p>
-                    </div>
+
+                    {cashbackDetails?.orderNumberToday && (
+                      <div className="px-3.5 pb-3 pt-2 border-t border-emerald-100/90 bg-slate-50/50 space-y-1.5">
+                        <div className="grid grid-cols-4 gap-1.5 text-center">
+                          {[
+                            { label: '1–10', amount: '₹8', active: cashbackDetails.orderNumberToday <= 10 },
+                            { label: '11–25', amount: '₹7', active: cashbackDetails.orderNumberToday >= 11 && cashbackDetails.orderNumberToday <= 25 },
+                            { label: '26–50', amount: '₹6', active: cashbackDetails.orderNumberToday >= 26 && cashbackDetails.orderNumberToday <= 50 },
+                            { label: '51+', amount: `₹${cashbackDetails.floorAmount ?? 5}`, active: cashbackDetails.orderNumberToday >= 51 }
+                          ].map((tier) => (
+                            <div
+                              key={tier.label}
+                              className={`rounded-lg py-1 px-1 border transition-colors ${
+                                tier.active
+                                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+                                  : 'bg-white border-slate-200/80 text-slate-500'
+                              }`}
+                            >
+                              <div className={`text-[9px] font-bold ${tier.active ? 'text-emerald-100' : 'text-slate-400'}`}>
+                                {tier.label}
+                              </div>
+                              <div className="text-[11px] font-extrabold tabular-nums">
+                                {tier.amount}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-[10px] font-medium text-slate-400 text-center">
+                          Daily cashback tiers reset at midnight IST
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : cashbackDetails?.pendingSettlement ? (
-                  <div className="flex items-center gap-3 mx-auto max-w-xs mt-3 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-left shadow-sm">
-                    <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <Wallet className="w-4 h-4" />
+                  <div className="flex items-center gap-3 mx-auto max-w-sm mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Wallet className="w-4.5 h-4.5" />
                     </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-amber-950">
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-amber-950 tabular-nums">
                         ₹{cashbackDetails.expectedAmount || 8} Cashback Pending Settlement
                       </p>
-                      <p className="text-[11px] text-amber-800 leading-snug">
-                        {cashbackDetails.message || 'Cashback will be credited once shipping charges are debited at settlement.'}
+                      <p className="text-[11px] text-amber-800/85 leading-snug mt-0.5">
+                        {cashbackDetails.message || 'Credited once shipping charges settle on delivery.'}
                       </p>
                     </div>
                   </div>
