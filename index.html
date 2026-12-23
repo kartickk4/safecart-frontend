@@ -66,15 +66,110 @@
       "description": "B2C courier booking, logistics aggregator, and parcel delivery verification platform. Domestic shipping starting at ₹31 INR per 500g."
     }
     </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "SecureKaro B2C Courier & Shipping Services",
+      "provider": {
+        "@type": "Organization",
+        "name": "SecureKaro Logistics",
+        "url": "https://securekaro.in/"
+      },
+      "areaServed": "IN",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Shipping Tariffs (INR)",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Surface Shipping (500 gm)",
+            "price": "31.00",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "name": "Air Express Shipping (500 gm)",
+            "price": "69.00",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "name": "Reverse Pickup Shipping (500 gm)",
+            "price": "42.00",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "name": "Platform Account (Monthly Subscription)",
+            "price": "0.00",
+            "priceCurrency": "INR"
+          }
+        ]
+      }
+    }
+    </script>
 
     <!-- Self-hosted fonts (Inter, Plus Jakarta Sans) bundled via @fontsource for zero third-party IP leakage -->
   </head>
   <body class="bg-[#F7F9FC] text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
     <div id="root">
-      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#F7F9FC;font-family:system-ui,-apple-system,sans-serif;">
-        <div style="width:36px;height:36px;border:3px solid #DBEAFE;border-top-color:#1E56E3;border-radius:9999px;animation:sk-spin 0.8s linear infinite;"></div>
-        <span style="font-size:12px;font-weight:700;color:#475569;letter-spacing:0.02em;">Loading SecureKaro...</span>
-      </div>
+      <main style="max-width:860px;margin:0 auto;padding:48px 20px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6;">
+        <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:32px;">
+          <div>
+            <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-0.02em;">SecureKaro Logistics</h1>
+            <p style="margin:4px 0 0;font-size:14px;color:#475569;">B2C Courier Booking, Multi-Carrier Shipping &amp; Delivery Protection · Trade Licence: 0917P453826577951</p>
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#1e56e3;">
+            <span style="width:16px;height:16px;border:2px solid #dbeafe;border-top-color:#1e56e3;border-radius:9999px;animation:sk-spin 0.8s linear infinite;display:inline-block;"></span>
+            Loading app...
+          </span>
+        </header>
+        <section aria-labelledby="sk-pricing-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-bottom:24px;">
+          <h2 id="sk-pricing-heading" style="margin:0 0 12px;font-size:20px;font-weight:800;">Shipping Pricing &amp; Tariffs (INR ₹)</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <thead>
+              <tr style="text-align:left;border-bottom:2px solid #e2e8f0;color:#475569;">
+                <th style="padding:8px 0;">Service</th>
+                <th style="padding:8px 0;">Starting Price (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px 0;">Surface Shipping (Forward, per 500 gm)</td>
+                <td style="padding:10px 0;font-weight:700;">₹31.00 INR</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px 0;">Air Express Shipping (Forward, per 500 gm)</td>
+                <td style="padding:10px 0;font-weight:700;">₹69.00 INR</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px 0;">Reverse Pickup / Return Shipping (per 500 gm)</td>
+                <td style="padding:10px 0;font-weight:700;">₹42.00 INR</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px 0;">COD Handling Fee</td>
+                <td style="padding:10px 0;font-weight:700;">₹30.00 INR or 2% (whichever is higher)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px 0;">Closed Shipping Wallet Top-Up Range</td>
+                <td style="padding:10px 0;font-weight:700;">₹200.00 INR – ₹50,000.00 INR</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0;">Platform Account (Monthly Subscription)</td>
+                <td style="padding:10px 0;font-weight:700;">₹0.00 INR / month</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin:12px 0 0;font-size:12px;color:#64748b;">Final courier charges depend on origin/destination pincode, parcel weight, and payment mode. Applicable GST is included in live checkout quotes.</p>
+        </section>
+        <footer style="font-size:13px;color:#475569;">
+          <p style="margin:0 0 8px;"><strong>Contact:</strong> +91 7044255626 · logistic@securekaro.in · Kolkata, West Bengal, India</p>
+          <p style="margin:0;">
+            <a href="/pricing">Pricing</a> · <a href="/contact">Contact Us</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy Policy</a> · <a href="/shipping">Shipping Policy</a> · <a href="/refunds">Refund &amp; Cancellation</a>
+          </p>
+        </footer>
+      </main>
       <style>@keyframes sk-spin{to{transform:rotate(360deg)}}</style>
     </div>
     <noscript>

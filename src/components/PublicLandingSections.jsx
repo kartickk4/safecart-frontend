@@ -234,6 +234,66 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
             </p>
           </div>
         </div>
+
+        {/* Full Transparent Tariff & Fee Schedule (INR) */}
+        <div className="mt-6 bg-white rounded-3xl border border-slate-200/85 shadow-[0_12px_36px_-20px_rgba(15,31,75,0.12)] overflow-hidden">
+          <div className="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-black text-slate-900">Complete Tariff &amp; Fee Schedule (INR ₹)</h3>
+              <p className="text-xs text-slate-500">Exact chargeable services &amp; wallet top-up limits on SecureKaro Logistics</p>
+            </div>
+            <a
+              href="/pricing"
+              onClick={(e) => { e.preventDefault(); onOpenLegal?.('services'); }}
+              className="text-xs font-extrabold text-[#1E56E3] hover:underline whitespace-nowrap"
+            >
+              Open Full Pricing Page →
+            </a>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-white border-b border-slate-100 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">Service / Item</th>
+                  <th className="px-6 py-3">Rate / Range (INR)</th>
+                  <th className="px-6 py-3">Billing Note</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Surface Shipping (Forward)</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-[#1E56E3] tabular-nums">From ₹31.00 / 500 gm</td>
+                  <td className="px-6 py-3.5 text-slate-500">Prepaid or COD · incl. GST in live quote</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Air Express Shipping (Forward)</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">From ₹69.00 / 500 gm</td>
+                  <td className="px-6 py-3.5 text-slate-500">Priority metro lanes · incl. GST in live quote</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Reverse Pickup / Return Shipping</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">From ₹42.00 / 500 gm</td>
+                  <td className="px-6 py-3.5 text-slate-500">Doorstep QC return to seller warehouse</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">COD Handling Fee</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">₹30.00 or 2%</td>
+                  <td className="px-6 py-3.5 text-slate-500">Whichever is higher on COD orders</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Closed Shipping Wallet Top-Up</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-emerald-700 tabular-nums">₹200.00 – ₹50,000.00</td>
+                  <td className="px-6 py-3.5 text-slate-500">UPI / Cards / NetBanking via PhonePe</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Platform Account Subscription</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-emerald-700 tabular-nums">₹0.00 / month</td>
+                  <td className="px-6 py-3.5 text-slate-500">Zero setup or monthly platform fee</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </RevealSection>
 
       {/* 3. Interactive 3D Isometric Parcel Lab (Actual vs Volumetric Weight) */}
