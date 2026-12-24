@@ -1872,7 +1872,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                                       <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
                                       Delhivery Direct
                                     </span>
-                                  ) : quote.isDirectShadowfax || quote.aggregator === 'shadowfax_direct' || quote.aggregator === 'direct' || ((quote.baseSlug === 'shadowfax' || quote.slug === 'shadowfax') && !quote.slug.startsWith('nimbus') && !(quote.aggregator || '').toLowerCase().includes('nimbus')) ? (
+                                  ) : quote.isDirectShadowfax || quote.aggregator === 'shadowfax_direct' || quote.aggregator === 'direct' ? (
                                     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                                       <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                       Shadowfax Direct
@@ -1999,7 +1999,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                                         <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
                                         Delhivery Direct
                                       </span>
-                                    ) : quote.isDirectShadowfax || quote.aggregator === 'shadowfax_direct' || quote.aggregator === 'direct' || ((quote.baseSlug === 'shadowfax' || quote.slug === 'shadowfax') && !quote.slug.startsWith('nimbus') && !(quote.aggregator || '').toLowerCase().includes('nimbus')) ? (
+                                    ) : quote.isDirectShadowfax || quote.aggregator === 'shadowfax_direct' || quote.aggregator === 'direct' ? (
                                       <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.2 rounded-full">
                                         <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                         Shadowfax Direct
