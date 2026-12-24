@@ -4,7 +4,7 @@ import {
   X, ShieldCheck, ArrowRight, ArrowLeft, AlertTriangle, RotateCcw,
   Camera, Phone, Truck, Star, Zap, Check, Lock, RefreshCw, Clock, Award,
   CreditCard, Banknote, Search, Sparkles, TrendingDown, Plane, LayoutGrid, List, Scale,
-  CheckCircle2, AlertCircle, Eye, Download, Copy, ClipboardPaste
+  CheckCircle2, AlertCircle, Eye, Download, Copy, ClipboardPaste, Wallet
 } from 'lucide-react';
 import { shipmentAPI, profileAPI, downloadShippingLabel } from '../services/api';
 import CarrierLogo from './CarrierLogo';
@@ -2146,6 +2146,53 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                       : 'Order manifested and AWB waybill is active. Courier pickup is pending confirmation.'}
                   </p>
                 </div>
+
+                {/* Seller Cashback Credited / Pending Settlement Card */}
+                {Number(createdData.sellerCashbackEarned || createdData.cashbackEarned || 0) > 0 ? (
+                  <div className="mx-auto max-w-md rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-white border border-emerald-200/85 shadow-[0_10px_28px_-14px_rgba(16,185,129,0.28)] overflow-hidden text-left">
+                    <div className="p-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                          <Wallet className="w-4.5 h-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-black text-emerald-700 tabular-nums">
+                              +₹{Number(createdData.sellerCashbackEarned || createdData.cashbackEarned || 0)}
+                            </span>
+                            <span className="text-xs font-extrabold text-slate-900 truncate">
+                              Cashback Credited
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
+                            {createdData.cashbackDetails?.tierLabel || createdData.cashbackDetails?.tier
+                              ? `${createdData.cashbackDetails.tierLabel || createdData.cashbackDetails.tier} · Added to Wallet`
+                              : 'Added to your SecureKaro Wallet'}
+                          </p>
+                        </div>
+                      </div>
+                      {createdData.cashbackDetails?.orderNumberToday && (
+                        <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums">
+                          Order #{createdData.cashbackDetails.orderNumberToday}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ) : createdData.cashbackDetails?.pendingSettlement ? (
+                  <div className="flex items-center gap-3 mx-auto max-w-md p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Wallet className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-amber-950 tabular-nums">
+                        ₹{createdData.cashbackDetails.expectedAmount || 8} Cashback Pending Settlement
+                      </p>
+                      <p className="text-[11px] text-amber-800/85 leading-snug mt-0.5">
+                        {createdData.cashbackDetails.message || 'Credited once shipping charges settle on delivery.'}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* Receipt Summary Card */}
                 <div className="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/80 text-left max-w-md mx-auto space-y-3">
