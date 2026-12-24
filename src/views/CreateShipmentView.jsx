@@ -3561,38 +3561,6 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                         </span>
                       )}
                     </div>
-
-                    {cashbackDetails?.orderNumberToday && (
-                      <div className="px-3.5 pb-3 pt-2 border-t border-emerald-100/90 bg-slate-50/50 space-y-1.5">
-                        <div className="grid grid-cols-4 gap-1.5 text-center">
-                          {[
-                            { label: '1–10', amount: '₹8', active: cashbackDetails.orderNumberToday <= 10 },
-                            { label: '11–25', amount: '₹7', active: cashbackDetails.orderNumberToday >= 11 && cashbackDetails.orderNumberToday <= 25 },
-                            { label: '26–50', amount: '₹6', active: cashbackDetails.orderNumberToday >= 26 && cashbackDetails.orderNumberToday <= 50 },
-                            { label: '51+', amount: `₹${cashbackDetails.floorAmount ?? 5}`, active: cashbackDetails.orderNumberToday >= 51 }
-                          ].map((tier) => (
-                            <div
-                              key={tier.label}
-                              className={`rounded-lg py-1 px-1 border transition-colors ${
-                                tier.active
-                                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-                                  : 'bg-white border-slate-200/80 text-slate-500'
-                              }`}
-                            >
-                              <div className={`text-[9px] font-bold ${tier.active ? 'text-emerald-100' : 'text-slate-400'}`}>
-                                {tier.label}
-                              </div>
-                              <div className="text-[11px] font-extrabold tabular-nums">
-                                {tier.amount}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="text-[10px] font-medium text-slate-400 text-center">
-                          Daily cashback tiers reset at midnight IST
-                        </p>
-                      </div>
-                    )}
                   </div>
                 ) : cashbackDetails?.pendingSettlement ? (
                   <div className="flex items-center gap-3 mx-auto max-w-sm mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs">
