@@ -6,6 +6,7 @@ import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from './QrScannerModal';
 import CameraCaptureModal from './CameraCaptureModal';
 import BrandedLabelModal from './BrandedLabelModal';
+import ReplacementTimeNotice from './ReplacementTimeNotice';
 import { formatCarrierName, formatAwbCode, formatPickupToken } from '../utils/formatters';
 import { updateShipmentInCache } from '../utils/shipmentCache';
 
@@ -28,6 +29,7 @@ function toSafeImageUrl(rawUrl) {
 export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefresh, user, onRepeatShipment }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showReplacementNotice, setShowReplacementNotice] = useState(false);
   const [renderNow] = useState(() => Date.now());
   const [actionLoading, setActionLoading] = useState(false);
   const [showCancelForm, setShowCancelForm] = useState(false);
@@ -3278,10 +3280,22 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                 </div>
 
                 {/* 3 Option Selector */}
+                <ReplacementTimeNotice
+                  isOpen={showReplacementNotice}
+                  onSwitchToPartial={() => {
+                    setReturnTypeChoice('partial_discount');
+                    setShowReplacementNotice(false);
+                  }}
+                  onContinueReplacement={() => {
+                    setReturnTypeChoice('replacement');
+                    setShowReplacementNotice(false);
+                  }}
+                  onClose={() => setShowReplacementNotice(false)}
+                />
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => setReturnTypeChoice('replacement')}
+                    onClick={() => setShowReplacementNotice(true)}
                     className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition ${
                       returnTypeChoice === 'replacement'
                         ? 'bg-blue-50 border-blue-500 shadow-sm ring-2 ring-blue-500/20'

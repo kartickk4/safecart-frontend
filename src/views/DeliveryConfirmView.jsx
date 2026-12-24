@@ -7,6 +7,7 @@ import {
 import { shipmentAPI, profileAPI } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import QrScannerModal from '../components/QrScannerModal';
+import ReplacementTimeNotice from '../components/ReplacementTimeNotice';
 
 function toSafeMediaUrl(rawUrl) {
   const u = String(rawUrl || '').trim();
@@ -47,6 +48,7 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
   // Return Form State
   const [returnReason, setReturnReason] = useState('Defective / Damaged product received');
   const [returnType, setReturnType] = useState('full_refund'); // 'full_refund' | 'replacement' | 'partial_discount'
+  const [showReplacementNotice, setShowReplacementNotice] = useState(false);
   const [defectDescription, setDefectDescription] = useState('');
   const [defectPhotoUrl, setDefectPhotoUrl] = useState('');
 
@@ -993,7 +995,7 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                     </div>
 
                     <div
-                      onClick={() => setReturnType('replacement')}
+                      onClick={() => setShowReplacementNotice(true)}
                       className={`p-3.5 rounded-2xl border-2 cursor-pointer transition text-left ${
                         returnType === 'replacement'
                           ? 'border-amber-500 bg-amber-50/50 shadow-xs'
@@ -1021,6 +1023,19 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                     </div>
                   </div>
                 </div>
+
+                <ReplacementTimeNotice
+                  isOpen={showReplacementNotice}
+                  onSwitchToPartial={() => {
+                    setReturnType('partial_discount');
+                    setShowReplacementNotice(false);
+                  }}
+                  onContinueReplacement={() => {
+                    setReturnType('replacement');
+                    setShowReplacementNotice(false);
+                  }}
+                  onClose={() => setShowReplacementNotice(false)}
+                />
 
                 {/* Mandatory Package / Defect Evidence (URL or Photo/Video Upload) */}
                 <div>

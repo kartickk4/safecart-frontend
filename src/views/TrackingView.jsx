@@ -5,6 +5,7 @@ import { shipmentAPI } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import { analyzeImageClarity } from '../utils/imageClarity';
 import CameraCaptureModal from '../components/CameraCaptureModal';
+import ReplacementTimeNotice from '../components/ReplacementTimeNotice';
 import { SpinnerArc, TextShimmer, EqualizerBars, BouncingBall } from '../components/Loaders';
 
 export default function TrackingView({ onSelectShipment, user, selectedShipment }) {
@@ -24,6 +25,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
   const [lastSyncedTime, setLastSyncedTime] = useState(new Date());
   const [trackingResult, setTrackingResult] = useState(null);
   const [copiedReturnAwb, setCopiedReturnAwb] = useState(false);
+  const [showReplacementNotice, setShowReplacementNotice] = useState(false);
 
   const cleanUserPhone = (currentUserPhone || '').replace(/\D/g, '').slice(-10);
   const cleanSenderPhone = (trackingResult?.senderPhone || '').replace(/\D/g, '').slice(-10);
@@ -1419,11 +1421,23 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
                   </div>
 
                   {/* 3 Options */}
+                  <ReplacementTimeNotice
+                    isOpen={showReplacementNotice}
+                    onSwitchToPartial={() => {
+                      setReturnTypeChoice('partial_discount');
+                      setShowReplacementNotice(false);
+                    }}
+                    onContinueReplacement={() => {
+                      setReturnTypeChoice('replacement');
+                      setShowReplacementNotice(false);
+                    }}
+                    onClose={() => setShowReplacementNotice(false)}
+                  />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {/* Option 1: Replacement */}
                     <button
                       type="button"
-                      onClick={() => setReturnTypeChoice('replacement')}
+                      onClick={() => setShowReplacementNotice(true)}
                       className={`p-4 rounded-2xl border-2 text-left transition-all ${returnTypeChoice === 'replacement' ? 'border-[#1E56E3] bg-blue-50 shadow-md shadow-blue-100' : 'border-slate-200 bg-white hover:border-blue-200 hover:bg-blue-50/40'}`}
                     >
                       <div className="text-xl mb-2">🔄</div>

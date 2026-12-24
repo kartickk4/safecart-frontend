@@ -10,6 +10,7 @@ import { shipmentAPI } from '../services/api';
 import { uploadImageToHost } from '../services/imageUpload';
 import CameraCaptureModal from '../components/CameraCaptureModal';
 import ConfirmedWithCashback from '../components/ConfirmedWithCashback';
+import ReplacementTimeNotice from '../components/ReplacementTimeNotice';
 
 export default function PublicQrConfirmView({ qrToken }) {
   // ── Component State ────────────────────────────────────────────────────────
@@ -33,6 +34,7 @@ export default function PublicQrConfirmView({ qrToken }) {
 
   // ── 3-Option Return System State ──
   const [returnType, setReturnType] = useState('replacement'); // 'replacement' | 'partial_discount' | 'full_refund'
+  const [showReplacementNotice, setShowReplacementNotice] = useState(false);
   const [returnReason, setReturnReason] = useState('Defective / Damaged product received');
   const [returnComments, setReturnComments] = useState('');
 
@@ -1285,11 +1287,23 @@ export default function PublicQrConfirmView({ qrToken }) {
                     </div>
 
                     {/* The 3 Options Grid */}
+                    <ReplacementTimeNotice
+                      isOpen={showReplacementNotice}
+                      onSwitchToPartial={() => {
+                        setReturnType('partial_discount');
+                        setShowReplacementNotice(false);
+                      }}
+                      onContinueReplacement={() => {
+                        setReturnType('replacement');
+                        setShowReplacementNotice(false);
+                      }}
+                      onClose={() => setShowReplacementNotice(false)}
+                    />
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {/* Option 1: Replacement */}
                       <button
                         type="button"
-                        onClick={() => setReturnType('replacement')}
+                        onClick={() => setShowReplacementNotice(true)}
                         className={`p-3.5 rounded-2xl border-2 text-left transition relative flex flex-col justify-between ${
                           returnType === 'replacement'
                             ? 'border-[#1E56E3] bg-blue-50/90 shadow-md shadow-blue-100 ring-2 ring-blue-500/20'
