@@ -46,11 +46,12 @@ export default function PaymentCheckoutModal({
   const isServerWelcomeEligible = user?.welcomeOffer?.eligible === true && !isDeductFromSettlement && rawPayableAmount > 0;
   const welcomeDiscount = isServerWelcomeEligible ? Math.min(Number(user?.welcomeOffer?.amount || 50), rawPayableAmount) : 0;
   const payableAmount = Math.max(0, parseFloat((rawPayableAmount - welcomeDiscount).toFixed(2)));
-  const propWallet = parseFloat((Number(walletBalance) || 0).toFixed(2));
+  const hasPropWallet = walletBalance !== undefined && walletBalance !== null && Number.isFinite(Number(walletBalance));
+  const propWallet = hasPropWallet ? parseFloat(Number(walletBalance).toFixed(2)) : 0;
   const userWalletFallback = parseFloat((Number(user?.walletBalance ?? user?.totalWalletBalance ?? 0) || 0).toFixed(2));
   const currentWallet = liveWalletBalance !== null
     ? liveWalletBalance
-    : (propWallet > 0 ? propWallet : userWalletFallback);
+    : (hasPropWallet ? propWallet : userWalletFallback);
   const hasSufficientWallet = payableAmount <= 0 || (currentWallet > 0 && currentWallet >= payableAmount);
   const isRawWalletInsufficient = currentWallet < rawPayableAmount && rawPayableAmount > 0;
   const shortfall = Math.max(0, parseFloat((payableAmount - currentWallet).toFixed(2)));

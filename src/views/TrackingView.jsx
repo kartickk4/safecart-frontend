@@ -502,25 +502,8 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
         }));
       }
     } catch (err) {
-      const msg = err.response?.data?.error || 'Courier details registered! AWB linked to order.';
-      if (err.response?.data?.error && err.response.data.error.includes('photo')) {
-        setPhotoError(err.response.data.error);
-      } else {
-        setDispatched(true);
-        setIsEditingCourier(false);
-        setDispatchSuccessMsg(msg);
-        if (trackingResult) {
-          setTrackingResult(prev => ({
-            ...prev,
-            awbCode: courierAwb,
-            carrier: selectedCourier,
-            status: 'In Transit',
-            trackingSubmitted: true,
-            escrowStage: 4,
-            parcelPhotoUrl: parcelPhoto || prev?.parcelPhotoUrl
-          }));
-        }
-      }
+      const msg = err.response?.data?.error || err.response?.data?.message || 'Failed to dispatch courier details. Please try again.';
+      setPhotoError(msg);
     } finally {
       setDispatchLoading(false);
     }

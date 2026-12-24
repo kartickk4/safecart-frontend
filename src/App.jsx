@@ -154,11 +154,12 @@ export default function App() {
         localStorage.removeItem('securekaro_token');
         return null;
       }
+      const isBuyerHost = typeof window !== 'undefined' && /^buyer\./i.test(window.location.hostname || '');
       const isRootOpen = typeof window !== 'undefined' && (window.location.pathname === '' || window.location.pathname === '/');
       if (isRootOpen) {
-        localStorage.setItem('securekaro_active_role', 'Supplier');
+        localStorage.setItem('securekaro_active_role', isBuyerHost ? 'Receiver' : 'Supplier');
       }
-      const savedRole = isRootOpen ? 'Supplier' : localStorage.getItem('securekaro_active_role');
+      const savedRole = isRootOpen ? (isBuyerHost ? 'Receiver' : 'Supplier') : localStorage.getItem('securekaro_active_role');
       if (parsed && savedRole && (savedRole === 'Supplier' || savedRole === 'Receiver')) {
         parsed.activeRole = savedRole;
         parsed.role = savedRole;

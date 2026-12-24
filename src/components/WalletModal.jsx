@@ -620,7 +620,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                       </span>
                     </div>
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
-                        <AnimatedBalance value={displayUnwithdrawable} decimals={0} />
+                        <AnimatedBalance value={Number(cashbackBalance) || 0} decimals={0} />
                     </div>
                   </div>
                 </div>

@@ -434,7 +434,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
 
     const isCod = paymentMode === 'cod';
     const deliveryFee = Number(selectedQuote.exactRate || selectedQuote.price || 0);
-    const codFee = isCod ? (selectedQuote.codCharge || 52) : 0;
+    const codFee = isCod ? Number(selectedQuote.codCharge ?? 0) : 0;
     const totalShippingCharge = deliveryFee;
     const currentWallet = Number(user?.walletBalance) || 0;
     const activeCount = Number(user?.activeShipmentsCount) || 0;
@@ -480,7 +480,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
         deliveryCharge: selectedQuote.exactRate || selectedQuote.price,
         paymentMode: shipmentType === 'reverse' ? 'prepaid' : paymentMode,
         isPrepaid: shipmentType === 'reverse' ? true : !isCod,
-        codCharge: shipmentType === 'reverse' ? 0 : (isCod ? (selectedQuote.codCharge || 52) : 0),
+        codCharge: shipmentType === 'reverse' ? 0 : (isCod ? Number(selectedQuote.codCharge ?? 0) : 0),
         deductFromSettlement: isCod && codSettlementOption === 'deduct_from_cod',
         codFeePaymentMethod: isCod && codSettlementOption === 'deduct_from_cod' ? 'deduct_from_cod' : undefined,
         codSettlementSpeed: isCod ? codSettlementSpeed : 'standard',
@@ -1099,6 +1099,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                     />
                   </div>
 
+                  {shipmentType !== 'reverse' && (
+                  <>
                   <div className={`p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between ${returnAllowed ? 'bg-amber-50/90 border-amber-300 shadow-xs' : 'bg-slate-50/80 border-slate-200'
                     }`}>
                     <div className="flex items-center gap-2.5">
@@ -1157,6 +1159,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                       <div className="w-11 h-6 bg-slate-300 border border-slate-300/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-indigo-600 peer-checked:border-indigo-600 shadow-inner"></div>
                     </label>
                   </div>
+                  </>
+                  )}
 
                   <button
                     type="submit"
