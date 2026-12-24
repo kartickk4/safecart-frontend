@@ -283,9 +283,9 @@
 }
 
 @keyframes skAccentSlide {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-60%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .sk-card-accent {
@@ -297,11 +297,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
+  width: 260%;
   height: 3px;
   background: linear-gradient(90deg, #1E56E3, #0EA5E9, #10B981, #1E56E3);
-  background-size: 260% 100%;
   animation: skAccentSlide 6s ease infinite;
+  will-change: transform;
 }
 
 .sk-cta-sheen {

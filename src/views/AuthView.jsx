@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ShieldCheck, RefreshCw, Eye, EyeOff, Lock, CheckCircle2, ArrowRight, UserCheck, ShoppingBag, Store, Package, X, Sparkles, ChevronRight, Truck, AlertCircle, Gift, Tag, Zap, Scale, MessageSquare, Menu } from 'lucide-react';
 import { authAPI, profileAPI, clearApiCache } from '../services/api';
 import PhoneInput from '../components/PhoneInput';
@@ -46,16 +46,34 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
   const [error, setError] = useState('');
   const [showLegalModal, setShowLegalModal] = useState(null); // null | 'contact' | 'terms' | 'refunds' | 'services'
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeNav, setActiveNav] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const progressBarRef = useRef(null);
+  const isScrolledRef = useRef(false);
+  const activeNavRef = useRef('');
+
+  const handleScrollToAuth = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  const handleOpenLegal = useCallback((tab) => {
+    setShowLegalModal(tab);
+  }, []);
 
   useEffect(() => {
-    const onScroll = () => {
+    let ticking = false;
+    const updateScroll = () => {
+      ticking = false;
       const y = window.scrollY || 0;
-      setIsScrolled(y > 20);
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      const scrolled = y > 20;
+      if (scrolled !== isScrolledRef.current) {
+        isScrolledRef.current = scrolled;
+        setIsScrolled(scrolled);
+      }
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, y / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       const sections = ['rate-calculator', 'pricing', 'how-it-works'];
       let current = '';
@@ -69,9 +87,18 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           }
         }
       }
-      setActiveNav(current);
+      if (current !== activeNavRef.current) {
+        activeNavRef.current = current;
+        setActiveNav(current);
+      }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScroll);
+      }
+    };
+    updateScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -882,9 +909,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       >
         <nav
           aria-label="Primary navigation"
-          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 transition-[padding] duration-250 ease-out ${
-            isScrolled ? 'py-2.5' : 'py-3.5'
-          }`}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-3 py-3"
         >
           {/* Left: Crisp Brand Lockup */}
           <a
@@ -1046,17 +1071,26 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           className="h-[2px] w-full bg-transparent overflow-hidden"
         >
           <div
-            className="h-full origin-left bg-gradient-to-r from-[#1E56E3] via-[#0EA5E9] to-emerald-500 transition-transform duration-75 ease-out"
-            style={{ transform: `scaleX(${scrollProgress})` }}
+            ref={progressBarRef}
+            className="h-full origin-left bg-gradient-to-r from-[#1E56E3] via-[#0EA5E9] to-emerald-500 will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
       </header>
 
       {/* Unified Seamless Hero Grid (Left Value Prop + Right Elevated Auth Card) */}
       <div className="relative overflow-hidden">
-        {/* Ambient drifting depth orbs (GPU transform only) */}
-        <div aria-hidden="true" className="sk-orb-a pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/15 blur-3xl" />
-        <div aria-hidden="true" className="sk-orb-b pointer-events-none absolute top-20 -right-24 w-[28rem] h-[28rem] rounded-full bg-emerald-400/15 blur-3xl" />
+        {/* Ambient drifting depth orbs (radial-gradient + GPU transform only, no blur pass) */}
+        <div
+          aria-hidden="true"
+          className="sk-orb-a pointer-events-none absolute -top-28 -left-28 w-[34rem] h-[34rem] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.18) 0%, rgba(59,130,246,0.06) 42%, transparent 72%)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="sk-orb-b pointer-events-none absolute top-14 -right-28 w-[38rem] h-[38rem] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.18) 0%, rgba(52,211,153,0.06) 42%, transparent 72%)' }}
+        />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         {/* LEFT HERO COLUMN */}
@@ -1120,7 +1154,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
           </div>
           {/* Animated Live Route Preview Strip (gives hero immediate kinetic identity) */}
-          <div className="sk-hero-enter sk-hero-delay-4 sk-float-slow rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/90 shadow-[0_14px_34px_-18px_rgba(15,31,75,0.2)] p-4 max-w-lg">
+          <div className="sk-hero-enter sk-hero-delay-4 sk-float-slow rounded-2xl bg-white/95 border border-slate-200/90 shadow-[0_14px_34px_-18px_rgba(15,31,75,0.2)] p-4 max-w-lg">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
               <span className="inline-flex items-center gap-1.5 text-slate-900">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -1167,7 +1201,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
 
         {/* RIGHT ELEVATED AUTH CARD */}
         <div className="lg:col-span-5 flex items-center justify-center w-full">
-          <div className="sk-hero-enter sk-hero-delay-2 sk-card-accent w-full max-w-md bg-white/95 backdrop-blur-sm rounded-[1.75rem] border border-slate-200/90 shadow-[0_28px_70px_-24px_rgba(15,31,75,0.28)] overflow-hidden">
+          <div className="sk-hero-enter sk-hero-delay-2 sk-card-accent w-full max-w-md bg-white rounded-[1.75rem] border border-slate-200/90 shadow-[0_28px_70px_-24px_rgba(15,31,75,0.28)] overflow-hidden">
             {/* Crisp Branded Card Header Band */}
             <div className="bg-gradient-to-r from-[#0F1F4B] via-[#17399D] to-[#1E56E3] px-5 sm:px-7 py-4 text-white flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -2433,8 +2467,8 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
       {/* Public Pricing, Weight Estimator, Features & Corporate Footer (Seller Portal) */}
       {typeof window !== 'undefined' && window.location.hostname.toLowerCase() !== 'buyer.securekaro.in' && (
         <PublicLandingSections
-          onScrollToAuth={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          onOpenLegal={(tab) => setShowLegalModal(tab)}
+          onScrollToAuth={handleScrollToAuth}
+          onOpenLegal={handleOpenLegal}
           onOpenTrack={onOpenPublicTrack}
         />
       )}

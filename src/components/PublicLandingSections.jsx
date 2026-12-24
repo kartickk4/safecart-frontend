@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { memo, useState, useEffect, useRef } from 'react';
 import {
   ArrowRight,
   Truck,
@@ -56,7 +56,7 @@ function RevealSection({ id, className = '', children }) {
   );
 }
 
-export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onOpenTrack }) {
+const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAuth, onOpenLegal, onOpenTrack }) {
   const [actualKg, setActualKg] = useState(0.5);
   const [lengthCm, setLengthCm] = useState(20);
   const [widthCm, setWidthCm] = useState(15);
@@ -749,4 +749,6 @@ export default function PublicLandingSections({ onScrollToAuth, onOpenLegal, onO
       </footer>
     </div>
   );
-}
+});
+
+export default PublicLandingSections;
