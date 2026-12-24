@@ -2217,7 +2217,20 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                     <span className="text-xs text-slate-400 font-medium">Courier Booked</span>
                     <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                       <Truck className="w-3.5 h-3.5 text-[#1E56E3]" />
-                      {formatCarrierName(createdData.carrierSlug || createdData.pickupCarrier || 'Delhivery')}
+                      <span>
+                        {formatCarrierName(createdData.carrierSlug || createdData.pickupCarrier || 'Delhivery')}
+                        {(() => {
+                          const slug = String(createdData.carrierSlug || '').toLowerCase();
+                          const gw = (createdData.nimbusOrderId || createdData.nimbusAwb || slug.startsWith('nimbus_'))
+                            ? 'via NimbusPost'
+                            : (createdData.shiprocketOrderId || createdData.shiprocketShipmentId || slug.startsWith('sr_') || slug.startsWith('shiprocket_'))
+                              ? 'via Shiprocket'
+                              : (createdData.delhiveryWaybill || createdData.shadowfaxAwb || slug === 'delhivery' || slug === 'shadowfax')
+                                ? 'Direct'
+                                : '';
+                          return gw ? <span className="text-[10px] font-bold text-slate-500 ml-1">({gw})</span> : null;
+                        })()}
+                      </span>
                     </span>
                   </div>
 

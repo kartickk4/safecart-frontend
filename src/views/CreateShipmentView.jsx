@@ -3619,7 +3619,20 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                 <div className="text-right">
                   <span className="text-xs font-black text-slate-900 flex items-center justify-end gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-[#1E56E3]" />
-                    {assignedCarrierName}
+                    <span>
+                      {assignedCarrierName}
+                      {(() => {
+                        const slug = String(createdData.carrierSlug || '').toLowerCase();
+                        const gw = (createdData.nimbusOrderId || createdData.nimbusAwb || slug.startsWith('nimbus_'))
+                          ? 'via NimbusPost'
+                          : (createdData.shiprocketOrderId || createdData.shiprocketShipmentId || slug.startsWith('sr_') || slug.startsWith('shiprocket_'))
+                            ? 'via Shiprocket'
+                            : (createdData.delhiveryWaybill || createdData.shadowfaxAwb || slug === 'delhivery' || slug === 'shadowfax')
+                              ? 'Direct'
+                              : '';
+                        return gw ? <span className="text-[10px] font-bold text-slate-500 ml-1">({gw})</span> : null;
+                      })()}
+                    </span>
                   </span>
                   <span className="block text-[10px] font-semibold text-emerald-600">
                     ✅ Official Courier AWB Assigned
