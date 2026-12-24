@@ -501,7 +501,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                 {/* Line 2: Recipient / Sender Name & Amount */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900 text-sm truncate">
-                    {item.receiverName || (isMerchant ? 'Buyer' : 'Merchant')}
+                    {isMerchant ? (item.receiverName || 'Buyer') : (item.senderName || 'Merchant')}
                   </span>
                   <span className="font-mono font-black tabular-nums text-slate-900 text-sm shrink-0">
                     ₹{item.amount ? Number(item.amount).toLocaleString('en-IN') : '0'}
@@ -655,7 +655,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       {item.shipmentId}
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-900">
-                      {item.receiverName}
+                      {isMerchant ? item.receiverName : (item.senderName || 'Merchant')}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 font-medium">
                       {item.city}
@@ -664,7 +664,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
                       {formatCarrierName(item.carrierName || item.carrierPartner || item.carrierSlug || item.pickupCarrier)}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-900">
-                      ₹{item.amount ? Number(item.amount).toLocaleString('en-IN') : '3,420'}
+                      ₹{item.amount ? Number(item.amount).toLocaleString('en-IN') : '0'}
                     </td>
                     <td className="py-3.5 px-4">
                       {renderProtectionBadge(item.status)}

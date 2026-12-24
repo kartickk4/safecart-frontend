@@ -474,7 +474,7 @@ export default function PublicTrackingView({ initialTrackingId = '', initialPhon
                         <input
                           type="tel"
                           maxLength={10}
-                          value={ndrPhoneVerify || phone}
+                          value={ndrPhoneVerify}
                           onChange={(e) => setNdrPhoneVerify(e.target.value.replace(/\D/g, '').slice(0, 10))}
                           placeholder="10-digit mobile number"
                           className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-slate-50"

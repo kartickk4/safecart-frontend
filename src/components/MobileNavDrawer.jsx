@@ -82,11 +82,12 @@ export default function MobileNavDrawer({
         ] : []),
         { id: 'shipments-list', label: isSupplier ? 'All Shipments' : 'My Orders & Packages', icon: Package },
         { id: 'track', label: 'Live Tracking Journey', icon: Navigation },
-        { id: 'rate-calculator', label: 'Courier Rate Calculator', icon: Calculator, color: 'text-blue-600' },
         ...(isSupplier ? [
+          { id: 'rate-calculator', label: 'Courier Rate Calculator', icon: Calculator, color: 'text-blue-600' },
           { id: 'return-orders', label: 'Return Orders & Tracking', icon: RotateCcw, color: 'text-amber-600' }
         ] : [
-          { id: 'delivery-confirm', label: 'Delivery Sign-Off', icon: CheckCircle2, color: 'text-emerald-600' }
+          { id: 'delivery-confirm', label: 'Delivery Sign-Off', icon: CheckCircle2, color: 'text-emerald-600' },
+          { id: 'return-tracking', label: 'Returns & Tracking', icon: RotateCcw, color: 'text-amber-600' }
         ])
       ]
     },

@@ -405,7 +405,10 @@ export default function App() {
   }, [userId, userActiveRole, currentTab]);
 
   useEffect(() => {
-    if (user && !isSupplier && (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'return-orders' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer' || currentTab === 'offers')) {
+    if (!user || isSupplier) return;
+    if (currentTab === 'return-orders') {
+      setCurrentTab('return-tracking');
+    } else if (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer' || currentTab === 'offers') {
       setCurrentTab('shipments-list');
     }
   }, [user, currentTab, isSupplier]);

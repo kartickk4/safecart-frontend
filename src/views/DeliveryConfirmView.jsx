@@ -1080,16 +1080,16 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
                           e.target.value = '';
                           if (!file) return;
                           setUploadingDefectMedia(true);
-                          setReturnError('');
+                          setError('');
                           try {
                             const { url } = await uploadImageToHost(file, `defect-${shipmentId || 'return'}`);
                             if (url) {
                               setDefectPhotoUrl(url);
                             } else {
-                              setReturnError('Could not upload photo/video. Please try a smaller file (max 25MB) or paste a link.');
+                              setError('Could not upload photo/video. Please try a smaller file (max 25MB) or paste a link.');
                             }
                           } catch (_) {
-                            setReturnError('Upload failed. Please try again or paste a link.');
+                            setError('Upload failed. Please try again or paste a link.');
                           } finally {
                             setUploadingDefectMedia(false);
                           }

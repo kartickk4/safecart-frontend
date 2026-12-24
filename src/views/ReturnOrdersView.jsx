@@ -663,8 +663,12 @@ export default function ReturnOrdersView({ onSelectShipment, user, isSupplier = 
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                       {isSupplier ? 'Buyer Customer' : 'Supplier'}
                     </span>
-                    <p className="font-bold text-slate-900 mt-0.5">{order.receiverName}</p>
-                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">{order.receiverPhone}</p>
+                    <p className="font-bold text-slate-900 mt-0.5">
+                      {isSupplier ? order.receiverName : (order.senderName || 'Seller')}
+                    </p>
+                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">
+                      {isSupplier ? order.receiverPhone : (order.senderPhone || '—')}
+                    </p>
                   </div>
 
                   <div>
