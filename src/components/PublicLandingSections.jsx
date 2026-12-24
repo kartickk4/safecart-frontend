@@ -166,7 +166,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>29,000+ Indian pincodes covered</span></li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>Delhivery, Shadowfax, Ekart, Xpressbees</span></li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>All-inclusive GST rate display</span></li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>Live multi-carrier rate comparison</span></li>
               </ul>
             </div>
             <p className="text-[11px] font-medium text-slate-400 pt-3 border-t border-slate-100">
@@ -263,12 +263,17 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Surface Shipping (Forward)</td>
                   <td className="px-6 py-3.5 font-mono font-extrabold text-[#1E56E3] tabular-nums">From ₹31.00 / 500 gm</td>
-                  <td className="px-6 py-3.5 text-slate-500">Prepaid or COD · incl. GST in live quote</td>
+                  <td className="px-6 py-3.5 text-slate-500">Prepaid or COD · live carrier rate at checkout</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Air Express Shipping (Forward)</td>
                   <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">From ₹69.00 / 500 gm</td>
-                  <td className="px-6 py-3.5 text-slate-500">Priority metro lanes · incl. GST in live quote</td>
+                  <td className="px-6 py-3.5 text-slate-500">Priority metro lanes · live carrier rate at checkout</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">RTO (Return to Origin)</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">Same as forward freight</td>
+                  <td className="px-6 py-3.5 text-slate-500">Charged per carrier tariff if delivery fails / refused</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Reverse Pickup / Return Shipping</td>
@@ -292,6 +297,38 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          {/* Standard Shipping Zones (A–E) Reference Strip + Weight Rounding Note */}
+          <div className="px-6 py-4 bg-slate-50/60 border-t border-slate-100 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                Standard Shipping Zones (A–E)
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Rates are fetched live from courier partners based on route &amp; zone.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {[
+                { zone: 'Zone A', desc: 'Within City (Local)' },
+                { zone: 'Zone B', desc: 'Within State / Regional' },
+                { zone: 'Zone C', desc: 'Metro to Metro' },
+                { zone: 'Zone D', desc: 'Rest of India' },
+                { zone: 'Zone E', desc: 'Special / NE / J&K' },
+              ].map((item) => (
+                <div
+                  key={item.zone}
+                  className="px-3 py-2 rounded-xl bg-white border border-slate-200/80"
+                >
+                  <span className="block text-[11px] font-black text-[#1E56E3]">{item.zone}</span>
+                  <span className="block text-[11px] text-slate-600 leading-snug">{item.desc}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              <strong className="text-slate-700">Billing Rule:</strong> Shipments are billed on actual or volumetric weight (<span className="font-mono">L × W × H ÷ 5000</span>), whichever is higher, rounded up to the nearest <strong className="text-slate-700">500 gm slab</strong>. Final live carrier freight is shown before booking — zero hidden platform fees.
+            </p>
           </div>
         </div>
       </RevealSection>
