@@ -114,67 +114,83 @@
   </head>
   <body class="bg-[#F7F9FC] text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
     <div id="root">
-      <main style="max-width:860px;margin:0 auto;padding:48px 20px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6;">
-        <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:32px;">
-          <div>
-            <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-0.02em;">SecureKaro Logistics</h1>
-            <p style="margin:4px 0 0;font-size:14px;color:#475569;">B2C Courier Booking, Multi-Carrier Shipping &amp; Delivery Protection · Trade Licence: 0917P453826577951</p>
-          </div>
-          <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#1e56e3;">
-            <span style="width:16px;height:16px;border:2px solid #dbeafe;border-top-color:#1e56e3;border-radius:9999px;animation:sk-spin 0.8s linear infinite;display:inline-block;"></span>
-            Loading app...
-          </span>
-        </header>
-        <section aria-labelledby="sk-pricing-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-bottom:24px;">
-          <h2 id="sk-pricing-heading" style="margin:0 0 12px;font-size:20px;font-weight:800;">Shipping Pricing &amp; Tariffs (INR ₹)</h2>
-          <table style="width:100%;border-collapse:collapse;font-size:14px;">
-            <thead>
-              <tr style="text-align:left;border-bottom:2px solid #e2e8f0;color:#475569;">
-                <th style="padding:8px 0;">Service</th>
-                <th style="padding:8px 0;">Starting Price (INR)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">Surface Shipping (Forward, per 500 gm)</td>
-                <td style="padding:10px 0;font-weight:700;">₹31.00 INR</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">Air Express Shipping (Forward, per 500 gm)</td>
-                <td style="padding:10px 0;font-weight:700;">₹69.00 INR</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">Reverse Pickup / Return Shipping (per 500 gm)</td>
-                <td style="padding:10px 0;font-weight:700;">₹42.00 INR</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">RTO (Return to Origin) Charges</td>
-                <td style="padding:10px 0;font-weight:700;">Same as forward freight (per carrier tariff)</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">COD Handling Fee</td>
-                <td style="padding:10px 0;font-weight:700;">₹30.00 INR or 2% (whichever is higher)</td>
-              </tr>
-              <tr style="border-bottom:1px solid #f1f5f9;">
-                <td style="padding:10px 0;">Closed Shipping Wallet Top-Up Range</td>
-                <td style="padding:10px 0;font-weight:700;">₹200.00 INR – ₹50,000.00 INR</td>
-              </tr>
-              <tr>
-                <td style="padding:10px 0;">Platform Account (Monthly Subscription)</td>
-                <td style="padding:10px 0;font-weight:700;">₹0.00 INR / month</td>
-              </tr>
-            </tbody>
-          </table>
-          <p style="margin:12px 0 0;font-size:12px;color:#64748b;">Weight is billed on actual or volumetric weight (L × W × H ÷ 5000), whichever is higher, rounded up to the nearest 500 gm slab. Final rates vary by courier partner and zone (Zone A Local, Zone B Regional, Zone C Metro-to-Metro, Zone D Rest of India, Zone E Special/NE/J&amp;K) and are displayed live before booking.</p>
-        </section>
-        <footer style="font-size:13px;color:#475569;">
-          <p style="margin:0 0 8px;"><strong>Contact:</strong> +91 7044255626 · logistic@securekaro.in · Kolkata, West Bengal, India</p>
-          <p style="margin:0;">
-            <a href="/pricing">Pricing</a> · <a href="/contact">Contact Us</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy Policy</a> · <a href="/shipping">Shipping Policy</a> · <a href="/refunds">Refund &amp; Cancellation</a>
-          </p>
-        </footer>
+      <main style="min-height:100vh;background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(30,86,227,0.09),transparent 65%),#f4f7fc;padding:28px 16px 40px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;line-height:1.5;box-sizing:border-box;">
+        <div style="max-width:720px;margin:0 auto;">
+          <header style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:18px 20px;box-shadow:0 10px 30px -18px rgba(15,31,75,0.18);margin-bottom:16px;overflow:hidden;position:relative;">
+            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1e56e3,#0ea5e9,#10b981);"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                <img src="/logo.jpg" alt="SecureKaro Logistics" width="44" height="44" style="width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid #e2e8f0;background:#fff;flex-shrink:0;box-shadow:0 4px 12px -4px rgba(30,86,227,0.28);" />
+                <div style="min-width:0;">
+                  <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">SecureKaro Logistics</h1>
+                  <p style="margin:2px 0 0;font-size:12px;color:#475569;">B2C Courier Booking &amp; Shipping Aggregator · Licence: 0917P453826577951</p>
+                </div>
+              </div>
+              <span style="display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:9999px;background:#eff6ff;border:1px solid #dbeafe;font-size:12px;font-weight:700;color:#1e56e3;white-space:nowrap;">
+                <span style="width:13px;height:13px;border:2px solid #bfdbfe;border-top-color:#1e56e3;border-radius:9999px;animation:sk-spin 0.8s linear infinite;display:inline-block;"></span>
+                Loading app...
+              </span>
+            </div>
+            <div style="margin-top:14px;height:3px;width:100%;border-radius:9999px;background:#e2e8f0;overflow:hidden;">
+              <div style="height:100%;width:45%;border-radius:9999px;background:linear-gradient(90deg,#1e56e3,#38bdf8);animation:sk-load-bar 1.3s ease-in-out infinite;"></div>
+            </div>
+          </header>
+
+          <section aria-labelledby="sk-pricing-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -20px rgba(15,31,75,0.14);margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <h2 id="sk-pricing-heading" style="margin:0;font-size:16px;font-weight:800;color:#0f172a;">Shipping Pricing &amp; Tariffs (INR ₹)</h2>
+              <span style="font-size:11px;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:3px 9px;border-radius:9999px;">From ₹31 / 500 gm</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead>
+                <tr style="text-align:left;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;">
+                  <th style="padding:8px 8px 8px 0;">Service</th>
+                  <th style="padding:8px 0;text-align:right;">Starting Price (INR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">Surface Shipping (Forward, per 500 gm)</td>
+                  <td style="padding:10px 0;font-weight:800;color:#1e56e3;text-align:right;white-space:nowrap;">₹31.00 INR</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">Air Express Shipping (Forward, per 500 gm)</td>
+                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;white-space:nowrap;">₹69.00 INR</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">Reverse Pickup / Return Shipping (per 500 gm)</td>
+                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;white-space:nowrap;">₹42.00 INR</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">RTO (Return to Origin) Charges</td>
+                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">Same as forward freight (per carrier tariff)</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">COD Handling Fee</td>
+                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">₹30.00 INR or 2% (whichever is higher)</td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 8px 10px 0;color:#334155;">Closed Shipping Wallet Top-Up Range</td>
+                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">₹200.00 – ₹50,000.00 INR</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 8px 10px 0;color:#334155;">Platform Account (Monthly Subscription)</td>
+                  <td style="padding:10px 0;font-weight:800;color:#047857;text-align:right;white-space:nowrap;">₹0.00 INR / month</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="margin:12px 0 0;padding-top:10px;border-top:1px solid #f1f5f9;font-size:11px;color:#64748b;line-height:1.5;">Weight is billed on actual or volumetric weight (L × W × H ÷ 5000), whichever is higher, rounded up to the nearest 500 gm slab. Final rates vary by courier partner and zone (Zone A Local, Zone B Regional, Zone C Metro-to-Metro, Zone D Rest of India, Zone E Special/NE/J&amp;K) and are displayed live before booking.</p>
+          </section>
+
+          <footer style="text-align:center;font-size:12px;color:#64748b;padding:4px 8px;">
+            <p style="margin:0 0 6px;"><strong style="color:#334155;">Contact:</strong> +91 7044255626 · logistic@securekaro.in · Kolkata, West Bengal, India</p>
+            <p style="margin:0;">
+              <a href="/pricing" style="color:#1e56e3;text-decoration:none;font-weight:600;">Pricing</a> · <a href="/contact" style="color:#1e56e3;text-decoration:none;font-weight:600;">Contact Us</a> · <a href="/terms" style="color:#475569;text-decoration:none;">Terms</a> · <a href="/privacy" style="color:#475569;text-decoration:none;">Privacy Policy</a> · <a href="/shipping" style="color:#475569;text-decoration:none;">Shipping Policy</a> · <a href="/refunds" style="color:#475569;text-decoration:none;">Refund &amp; Cancellation</a>
+            </p>
+          </footer>
+        </div>
       </main>
-      <style>@keyframes sk-spin{to{transform:rotate(360deg)}}</style>
+      <style>@keyframes sk-spin{to{transform:rotate(360deg)}}@keyframes sk-load-bar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}</style>
     </div>
     <noscript>
       <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1e293b;line-height:1.6;">
