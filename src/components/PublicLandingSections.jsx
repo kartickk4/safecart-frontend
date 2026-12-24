@@ -211,9 +211,6 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                  Free Forever
-                </span>
               </div>
               <div>
                 <h3 className="text-lg font-black text-slate-900">Platform Account</h3>
