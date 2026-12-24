@@ -2114,7 +2114,7 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                       }
                     </span>
                   </div>
-                  {(isSupplier || isAdmin) && currentShipment.returnBankDetails && (currentShipment.returnBankDetails.upiId || currentShipment.returnBankDetails.accountNumber) && (
+                  {(isSupplier || Boolean(user?.isAdmin)) && currentShipment.returnBankDetails && (currentShipment.returnBankDetails.upiId || currentShipment.returnBankDetails.accountNumber) && (
                     <span className="text-[10px] font-mono font-bold text-emerald-900 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
                       {currentShipment.returnBankDetails.upiId
                         ? `Refund UPI: ${currentShipment.returnBankDetails.upiId}`
@@ -3387,16 +3387,16 @@ export default function ShipmentDetailsModal({ shipment, isOpen, onClose, onRefr
                           e.target.value = '';
                           if (!file) return;
                           setUploadingDefectMedia(true);
-                          setReturnErr('');
+                          setPhotoUploadErr('');
                           try {
                             const { url } = await uploadImageToHost(file, `defect-${currentShipment.shipmentId}`);
                             if (url) {
                               setDefectPhotoUrl(url);
                             } else {
-                              setReturnErr('Could not upload photo/video. Try a smaller file (max 25MB) or paste a link.');
+                              setPhotoUploadErr('Could not upload photo/video. Try a smaller file (max 25MB) or paste a link.');
                             }
                           } catch (_) {
-                            setReturnErr('Upload failed. Please try again or paste a link.');
+                            setPhotoUploadErr('Upload failed. Please try again or paste a link.');
                           } finally {
                             setUploadingDefectMedia(false);
                           }
