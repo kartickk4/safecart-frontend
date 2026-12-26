@@ -1034,7 +1034,7 @@ export default function AIAgentView({ onBack }) {
                 {step > 0 && step < 12 ? (
                   <TextShimmer variant="blue">Booking in progress • Multi-carrier rates</TextShimmer>
                 ) : (
-                  <span>29,000+ Pincodes • Instant Booking</span>
+                  <span>19,000+ Pincodes • Instant Booking</span>
                 )}
               </div>
             </div>

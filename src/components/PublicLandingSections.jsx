@@ -138,7 +138,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
               Starting at <span className="text-[#1E56E3]">₹31 / 500 gm</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Zero monthly subscription. Pay only when you book a shipment across 29,000+ pincodes in India.
+              Zero monthly subscription. Pay only when you book a shipment across 19,000+ pincodes in India.
             </p>
           </div>
         </div>
@@ -164,7 +164,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <span className="text-sm font-semibold text-slate-500">/ 500 gm</span>
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>29,000+ Indian pincodes covered</span></li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>19,000+ Indian pincodes covered</span></li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>Delhivery, Shadowfax, Ekart, Xpressbees</span></li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>Live multi-carrier rate comparison</span></li>
               </ul>

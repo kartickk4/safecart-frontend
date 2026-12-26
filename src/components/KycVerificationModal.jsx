@@ -1788,7 +1788,7 @@ export default function KycVerificationModal({
                     <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
                       <p className="text-xs font-extrabold text-emerald-900">What you can do now</p>
                       <ul className="text-[11px] text-emerald-800 space-y-1 list-disc list-inside leading-snug">
-                        <li>Book <strong>Prepaid</strong> shipments immediately across 29,000+ Indian pincodes</li>
+                        <li>Book <strong>Prepaid</strong> shipments immediately across 19,000+ Indian pincodes</li>
                         <li>Generate instant AWB &amp; shipping labels and track deliveries live</li>
                         <li>Use wallet recharges, cashback rewards, and standard payouts</li>
                       </ul>
