@@ -17,11 +17,12 @@ import {
   Plus
 } from 'lucide-react';
 import { walletAPI } from '../services/api';
+import { openCashfreeCheckout } from '../utils/cashfree';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 
 /**
  * PaymentCheckoutModal
- * Matches the official "Make Payment" checkout screen with PhonePe gateway integration.
+ * Matches the official "Make Payment" checkout screen with Cashfree PG gateway integration.
  * Triggered whenever the user finalizes the courier rate and needs to pay shipping charges.
  */
 export default function PaymentCheckoutModal({
@@ -130,7 +131,7 @@ export default function PaymentCheckoutModal({
     // Case 1: Pay using sufficient Seller Wallet balance directly
     if (selectedMethod === 'WALLET') {
       if (!hasSufficientWallet) {
-        // Fallback: switch to UPI PhonePe payment
+        // Fallback: switch to UPI Cashfree payment
         setSelectedMethod('UPI');
         return;
       }
@@ -154,14 +155,14 @@ export default function PaymentCheckoutModal({
       return;
     }
 
-    // Case 2 & 3: Pay via UPI or Other Methods (Linked with PhonePe Gateway)
+    // Case 2 & 3: Pay via UPI or Other Methods (Cashfree Payment Gateway)
     setLoading(true);
-    setProcessingNote('Connecting to PhonePe Payment Gateway...');
+    setProcessingNote('Connecting to Cashfree Payment Gateway...');
 
     try {
       const paymentModeKey = selectedMethod === 'UPI' ? 'upi' : 'card';
 
-      // 1. Create order on PhonePe gateway
+      // 1. Create order on Cashfree gateway
       const orderRes = await walletAPI.createRechargeOrder({
         amount: rechargeAmount,
         paymentMethod: paymentModeKey,
@@ -170,19 +171,31 @@ export default function PaymentCheckoutModal({
       });
 
       const orderData = orderRes.data;
-      setProcessingNote('Verifying PhonePe payment transaction...');
+      if (!orderData?.paymentSessionId) {
+        throw new Error('Cashfree payment session could not be created. Please verify Cashfree API keys in backend settings.');
+      }
 
-      // 2. Complete PhonePe transaction verification
-      const txnRef = `PP_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+      // 2. Open official Cashfree Checkout modal
+      setProcessingNote('Opening Cashfree Checkout...');
+      const cfResult = await openCashfreeCheckout({
+        paymentSessionId: orderData.paymentSessionId,
+        environment: orderData.cashfreeEnv || 'production'
+      });
+
+      if (cfResult?.error) {
+        throw new Error(cfResult.error.message || 'Payment was cancelled or failed.');
+      }
+
+      // 3. Server-side verification with Cashfree PG
+      setProcessingNote('Verifying payment with Cashfree...');
       const verifyRes = await walletAPI.verifyPayment({
         orderId: orderData.orderId,
-        paymentId: txnRef,
+        paymentId: cfResult?.paymentDetails?.paymentId || orderData.orderId,
         amount: rechargeAmount,
         fee: 0,
         totalPaid: rechargeAmount,
-        gateway: 'phonepe',
-        paymentMode: selectedMethod,
-        signature: 'phonepe_verified_sig'
+        gateway: 'cashfree',
+        paymentMode: selectedMethod
       });
 
       if (verifyRes.data && verifyRes.data.success) {
@@ -194,20 +207,20 @@ export default function PaymentCheckoutModal({
         setProcessingNote('Booking courier shipment with assigned AWB...');
         if (onPaymentSuccess) {
           await onPaymentSuccess({
-            paidVia: 'PHONEPE_' + selectedMethod,
+            paidVia: 'CASHFREE_' + selectedMethod,
             amount: payableAmount,
             paidUpfront: true,
-            txnId: txnRef,
+            txnId: verifyRes.data.transaction?.gatewayPaymentId || orderData.orderId,
             newWalletBalance: updatedBal
           });
         }
         onClose();
       } else {
-        throw new Error(verifyRes.data?.error || 'PhonePe payment could not be completed.');
+        throw new Error(verifyRes.data?.error || 'Cashfree payment could not be verified.');
       }
     } catch (err) {
-      console.error('PhonePe Checkout Error:', err);
-      setError(err.response?.data?.message || err.message || 'Payment was cancelled or failed.');
+      console.error('Cashfree Checkout Error:', err);
+      setError(err.response?.data?.error || err.response?.data?.message || err.message || 'Payment was cancelled or failed.');
     } finally {
       setLoading(false);
       setProcessingNote('');
@@ -383,7 +396,7 @@ export default function PaymentCheckoutModal({
               <>
                 <div className="border-t border-dashed border-slate-200"></div>
 
-                {/* OPTION 2: UPI (PhonePe, GPay, Paytm) */}
+                {/* OPTION 2: UPI (GPay, Paytm, BHIM) */}
                 <div 
                   onClick={() => setSelectedMethod('UPI')}
                   className={`p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer transition ${
@@ -399,7 +412,7 @@ export default function PaymentCheckoutModal({
                         <span>UPI</span>
                       </div>
                       <p className="text-[11px] text-slate-500 truncate">
-                        PhonePe, Google Pay, Paytm, BHIM &amp; QR
+                        Google Pay, Paytm, BHIM, Cred &amp; UPI QR
                       </p>
                     </div>
                   </div>
@@ -432,7 +445,7 @@ export default function PaymentCheckoutModal({
                         Other Payment Methods
                       </div>
                       <p className="text-[11px] text-slate-500 truncate">
-                        Credit / Debit Cards, Net Banking via PhonePe
+                        Credit / Debit Cards, Net Banking via Cashfree
                       </p>
                     </div>
                   </div>
@@ -461,7 +474,7 @@ export default function PaymentCheckoutModal({
           {/* Trust Banner */}
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="w-3.5 h-3.5 text-[#0B7A66] shrink-0" />
-            <span>100% Secure Checkout powered by PhonePe</span>
+            <span>100% Secure Checkout powered by Cashfree</span>
           </div>
         </div>
 
@@ -496,10 +509,10 @@ export default function PaymentCheckoutModal({
                   <span>Pay ₹{payableAmount.toFixed(2)} from Wallet &amp; Book</span>
                 )
               ) : (
-                <span>{rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via PhonePe` : `Pay ₹${payableAmount.toFixed(2)} with PhonePe`}</span>
+                <span>{rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via Cashfree` : `Pay ₹${payableAmount.toFixed(2)} with Cashfree`}</span>
               )
             ) : selectedMethod === 'UPI' ? (
-              <span>{!hasSufficientWallet && rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via UPI (PhonePe)` : `Pay ₹${payableAmount.toFixed(2)} via UPI (PhonePe)`}</span>
+              <span>{!hasSufficientWallet && rechargeAmount > payableAmount ? `Add ₹${rechargeAmount.toFixed(2)} & Book via UPI (Cashfree)` : `Pay ₹${payableAmount.toFixed(2)} via UPI (Cashfree)`}</span>
             ) : (
               <span>Pay Using Other Methods</span>
             )}

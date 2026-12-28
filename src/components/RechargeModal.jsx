@@ -19,6 +19,7 @@ import {
   Info
 } from 'lucide-react';
 import { walletAPI } from '../services/api';
+import { openCashfreeCheckout } from '../utils/cashfree';
 import { validateAmount } from '../utils/validators';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 
@@ -82,19 +83,31 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
       });
 
       const orderData = orderRes.data;
+      if (!orderData?.paymentSessionId) {
+        setError('Cashfree payment session could not be created. Please verify Cashfree API keys in backend settings.');
+        return;
+      }
 
-      // 2. Simulate / verify checkout payment completion
-      const simPaymentId = `PAY_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+      // 2. Open official Cashfree Checkout modal
+      const cfResult = await openCashfreeCheckout({
+        paymentSessionId: orderData.paymentSessionId,
+        environment: orderData.cashfreeEnv || 'production'
+      });
 
+      if (cfResult?.error) {
+        setError(cfResult.error.message || 'Payment was cancelled or failed.');
+        return;
+      }
+
+      // 3. Server-side verification with Cashfree PG
       const verifyRes = await walletAPI.verifyPayment({
         orderId: orderData.orderId,
-        paymentId: simPaymentId,
+        paymentId: cfResult?.paymentDetails?.paymentId || orderData.orderId,
         amount: numAmount,
         fee: gatewayFee,
         totalPaid: totalPayable,
-        gateway: 'phonepe',
-        paymentMode: paymentMode,
-        signature: 'sim_verified_sig'
+        gateway: 'cashfree',
+        paymentMode: paymentMode
       });
 
       if (verifyRes.data && verifyRes.data.success) {
@@ -104,7 +117,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
           totalPaid: totalPayable,
           paymentMode,
           newBalance: verifyRes.data.walletBalance,
-          transactionId: verifyRes.data.transaction?.gatewayPaymentId || simPaymentId,
+          transactionId: verifyRes.data.transaction?.gatewayPaymentId || orderData.orderId,
           date: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
         });
 
@@ -424,7 +437,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {['Google Pay', 'PhonePe', 'Paytm', 'BHIM UPI', 'CRED UPI'].map((app) => (
+                    {['Google Pay', 'Paytm', 'BHIM UPI', 'CRED UPI', 'Amazon Pay'].map((app) => (
                       <span key={app} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs">
                         {app}
                       </span>

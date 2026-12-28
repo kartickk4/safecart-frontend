@@ -76,7 +76,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
   const [fundImmediately, setFundImmediately] = useState(true);
   const [paymentMode, setPaymentMode] = useState('prepaid');
   const [codSettlementOption, setCodSettlementOption] = useState('deduct_from_cod'); // 'deduct_from_cod' | 'pay_upfront'
-  const [codSettlementSpeed, setCodSettlementSpeed] = useState('standard'); // 'standard' (Free, T+5) | 'express' (₹3-₹5, 24h) // 'prepaid' (PhonePe) | 'cod'
+  const [codSettlementSpeed, setCodSettlementSpeed] = useState('standard'); // 'standard' (Free, T+5) | 'express' (₹3-₹5, 24h) // 'prepaid' (Cashfree) | 'cod'
   const [shipmentType, setShipmentType] = useState('forward'); // 'forward' | 'reverse'
   const [returnAllowed, setReturnAllowed] = useState(true);
   const [photoReviewEnabled, setPhotoReviewEnabled] = useState(false);
@@ -537,7 +537,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
           }
         });
         setShowCheckoutModal(true);
-        setError(data.message || 'Please complete payment via PhonePe.');
+        setError(data.message || 'Please complete payment via Cashfree.');
         return;
       }
       setError(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to create shipment. Please verify details and try again.');
@@ -1536,7 +1536,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                       <span className="text-[11px] text-amber-800 font-medium">
                         {codSettlementOption === 'deduct_from_cod'
                           ? '₹0 Upfront required — courier & COD fees deducted upon delivery'
-                          : 'Pay courier charges upfront via Wallet or PhonePe'}
+                          : 'Pay courier charges upfront via Wallet or Cashfree'}
                       </span>
                     </div>
                     <div className="inline-flex items-center p-0.5 bg-white rounded-xl border border-amber-300 shadow-2xs gap-1">

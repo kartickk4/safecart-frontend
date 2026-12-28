@@ -784,7 +784,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
           quote: selectedQuote
         });
         setShowCheckoutModal(true);
-        setError(data.message || 'Please complete shipping payment via PhonePe.');
+        setError(data.message || 'Please complete shipping payment via Cashfree.');
       } else if (err.response?.status === 403 && (err.response?.data?.requiresFullKyc || err.response?.data?.code === 'FULL_KYC_REQUIRED_FOR_COD')) {
         const msg = err.response?.data?.error || 'COD orders require Full KYC verification (Udyam/Trade Licence & Bank Passbook). Complete Full KYC to unlock COD.';
         setError(msg);
@@ -3454,7 +3454,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
                   {codPaymentMethod === 'upi' && (
                     <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center space-y-2">
-                      <p className="text-[10px] text-slate-500 font-medium">Instant UPI Verification (Google Pay / PhonePe / Paytm)</p>
+                      <p className="text-[10px] text-slate-500 font-medium">Instant UPI Verification (Google Pay / Cashfree / Paytm)</p>
                       <input
                         type="text"
                         value={codUpiId}

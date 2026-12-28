@@ -2239,7 +2239,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
         </div>
       )}
 
-      {/* PHONEPE MERCHANT LEGAL COMPLIANCE POPUP MODAL */}
+      {/* CASHFREE MERCHANT LEGAL COMPLIANCE POPUP MODAL */}
       {showLegalModal && (
         <div className="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
           <div className="bg-[#F7F9FC] rounded-3xl max-w-5xl w-full shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto relative my-8">

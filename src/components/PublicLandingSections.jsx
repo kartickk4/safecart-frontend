@@ -285,7 +285,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Closed Shipping Wallet Top-Up</td>
                   <td className="px-6 py-3.5 font-mono font-extrabold text-emerald-700 tabular-nums">₹200.00 – ₹50,000.00</td>
-                  <td className="px-6 py-3.5 text-slate-500">UPI / Cards / NetBanking via PhonePe</td>
+                  <td className="px-6 py-3.5 text-slate-500">UPI / Cards / NetBanking via Cashfree</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Platform Account Subscription</td>
@@ -766,7 +766,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 </button>
               </form>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Closed Shipping Wallet: Funds added via PhonePe are used exclusively for booking courier shipments on securekaro.in.
+                Closed Shipping Wallet: Funds added via Cashfree are used exclusively for booking courier shipments on securekaro.in.
               </p>
             </div>
           </div>

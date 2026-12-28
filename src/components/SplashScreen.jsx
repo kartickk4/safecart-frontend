@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 
 /**
  * SplashScreen Component
- * Inspired by high-craft Indian logistics & fintech mobile apps (Parcel, Zepto, PhonePe).
+ * Inspired by high-craft Indian logistics & fintech mobile apps (Parcel, Zepto, Cashfree).
  * Features:
  * - Crisp minimalist canvas with diagonal isometric road tracks
  * - Animated delivery vehicle & parcel box vector with floating speed dashes
