@@ -483,7 +483,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
         codCharge: shipmentType === 'reverse' ? 0 : (isCod ? Number(selectedQuote.codCharge ?? 0) : 0),
         deductFromSettlement: isCod && codSettlementOption === 'deduct_from_cod',
         codFeePaymentMethod: isCod && codSettlementOption === 'deduct_from_cod' ? 'deduct_from_cod' : undefined,
-        codSettlementSpeed: isCod ? codSettlementSpeed : 'standard',
+        codSettlementSpeed: isCod && Number(amount) <= 2000 ? codSettlementSpeed : 'standard',
         fundEscrow: false,
         returnAllowed: shipmentType === 'reverse' ? false : returnAllowed,
         photoReviewEnabled: shipmentType === 'reverse' ? false : Boolean(photoReviewEnabled),
@@ -1050,8 +1050,8 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                             <div className="flex items-center justify-between">
                               <span className="font-extrabold text-[11px] text-slate-900">COD Payout Speed</span>
                               <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-blue-50 text-[#1E56E3] border border-blue-200">
-                                {codSettlementSpeed === 'express'
-                                  ? `₹${Number(amount) <= 1000 ? 3 : Number(amount) <= 3000 ? 4 : 5} Express Fee`
+                                {codSettlementSpeed === 'express' && Number(amount) <= 2000
+                                  ? `₹${Number(amount) <= 1000 ? 3 : 4} Express Fee`
                                   : 'Free (₹0)'}
                               </span>
                             </div>
@@ -1059,7 +1059,7 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                               <button
                                 type="button"
                                 onClick={() => setCodSettlementSpeed('standard')}
-                                className={`p-2 rounded-xl border text-left text-[11px] transition-colors cursor-pointer ${codSettlementSpeed === 'standard'
+                                className={`p-2 rounded-xl border text-left text-[11px] transition-colors cursor-pointer ${codSettlementSpeed === 'standard' || Number(amount) > 2000
                                   ? 'bg-white border-emerald-500 shadow-2xs ring-1 ring-emerald-500 font-bold'
                                   : 'bg-white/70 border-slate-200 hover:bg-white text-slate-600'
                                   }`}
@@ -1069,16 +1069,27 @@ export default function CreateShipmentModal({ isOpen, onClose, onCreated, user, 
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setCodSettlementSpeed('express')}
-                                className={`p-2 rounded-xl border text-left text-[11px] transition-colors cursor-pointer ${codSettlementSpeed === 'express'
-                                  ? 'bg-white border-[#1E56E3] shadow-2xs ring-1 ring-[#1E56E3] font-bold'
-                                  : 'bg-white/70 border-slate-200 hover:bg-white text-slate-600'
+                                disabled={Number(amount) > 2000}
+                                onClick={() => {
+                                  if (Number(amount) <= 2000) setCodSettlementSpeed('express');
+                                }}
+                                className={`p-2 rounded-xl border text-left text-[11px] transition-colors ${Number(amount) > 2000
+                                  ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                                  : codSettlementSpeed === 'express'
+                                    ? 'bg-white border-[#1E56E3] shadow-2xs ring-1 ring-[#1E56E3] font-bold cursor-pointer'
+                                    : 'bg-white/70 border-slate-200 hover:bg-white text-slate-600 cursor-pointer'
                                   }`}
                               >
-                                <div className="font-black text-[#1E56E3]">
-                                  Express 24h · ₹{Number(amount) <= 1000 ? 3 : Number(amount) <= 3000 ? 4 : 5}
+                                <div className={`font-black ${Number(amount) > 2000 ? 'text-slate-500' : 'text-[#1E56E3]'}`}>
+                                  {Number(amount) > 2000
+                                    ? 'Express 24h · ≤₹2,000'
+                                    : `Express 24h · ₹${Number(amount) <= 1000 ? 3 : 4}`}
                                 </div>
-                                <div className="text-[10px] text-slate-500 font-normal mt-0.5">24h payout · ₹3–₹5 by parcel value</div>
+                                <div className="text-[10px] text-slate-500 font-normal mt-0.5">
+                                  {Number(amount) > 2000
+                                    ? 'Only for parcel values ≤ ₹2,000'
+                                    : '24h payout · ₹3 (≤₹1k), ₹4 (≤₹2k)'}
+                                </div>
                               </button>
                             </div>
                           </div>
