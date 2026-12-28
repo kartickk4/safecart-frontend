@@ -49,8 +49,8 @@ export default function ConfirmPasswordChangeView({ token, onDone }) {
     e.preventDefault();
     setSubmitError('');
 
-    if (!newPassword || newPassword.length < 6) {
-      setSubmitError('New password must be at least 6 characters long.');
+    if (!newPassword || newPassword.length < 8) {
+      setSubmitError('New password must be at least 8 characters long.');
       return;
     }
     if (newPassword !== confirmPassword) {

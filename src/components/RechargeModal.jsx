@@ -567,7 +567,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
               {/* Pay Button */}
               <button
                 type="submit"
-                disabled={loading || numAmount < 10}
+                disabled={loading || numAmount < MIN_RECHARGE_AMOUNT}
                 className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-sm shadow-lg shadow-blue-600/30 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 cursor-pointer"
               >
                 {loading ? (

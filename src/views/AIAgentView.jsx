@@ -299,7 +299,7 @@ const MessageBubble = ({ msg, isLatest, onCarrierSelect, selectedCarrierSlug, on
                 {/* ── INLINE 4x6 SHIPPING LABEL & 1-CLICK ACTIONS ── */}
                 <div className="mt-3 pt-2.5 border-t border-emerald-200/70 flex flex-wrap items-center gap-2">
                   <a
-                    href={`https://securekaro.in/api/v1/shipments/${msg.shipmentId}/label`}
+                    href={`https://securekaro.in/api/v1/shipments/${encodeURIComponent(msg.shipmentId)}/label`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
@@ -308,7 +308,7 @@ const MessageBubble = ({ msg, isLatest, onCarrierSelect, selectedCarrierSlug, on
                     <span>Print 4x6 Label</span>
                   </a>
                   <a
-                    href={`https://securekaro.in/api/v1/shipments/${msg.shipmentId}/label?format=pdf`}
+                    href={`https://securekaro.in/api/v1/shipments/${encodeURIComponent(msg.shipmentId)}/label?format=pdf`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 px-2.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-xl transition cursor-pointer"
@@ -318,7 +318,7 @@ const MessageBubble = ({ msg, isLatest, onCarrierSelect, selectedCarrierSlug, on
                     <ArrowUpRight size={12} />
                   </a>
                   <a
-                    href={`https://securekaro.in/track?id=${msg.shipmentId}`}
+                    href={`https://securekaro.in/track?id=${encodeURIComponent(msg.shipmentId)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 px-2.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-xl transition cursor-pointer"

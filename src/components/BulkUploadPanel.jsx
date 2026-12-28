@@ -225,6 +225,11 @@ const downloadTemplate = async () => {
   XLSX.writeFile(wb, 'securekaro_bulk_shipment_template_v2.xlsx');
 };
 
+const safeExcelCell = (val) => {
+  if (typeof val !== 'string') return val ?? '';
+  return /^\s*[=+\-@]|[\t\r\n]/.test(val) ? `'${val}` : val;
+};
+
 /* ── Download only error rows for fixing (Synchronized structure) ─────────── */
 const downloadErrorRows = async (parsedRows) => {
   const bad = parsedRows.filter(r => !r.isValid);
@@ -232,31 +237,31 @@ const downloadErrorRows = async (parsedRows) => {
   const XLSX = await import('xlsx');
   const data = bad.map(r => ({
     'Row #':              r.rowNumber,
-    '⚠ ERRORS TO FIX':    r.errors?.join(' | ') || '',
+    '⚠ ERRORS TO FIX':    safeExcelCell(r.errors?.join(' | ') || ''),
     // ── 12 Synchronized Columns (Col A to L) ──
-    receiver_name:        r.receiverName || '',
-    receiver_phone:       r.receiverPhone || '',
-    receiver_address:     r.receiverAddress || '',
-    pincode:              r.pincode || '',
+    receiver_name:        safeExcelCell(r.receiverName || ''),
+    receiver_phone:       safeExcelCell(r.receiverPhone || ''),
+    receiver_address:     safeExcelCell(r.receiverAddress || ''),
+    pincode:              safeExcelCell(r.pincode || ''),
     weight_kg:            r.weightKg || '',
-    description:          r.description || '',
+    description:          safeExcelCell(r.description || ''),
     amount:               r.amount || '',
     height_cm:            r.heightCm || 15,
     width_cm:             r.widthCm || 15,
     length_cm:            r.lengthCm || 15,
-    payment_mode:         r.paymentMode || 'prepaid',
+    payment_mode:         safeExcelCell(r.paymentMode || 'prepaid'),
     return_allowed:       r.returnAllowed ? 'yes' : 'no',
     // ── 10 Remaining Columns (Col M to V) ──
-    seller_order_id:      r.sellerOrderId || '',
-    receiver_email:       r.receiverEmail || '',
-    receiver_city:        r.receiverCity || '',
-    receiver_state:       r.receiverState || '',
-    category:             r.category || '',
+    seller_order_id:      safeExcelCell(r.sellerOrderId || ''),
+    receiver_email:       safeExcelCell(r.receiverEmail || ''),
+    receiver_city:        safeExcelCell(r.receiverCity || ''),
+    receiver_state:       safeExcelCell(r.receiverState || ''),
+    category:             safeExcelCell(r.category || ''),
     quantity:             r.quantity || 1,
     cod_amount:           r.codAmount || '',
     insurance_required:   r.insuranceRequired ? 'yes' : 'no',
-    preferred_carrier:    r.preferredCarrier || 'auto',
-    special_instructions: r.specialInstructions || '',
+    preferred_carrier:    safeExcelCell(r.preferredCarrier || 'auto'),
+    special_instructions: safeExcelCell(r.specialInstructions || ''),
   }));
   const ws = XLSX.utils.json_to_sheet(data);
   ws['!cols'] = [{ wch: 8 }, { wch: 50 }, ...Array(22).fill({ wch: 22 })];
@@ -316,6 +321,10 @@ const BulkUploadPanel = ({ onUpload, onClose }) => {
     const ext = file.name.split('.').pop().toLowerCase();
     if (!['xlsx', 'xls', 'csv'].includes(ext)) {
       alert('Please upload an Excel (.xlsx, .xls) or CSV file.');
+      return;
+    }
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+      alert('File must be non-empty and under 10 MB.');
       return;
     }
     setIsUploading(true);

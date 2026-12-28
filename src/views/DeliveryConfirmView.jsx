@@ -178,11 +178,12 @@ export default function DeliveryConfirmView({ onConfirmed, user }) {
       }
     } catch (err) {
       console.warn('QR scan processing warning:', err);
+      setScannedVerified(false);
+      setError('Could not verify QR code. Please re-scan or enter the Shipment ID manually.');
       const fallback = scannedId || token || rawText;
       if (fallback) {
         setShipmentId(fallback);
         loadShipmentDetails(fallback);
-        setScannedVerified(true);
       }
     } finally {
       setLoadingDetails(false);

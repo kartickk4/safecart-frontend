@@ -998,7 +998,7 @@ export default function App() {
   if (publicPayShipmentId) {
     return (
       <Suspense fallback={<ViewLoadingFallback />}>
-        <PublicTrackingView trackingId={publicPayShipmentId} />
+        <PublicTrackingView initialTrackingId={publicPayShipmentId} />
       </Suspense>
     );
   }

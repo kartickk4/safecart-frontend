@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /sk-ops-console-9x
 Disallow: /dashboard
 Disallow: /orders
 Disallow: /create-shipment
