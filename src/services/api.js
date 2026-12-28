@@ -175,8 +175,27 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to attach JWT bearer token & active role header
+// Request interceptor to attach JWT bearer token & active role header ONLY to our own backend origin
 api.interceptors.request.use((config) => {
+  const reqUrl = String(config.url || '');
+  const isAbsoluteUrl = /^https?:\/\//i.test(reqUrl);
+  let isTrustedOrigin = !isAbsoluteUrl;
+  if (isAbsoluteUrl) {
+    try {
+      const targetOrigin = new URL(reqUrl).origin;
+      const apiOrigin = /^https?:\/\//i.test(String(config.baseURL || ''))
+        ? new URL(config.baseURL).origin
+        : (typeof window !== 'undefined' ? window.location.origin : '');
+      const liveOrigin = new URL(LIVE_BACKEND_URL).origin;
+      isTrustedOrigin = targetOrigin === apiOrigin || targetOrigin === liveOrigin;
+    } catch (_) {
+      isTrustedOrigin = false;
+    }
+  }
+  if (!isTrustedOrigin) {
+    return config;
+  }
+
   const token = localStorage.getItem('securekaro_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -213,7 +232,8 @@ api.interceptors.response.use(
         isDomainOrSubdomain(window.location.hostname, 'onrender.com') ||
         isDomainOrSubdomain(window.location.hostname, 'securekaro.in');
 
-      if ((isMobileApp || isLiveDomain) && error.config && error.config.baseURL !== LIVE_BACKEND_URL) {
+      const reqMethod = String(error.config?.method || 'get').toLowerCase();
+      if ((isMobileApp || isLiveDomain) && error.config && error.config.baseURL !== LIVE_BACKEND_URL && (reqMethod === 'get' || reqMethod === 'head' || reqMethod === 'options')) {
         console.warn(`[Capacitor/Web] Network fallback: redirecting request to ${LIVE_BACKEND_URL}`);
         api.defaults.baseURL = LIVE_BACKEND_URL;
         const retryConfig = { ...error.config, baseURL: LIVE_BACKEND_URL };
@@ -231,8 +251,7 @@ api.interceptors.response.use(
       status === 503 ||
       status === 504;
     const method = String(cfg?.method || 'get').toLowerCase();
-    const urlStr = String(cfg?.url || '');
-    const isSafeToRetry = method === 'get' || urlStr.includes('/ai/');
+    const isSafeToRetry = method === 'get' || method === 'head' || method === 'options';
 
     if (cfg && isTransientWakeError && isSafeToRetry) {
       cfg.__retryCount = cfg.__retryCount || 0;
