@@ -129,7 +129,12 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
       }
     } catch (err) {
       console.error('Recharge Error:', err);
-      setError(err.response?.data?.error || 'Failed to process payment. Please check your connection.');
+      const exactError =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to process payment. Please check your connection.';
+      setError(exactError);
     } finally {
       setLoading(false);
     }
