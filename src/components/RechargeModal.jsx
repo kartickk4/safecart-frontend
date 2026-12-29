@@ -150,51 +150,62 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white p-5 md:p-6 relative">
-          <button 
-            onClick={onClose}
-            className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        <div className="bg-gradient-to-br from-[#0F172A] via-[#13224A] to-[#1E56E3] text-white p-5 relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-emerald-400/15 blur-2xl" />
 
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
-              <Wallet className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg md:text-xl font-black tracking-tight text-white">
+          <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-white p-1 shadow-lg shadow-slate-950/30 ring-2 ring-white/25 shrink-0 flex items-center justify-center overflow-hidden">
+                <img
+                  src="/logo.jpg"
+                  alt="SecureKaro"
+                  className="w-full h-full object-cover rounded-xl"
+                />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Instant Credit
+                  </span>
+                </div>
+                <h3 className="text-lg font-black tracking-tight text-white leading-tight mt-1">
                   Recharge Seller Wallet
                 </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  Instant Credit
-                </span>
+                <p className="text-[11.5px] text-blue-100/85 mt-0.5 leading-snug">
+                  SecureKaro • COD &amp; Prepaid shipping balance
+                </p>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Top up balance to unlock COD &amp; Offline courier bookings
-              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="p-2 -mr-1 -mt-1 text-slate-300 hover:text-white rounded-full hover:bg-white/15 transition shrink-0 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Current Balance Ribbon */}
-          <div className={`mt-4 p-3 rounded-2xl border flex items-center justify-between backdrop-blur-sm ${
-            isNegative 
-              ? 'bg-rose-500/20 border-rose-500/40 text-rose-200' 
-              : 'bg-white/10 border-white/15 text-slate-200'
+          <div className={`relative mt-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between backdrop-blur-md ${
+            isNegative
+              ? 'bg-rose-500/20 border-rose-400/40 text-rose-100'
+              : 'bg-white/10 border-white/20 text-slate-100'
           }`}>
             <div className="flex items-center gap-2 text-xs">
               {isNegative ? (
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
               ) : (
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
               )}
-              <span className="font-medium">
-                {isNegative ? 'Outstanding Courier Dues:' : 'Current Active Balance:'}
+              <span className="font-semibold">
+                {isNegative ? 'Outstanding Courier Dues' : 'Current Active Balance'}
               </span>
             </div>
-            <span className={`text-base font-black tracking-tight ${isNegative ? 'text-rose-300' : 'text-emerald-400'}`}>
+            <span className={`text-base font-black tracking-tight tabular-nums ${isNegative ? 'text-rose-200' : 'text-emerald-300'}`}>
               <AnimatedBalance value={currentNum} decimals={2} />
             </span>
           </div>
