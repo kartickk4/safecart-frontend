@@ -145,35 +145,33 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
       className="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200 select-none"
       onClick={onClose}
     >
-      <div 
-        className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200/90 animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col"
+      <div
+        className="bg-white rounded-[30px] max-w-md w-full overflow-hidden shadow-[0_24px_70px_-16px_rgba(15,23,42,0.45)] ring-1 ring-slate-900/10 max-h-[92vh] flex flex-col animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="bg-gradient-to-br from-[#0F172A] via-[#13224A] to-[#1E56E3] text-white p-5 relative overflow-hidden">
+        {/* Header — shrink-0 prevents vertical squishing/clipping */}
+        <div className="shrink-0 bg-gradient-to-br from-[#0F172A] via-[#13224A] to-[#1E56E3] text-white p-5 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-sky-400/20 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-emerald-400/15 blur-2xl" />
 
           <div className="relative flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-white p-1 shadow-lg shadow-slate-950/30 ring-2 ring-white/25 shrink-0 flex items-center justify-center overflow-hidden">
+              <div className="w-12 h-12 rounded-[18px] bg-white p-1 shadow-lg shadow-slate-950/30 ring-2 ring-white/25 shrink-0 flex items-center justify-center overflow-hidden">
                 <img
                   src="/logo.jpg"
                   alt="SecureKaro"
-                  className="w-full h-full object-cover rounded-xl"
+                  className="w-full h-full object-cover rounded-[13px]"
                 />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Instant Credit
-                  </span>
-                </div>
-                <h3 className="text-lg font-black tracking-tight text-white leading-tight mt-1">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Instant Credit
+                </span>
+                <h3 className="text-[19px] font-extrabold tracking-tight text-white leading-tight mt-1">
                   Recharge Seller Wallet
                 </h3>
-                <p className="text-[11.5px] text-blue-100/85 mt-0.5 leading-snug">
+                <p className="text-[11.5px] text-blue-100/80 mt-0.5 leading-snug">
                   SecureKaro • COD &amp; Prepaid shipping balance
                 </p>
               </div>
@@ -183,17 +181,17 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-2 -mr-1 -mt-1 text-slate-300 hover:text-white rounded-full hover:bg-white/15 transition shrink-0 cursor-pointer"
+              className="w-9 h-9 -mr-1 -mt-0.5 flex items-center justify-center text-slate-200 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-[transform,background-color] duration-150 active:scale-90 shrink-0 cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4.5 h-4.5" />
             </button>
           </div>
 
           {/* Current Balance Ribbon */}
-          <div className={`relative mt-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between backdrop-blur-md ${
+          <div className={`relative mt-4 px-4 py-3 rounded-[20px] border flex items-center justify-between backdrop-blur-md ${
             isNegative
               ? 'bg-rose-500/20 border-rose-400/40 text-rose-100'
-              : 'bg-white/10 border-white/20 text-slate-100'
+              : 'bg-white/12 border-white/20 text-slate-100'
           }`}>
             <div className="flex items-center gap-2 text-xs">
               {isNegative ? (
@@ -201,8 +199,8 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
               ) : (
                 <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
               )}
-              <span className="font-semibold">
-                {isNegative ? 'Outstanding Courier Dues' : 'Current Active Balance'}
+              <span className="font-semibold text-white/90">
+                {isNegative ? 'Outstanding Dues' : 'Active Balance'}
               </span>
             </div>
             <span className={`text-base font-black tracking-tight tabular-nums ${isNegative ? 'text-rose-200' : 'text-emerald-300'}`}>
@@ -212,7 +210,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 md:p-6 overflow-y-auto space-y-5">
+        <div className="min-h-0 flex-1 p-5 overflow-y-auto overscroll-contain bg-[#F7F9FC] space-y-4">
           {successData ? (
             /* Professional Receipt / Success State */
             <div className="text-center py-4 space-y-4">
@@ -314,20 +312,20 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                 </div>
               )}
 
-              {/* Amount Input */}
-              <div>
+              {/* Amount Card (One UI surface) */}
+              <div className="bg-white rounded-[24px] p-4 border border-slate-200/75 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.08)]">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Select or Enter Recharge Amount
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Recharge Amount
                   </label>
                   {amount && (
-                    <span className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
+                    <span className={`text-[11px] font-semibold inline-flex items-center gap-1 ${
                       validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid ? 'text-emerald-600' : 'text-rose-500'
                     }`}>
                       {validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid ? (
                         <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                          <span>Valid Amount ✓</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                          <span>Ready</span>
                         </>
                       ) : (
                         <span>{validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).error}</span>
@@ -336,7 +334,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                   )}
                 </div>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-black text-lg">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-extrabold text-xl">
                     ₹
                   </span>
                   <input
@@ -349,28 +347,26 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                       setAmount(e.target.value);
                       setError('');
                     }}
-                    placeholder="Enter amount (min ₹200)"
-                    className={`w-full pl-9 pr-4 py-3.5 rounded-2xl border-2 font-black text-xl text-slate-900 outline-none transition ${
-                      amount && validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid
-                        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100'
-                        : amount && !validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid
-                        ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100 bg-rose-50/20'
-                        : 'border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-100'
+                    placeholder="Min ₹200"
+                    className={`w-full pl-9 pr-4 py-3 rounded-[18px] bg-[#F4F7FC] border font-black text-2xl text-slate-900 tabular-nums outline-none transition-[border-color,box-shadow,background-color] duration-200 ${
+                      amount && !validateAmount(amount, { min: MIN_RECHARGE_AMOUNT, max: 100000 }).isValid
+                        ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 bg-rose-50/30'
+                        : 'border-slate-200/80 focus:bg-white focus:border-[#1E56E3] focus:ring-4 focus:ring-[#1E56E3]/15'
                     }`}
                   />
                 </div>
 
-                {/* Standard Preset Buttons */}
-                <div className="grid grid-cols-4 gap-2 mt-2.5">
+                {/* Standard Preset Pill Buttons */}
+                <div className="grid grid-cols-4 gap-2 mt-3">
                   {[200, 500, 1000, 2000].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => handlePresetSelect(preset)}
-                      className={`py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                      className={`py-2 rounded-full text-xs font-bold tabular-nums transition-[transform,background-color,color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.94] cursor-pointer ${
                         numAmount === preset
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-500/20'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#1E56E3] text-white shadow-sm shadow-[#1E56E3]/30 border border-[#1E56E3]'
+                          : 'bg-[#F4F7FC] text-slate-700 border border-slate-200/70 hover:bg-slate-100'
                       }`}
                     >
                       +₹{preset}
@@ -379,194 +375,121 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
                 </div>
               </div>
 
-              {/* Payment Mode Selector */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Select Payment Method
+              {/* Payment Mode Selector (Unified One UI Squircle Cards) */}
+              <div className="bg-white rounded-[24px] p-4 border border-slate-200/75 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.08)] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Payment Method
                   </label>
-                  <span className="text-[11px] text-slate-500 font-medium">
-                    {paymentMode === 'UPI' ? 'Zero processing surcharge' : '1.9% gateway fee applies'}
+                  <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${
+                    paymentMode === 'UPI'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}>
+                    {paymentMode === 'UPI' ? 'Zero fee' : '1.9% fee'}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  {/* 1. UPI Instant */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('UPI')}
-                    className={`p-3 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer relative overflow-hidden ${
-                      paymentMode === 'UPI'
-                        ? 'border-blue-600 bg-blue-50/80 text-blue-900 ring-2 ring-blue-500/20 shadow-sm'
-                        : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    <QrCode className="w-5 h-5 text-blue-600" />
-                    <span className="text-xs font-black">UPI Instant</span>
-                    <span className="text-[9px] text-emerald-700 font-extrabold bg-emerald-100/90 border border-emerald-300/60 px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5">
-                      <Check className="w-2.5 h-2.5" /> Zero Fees
-                    </span>
-                  </button>
-
-                  {/* 2. Debit / Credit Card */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('CARD')}
-                    className={`p-3 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer relative overflow-hidden ${
-                      paymentMode === 'CARD'
-                        ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 ring-2 ring-indigo-500/20 shadow-sm'
-                        : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    <CreditCard className="w-5 h-5 text-indigo-600" />
-                    <span className="text-xs font-black">Debit / Card</span>
-                    <span className="text-[9px] text-amber-800 font-extrabold bg-amber-100/90 border border-amber-300/60 px-1.5 py-0.5 rounded-full">
-                      +1.9% Fee
-                    </span>
-                  </button>
-
-                  {/* 3. Net Banking */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMode('NETBANKING')}
-                    className={`p-3 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer relative overflow-hidden ${
-                      paymentMode === 'NETBANKING'
-                        ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 ring-2 ring-indigo-500/20 shadow-sm'
-                        : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    <Building2 className="w-5 h-5 text-indigo-600" />
-                    <span className="text-xs font-black">Net Banking</span>
-                    <span className="text-[9px] text-amber-800 font-extrabold bg-amber-100/90 border border-amber-300/60 px-1.5 py-0.5 rounded-full">
-                      +1.9% Fee
-                    </span>
-                  </button>
+                  {[
+                    { id: 'UPI', label: 'UPI Instant', badge: '0% Fee', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', Icon: QrCode },
+                    { id: 'CARD', label: 'Debit / Card', badge: '+1.9%', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80', Icon: CreditCard },
+                    { id: 'NETBANKING', label: 'Net Banking', badge: '+1.9%', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80', Icon: Building2 }
+                  ].map(({ id, label, badge, badgeClass, Icon }) => {
+                    const active = paymentMode === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setPaymentMode(id)}
+                        className={`p-3 rounded-[20px] border text-center flex flex-col items-center gap-1.5 cursor-pointer transition-[transform,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] ${
+                          active
+                            ? 'border-[#1E56E3] bg-[#1E56E3]/[0.06] text-[#0F172A] shadow-sm shadow-[#1E56E3]/15 ring-1 ring-[#1E56E3]/25'
+                            : 'border-slate-200/80 bg-[#F7F9FC] hover:bg-slate-100/70 text-slate-600'
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-2xl flex items-center justify-center transition-colors duration-200 ${
+                          active ? 'bg-[#1E56E3] text-white shadow-sm shadow-[#1E56E3]/30' : 'bg-white text-slate-600 border border-slate-200/70'
+                        }`}>
+                          <Icon className="w-4.5 h-4.5" />
+                        </div>
+                        <span className="text-[11.5px] font-bold leading-tight">{label}</span>
+                        <span className={`text-[9.5px] font-bold border px-2 py-0.5 rounded-full leading-none ${badgeClass}`}>
+                          {badge}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+
+                {/* Contextual inline note (clean, no fake bank chips) */}
+                {paymentMode === 'UPI' ? (
+                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span className="font-medium truncate">GPay • Paytm • BHIM • CRED • Amazon</span>
+                    <span className="shrink-0 font-bold text-emerald-600 inline-flex items-center gap-1">
+                      <Zap className="w-3 h-3" /> Instant
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bg-amber-50/75 px-3 py-2.5 rounded-[16px] border border-amber-200/70 flex items-center justify-between gap-2.5">
+                    <div className="flex items-start gap-2 text-[11px] text-amber-900 min-w-0">
+                      <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <span className="font-medium leading-snug">
+                        {paymentMode === 'CARD' ? 'Card' : 'Net Banking'} adds <strong>+₹{gatewayFee.toFixed(2)}</strong> (1.9% fee).
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMode('UPI')}
+                      className="shrink-0 px-2.5 py-1 rounded-full bg-white border border-amber-300/80 text-[10.5px] font-bold text-[#1E56E3] hover:bg-blue-50 transition-[transform,background-color] duration-150 active:scale-95 cursor-pointer"
+                    >
+                      Use UPI
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Contextual Payment Details Panel */}
-              {paymentMode === 'UPI' && (
-                <div className="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold text-slate-600">Supported UPI Applications:</span>
-                    <span className="text-[10px] font-extrabold text-emerald-600 flex items-center gap-1">
-                      <Zap className="w-3 h-3" /> 100% Free Instant Top-Up
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {['Google Pay', 'Paytm', 'BHIM UPI', 'CRED UPI', 'Amazon Pay'].map((app) => (
-                      <span key={app} className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs">
-                        {app}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {paymentMode === 'CARD' && (
-                <div className="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/80 space-y-2">
-                  <div className="flex items-start gap-2 text-xs text-amber-900">
-                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold">
-                        A <span className="font-bold">1.9% gateway convenience fee (+₹{gatewayFee.toFixed(2)})</span> applies to Debit &amp; Credit Cards.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMode('UPI')}
-                        className="mt-1 text-[11px] font-extrabold text-blue-700 hover:text-blue-800 underline inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        ⚡ Switch to UPI Instant to recharge with 0% Fee (Save ₹{gatewayFee.toFixed(2)})
-                      </button>
-                    </div>
-                  </div>
-                  <div className="pt-1.5 border-t border-amber-200/60 flex items-center justify-between text-[11px] text-slate-600">
-                    <span>Accepted Cards:</span>
-                    <span className="font-semibold text-slate-700">Visa • Mastercard • RuPay • Maestro</span>
-                  </div>
-                </div>
-              )}
-
-              {paymentMode === 'NETBANKING' && (
-                <div className="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/80 space-y-2.5">
-                  <div className="flex items-start gap-2 text-xs text-amber-900">
-                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold">
-                        A <span className="font-bold">1.9% banking gateway fee (+₹{gatewayFee.toFixed(2)})</span> is charged for Net Banking transactions.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMode('UPI')}
-                        className="mt-1 text-[11px] font-extrabold text-blue-700 hover:text-blue-800 underline inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        ⚡ Switch to UPI Instant to save ₹{gatewayFee.toFixed(2)}
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-bold text-slate-600 mb-1.5">Select Your Bank:</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {['HDFC Bank', 'ICICI Bank', 'State Bank of India', 'Axis Bank', 'Kotak Bank'].map((bank) => (
-                        <button
-                          key={bank}
-                          type="button"
-                          onClick={() => setSelectedBank(bank)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                            selectedBank === bank
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                          }`}
-                        >
-                          {bank}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* Institutional Summary Breakdown Card */}
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/90 space-y-2.5 text-xs shadow-xs">
+              <div className="bg-white rounded-[24px] p-4 border border-slate-200/75 shadow-[0_2px_12px_-6px_rgba(15,23,42,0.08)] space-y-2.5 text-xs">
                 <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-medium">Recharge Amount (Added to Wallet)</span>
-                  <span className="font-black text-slate-900 text-sm">₹{numAmount.toFixed(2)}</span>
+                  <span className="font-medium">Wallet Credit</span>
+                  <span className="font-bold text-slate-900 text-sm tabular-nums">₹{numAmount.toFixed(2)}</span>
                 </div>
 
                 <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-medium flex items-center gap-1">
-                    Payment Gateway Processing Fee
+                  <span className="font-medium flex items-center gap-1.5">
+                    Gateway Fee
                     {isCardOrNetBanking && (
-                      <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">
+                      <span className="text-[10px] text-amber-700 font-bold bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 rounded-full leading-none">
                         1.9%
                       </span>
                     )}
                   </span>
                   {isCardOrNetBanking ? (
-                    <span className="font-bold text-amber-700">
+                    <span className="font-bold text-amber-700 tabular-nums">
                       +₹{gatewayFee.toFixed(2)}
                     </span>
                   ) : (
-                    <span className="font-bold text-emerald-600 inline-flex items-center gap-1">
-                      FREE (₹0.00) <Check className="w-3.5 h-3.5" />
+                    <span className="font-bold text-emerald-600 inline-flex items-center gap-1 tabular-nums">
+                      ₹0.00 <Check className="w-3.5 h-3.5" />
                     </span>
                   )}
                 </div>
 
                 <div className="flex justify-between items-center text-slate-600">
-                  <span className="font-medium">Projected Active Balance</span>
-                  <span className={`font-black text-xs ${projectedBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <span className="font-medium">Projected Balance</span>
+                  <span className={`font-bold text-xs tabular-nums ${projectedBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                     ₹{projectedBalance.toFixed(2)}
                   </span>
                 </div>
 
-                <div className="border-t border-slate-200 pt-2.5 flex justify-between items-center">
+                <div className="border-t border-slate-100 pt-2.5 flex justify-between items-center">
                   <div>
-                    <span className="font-black text-sm text-slate-900 block">Total Payable Now</span>
-                    <span className="text-[10px] text-slate-500 font-medium">
-                      {isCardOrNetBanking ? 'Includes 1.9% gateway surcharge' : 'Zero surcharge via UPI'}
+                    <span className="font-extrabold text-sm text-slate-900 block">Total Payable</span>
+                    <span className="text-[10.5px] text-slate-500 font-medium">
+                      {isCardOrNetBanking ? 'Includes 1.9% surcharge' : 'Zero surcharge via UPI'}
                     </span>
                   </div>
-                  <span className="text-blue-700 font-black text-lg">
+                  <span className="text-[#1E56E3] font-black text-xl tabular-nums">
                     ₹{totalPayable.toFixed(2)}
                   </span>
                 </div>
@@ -584,7 +507,7 @@ export default function RechargeModal({ isOpen, onClose, currentBalance = 0, ini
               <button
                 type="submit"
                 disabled={loading || numAmount < MIN_RECHARGE_AMOUNT}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-sm shadow-lg shadow-blue-600/30 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 cursor-pointer"
+                className="w-full min-h-[52px] py-3.5 rounded-[20px] bg-gradient-to-r from-[#1E56E3] to-[#2563EB] hover:from-[#1746BE] hover:to-[#1E56E3] text-white font-bold text-sm shadow-lg shadow-[#1E56E3]/25 transition-[transform,box-shadow,background-color,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.97] cursor-pointer"
               >
                 {loading ? (
                   <>
