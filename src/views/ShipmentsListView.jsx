@@ -306,6 +306,33 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
     };
   }, [shipments]);
 
+  const ndrStats = useMemo(() => {
+    const activeNdrs = shipments.filter(hasActiveNdr);
+    const totalWithNdrHistory = shipments.filter((s) => (Number(s?.ndrAttemptCount) || 0) > 0 || hasActiveNdr(s));
+    const recoveredCount = totalWithNdrHistory.filter((s) => ['Delivered', 'Released'].includes(s.status)).length;
+    const urgentCount = activeNdrs.filter((s) =>
+      s.ndrStatus === 'Failed_Attempt_2' ||
+      s.ndrStatus === 'Failed_Attempt_3' ||
+      s.ndrBuyerActionTaken === 'Fake_Attempt_Reported'
+    ).length;
+    const rescheduledCount = activeNdrs.filter((s) => s.ndrStatus === 'Buyer_Rescheduled').length;
+    const fakeAttemptCount = activeNdrs.filter((s) => s.ndrBuyerActionTaken === 'Fake_Attempt_Reported').length;
+    const recoveryRate = totalWithNdrHistory.length > 0
+      ? Math.round((recoveredCount / totalWithNdrHistory.length) * 100)
+      : 0;
+    return { totalActive: activeNdrs.length, urgentCount, rescheduledCount, fakeAttemptCount, recoveryRate };
+  }, [shipments]);
+
+  const getNdrUrgencyRank = (item) => {
+    if (item.ndrBuyerActionTaken === 'Fake_Attempt_Reported') return 0;
+    if (item.ndrStatus === 'Failed_Attempt_3') return 1;
+    if (item.ndrStatus === 'Failed_Attempt_2') return 2;
+    if (item.ndrStatus === 'Failed_Attempt_1') return 3;
+    if (item.ndrStatus === 'Buyer_Rescheduled') return 4;
+    if (item.ndrStatus === 'RTO_Initiated') return 5;
+    return 6;
+  };
+
   const filtered = shipments.filter(item => {
     const matchesSearch = (item.shipmentId || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.receiverName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -317,6 +344,10 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
       (activeTab === 'NDR' && hasActiveNdr(item));
     return matchesSearch && matchesTab;
   });
+
+  if (activeTab === 'NDR') {
+    filtered.sort((a, b) => getNdrUrgencyRank(a) - getNdrUrgencyRank(b));
+  }
 
   const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
   const paginated = filtered.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
@@ -454,6 +485,28 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             />
           </div>
         </div>
+
+        {/* ── NDR Command Center Summary Strip (shown only on NDR Alerts tab) ── */}
+        {isMerchant && activeTab === 'NDR' && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            <div className="p-3.5 rounded-[18px] bg-[#F4F7FC] border border-slate-200/80">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active NDRs</div>
+              <div className="text-xl font-black text-slate-900 tabular-nums mt-0.5">{ndrStats.totalActive}</div>
+            </div>
+            <div className="p-3.5 rounded-[18px] bg-rose-50/80 border border-rose-200/80">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-rose-600">Urgent (2–3 / Fake)</div>
+              <div className="text-xl font-black text-rose-700 tabular-nums mt-0.5">{ndrStats.urgentCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[18px] bg-blue-50/80 border border-blue-200/80">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#1E56E3]">Buyer Responded</div>
+              <div className="text-xl font-black text-[#1E56E3] tabular-nums mt-0.5">{ndrStats.rescheduledCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[18px] bg-emerald-50/80 border border-emerald-200/80">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Recovery Rate</div>
+              <div className="text-xl font-black text-emerald-700 tabular-nums mt-0.5">{ndrStats.recoveryRate}%</div>
+            </div>
+          </div>
+        )}
 
         {/* ── MOBILE CARD LIST VIEW (block md:hidden) ── */}
         <div className="block md:hidden space-y-3">
