@@ -10,4 +10,65 @@ Disallow: /return-orders
 Disallow: /refer
 Disallow: /ai-agent
 
+# Explicitly allow AI search & retrieval crawlers on public pages
+User-agent: GPTBot
+Allow: /
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /create-shipment
+Disallow: /wallet
+Disallow: /profile
+Disallow: /notifications
+Disallow: /return-orders
+Disallow: /refer
+Disallow: /ai-agent
+
 Sitemap: https://securekaro.in/sitemap.xml

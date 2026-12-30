@@ -1,0 +1,75 @@
+# SecureKaro Logistics — Full Reference for AI & Search Agents
+
+> SecureKaro (https://securekaro.in) is an Indian B2C courier booking platform, multi-carrier shipping aggregator, and delivery verification hub operated by SecureKaro Logistics (Trade Licence: 0917P453826577951), based in Kolkata, West Bengal, India.
+
+## Clear Definition
+SecureKaro enables D2C brands, e-commerce merchants, and Instagram/WhatsApp sellers in India to compare real-time courier rates, book doorstep pickups across 19,000+ unique Indian pincodes (over 99% of India's active postal network), automate Non-Delivery Report (NDR) follow-ups on WhatsApp, and verify parcel deliveries with OTP and in-box QR codes.
+
+## Key Facts & Specifications
+- **Brand Name:** SecureKaro (SecureKaro Logistics)
+- **Website:** https://securekaro.in
+- **Buyer Portal:** https://buyer.securekaro.in
+- **Headquarters:** Kolkata, West Bengal, India
+- **Trade Licence:** 0917P453826577951
+- **Coverage:** 19,000+ unique Indian pincodes (aligned with India Post's ~19,100–19,300 active 6-digit PIN codes)
+- **Direct Courier Integrations:** Delhivery Direct, Shadowfax Direct
+- **Multi-Carrier Aggregator Integrations:** Shiprocket, NimbusPost (access to Delhivery, Blue Dart, DTDC, Xpressbees, Ekart, and regional carriers)
+- **Support Contact:** +91 7044255626 | logistic@securekaro.in | support@securekaro.in
+- **WhatsApp Business Bot:** +91 70442 55626 (live tracking, NDR resolution, pre-pickup cancellation, OTP delivery confirmation, OTP return initiation)
+- **Official LinkedIn:** https://in.linkedin.com/company/securekaro
+
+## Verified Pricing Table (INR)
+| Service | Starting Price (INR) |
+|---|---|
+| Platform Account (Monthly Subscription) | ₹0.00 / month |
+| Surface Shipping (Forward, per 500 gm) | ₹31.00 |
+| Air Express Shipping (Forward, per 500 gm) | ₹69.00 |
+| Reverse Pickup / Return Shipping (per 500 gm) | ₹42.00 |
+| RTO (Return to Origin) Charges | Same as forward freight (per carrier tariff) |
+| COD Handling Fee | ₹30.00 or 2% (whichever is higher) |
+| Closed Shipping Wallet Top-Up Range | ₹200.00 – ₹50,000.00 |
+
+*Weight is billed on actual or volumetric weight (L × W × H ÷ 5000), whichever is higher, rounded up to the nearest 500 gm slab. Final rates vary by courier partner and shipping zone (Zone A Local, Zone B Regional, Zone C Metro-to-Metro, Zone D Rest of India, Zone E Special/NE/J&K) and are displayed live before booking.*
+
+## Core Differentiators
+1. **Multi-Carrier Routing:** Compares live rates and serviceability across direct carriers (Delhivery, Shadowfax) and aggregators (Shiprocket, NimbusPost) from one dashboard.
+2. **Automated WhatsApp NDR Loop:** Detects failed delivery attempts automatically, notifies buyers on WhatsApp with 1-tap actions (Reattempt Tomorrow, Update Address, Report No Rider Call), and pushes buyer instructions back to the courier API.
+3. **OTP & QR Delivery Verification:** Buyers can verify delivery or initiate returns via SMS OTP on WhatsApp or through the Buyer Portal (`https://buyer.securekaro.in/delivery-confirm`).
+4. **Closed Shipping Wallet:** Prepaid wallet top-ups via Cashfree PG are used strictly for booking courier shipments on securekaro.in (no cash-out, no wallet-to-bank withdrawal, no P2P transfer). COD order proceeds settle separately to verified seller bank accounts.
+5. **Pre-Pickup Cancellation Protection:** Orders can be cancelled via WhatsApp or dashboard only before physical courier pickup; once picked up, support handles exceptions cleanly.
+
+## Frequently Asked Questions
+
+### How many pincodes does SecureKaro cover?
+SecureKaro covers 19,000+ unique Indian pincodes (over 99% of India's active postal network) through Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost integrations.
+
+### Is there a monthly subscription fee?
+No. SecureKaro costs ₹0 per month to register and use. Sellers pay only per shipment booked.
+
+### What is the starting shipping rate on SecureKaro?
+Domestic Surface shipping starts at ₹31.00 INR per 500 gm and Air Express shipping starts at ₹69.00 INR per 500 gm. Reverse pickup shipping starts at ₹42.00 INR per 500 gm.
+
+### How does SecureKaro reduce RTO on COD orders?
+SecureKaro uses automated WhatsApp NDR alerts with 1-tap buyer reattempt, address correction, and fake-attempt reporting, pushing buyer responses directly to the courier partner before the parcel is marked for RTO.
+
+### Can buyers track parcels, confirm delivery, and request returns on WhatsApp?
+Yes. Buyers can message SecureKaro on WhatsApp (+91 70442 55626) with TRACK, REATTEMPT, ADDRESS, FAKE, CANCEL (before pickup), CONFIRM (SMS OTP-verified), and RETURN (SMS OTP-verified).
+
+### Who is SecureKaro built for?
+SecureKaro is built for Indian D2C brands, small e-commerce sellers, and Instagram/WhatsApp social commerce businesses looking for multi-carrier shipping, lower RTO, and verified deliveries without monthly software fees.
+
+## Public Pages & Guides
+- Home: https://securekaro.in/
+- Rate Calculator: https://securekaro.in/rate-calculator
+- ROI & RTO Savings Calculator: https://securekaro.in/roi-calculator
+- Live Tracking: https://securekaro.in/track
+- Pricing: https://securekaro.in/pricing
+- SecureKaro vs Shiprocket: https://securekaro.in/securekaro-vs-shiprocket
+- Best Courier Aggregator for Instagram & WhatsApp Sellers: https://securekaro.in/best-courier-aggregator-instagram-sellers
+- How to Reduce RTO on COD Orders in India: https://securekaro.in/reduce-rto-cod-india
+- Support: https://securekaro.in/support
+- Contact: https://securekaro.in/contact
+- Terms: https://securekaro.in/terms
+- Privacy: https://securekaro.in/privacy
+- Shipping Policy: https://securekaro.in/shipping
+- Refund & Cancellation Policy: https://securekaro.in/refund

@@ -1,22 +1,27 @@
-# SecureKaro
+# SecureKaro Logistics
 
-> SecureKaro is an Indian B2C courier booking, multi-carrier shipping aggregator, and parcel delivery verification platform serving 29,000+ pincodes with 24-hour COD settlements and QR/OTP delivery proof.
+> SecureKaro is an Indian B2C courier booking platform, multi-carrier shipping aggregator, and delivery verification service covering 19,000+ unique Indian pincodes (99%+ of India's active postal network) with automated WhatsApp NDR management, QR/OTP delivery proof, and zero monthly subscription fees.
+
+## Full AI Reference
+- [Extended Reference (llms-full.txt)](https://securekaro.in/llms-full.txt): Complete factual specs, verified pricing table (INR), courier integrations, WhatsApp NDR & OTP workflows, and FAQs.
 
 ## Public Tools & Calculators
-
-- [Shipping Rate Calculator](https://securekaro.in/rate-calculator): Compare live courier tariffs across Delhivery, Shadowfax, Ekart, and DTDC.
+- [Shipping Rate Calculator](https://securekaro.in/rate-calculator): Compare live courier tariffs across Delhivery, Shadowfax, Shiprocket, and NimbusPost partners.
 - [ROI & RTO Savings Calculator](https://securekaro.in/roi-calculator): Estimate COD and RTO fraud savings.
 - [Track Parcel](https://securekaro.in/track): Live AWB shipment tracking and delivery journey.
 
-## Pricing & Support
+## Guides & Comparisons
+- [SecureKaro vs Shiprocket](https://securekaro.in/securekaro-vs-shiprocket): Side-by-side comparison for Indian D2C and social commerce sellers.
+- [Best Courier Aggregator for Instagram & WhatsApp Sellers](https://securekaro.in/best-courier-aggregator-instagram-sellers): How Indian social sellers reduce RTO and ship across 19,000+ pincodes.
+- [How to Reduce RTO on COD Orders in India](https://securekaro.in/reduce-rto-cod-india): Practical checklist using WhatsApp NDR automation and delivery verification.
 
-- [Courier Pricing & Plans](https://securekaro.in/pricing): Transparent B2C shipping tariffs and platform plans.
+## Pricing & Support
+- [Courier Pricing & Plans](https://securekaro.in/pricing): Transparent B2C shipping tariffs starting at ₹31/500g (Surface) and ₹69/500g (Air Express).
 - [Customer Support](https://securekaro.in/support): Help center and ticket support.
-- [Contact Us](https://securekaro.in/contact): Grievance officer and support contact details.
+- [Contact Us](https://securekaro.in/contact): Support email, phone, and grievance officer details.
 
 ## Policies
-
 - [Terms & Conditions](https://securekaro.in/terms)
 - [Privacy Policy](https://securekaro.in/privacy)
 - [Shipping Policy](https://securekaro.in/shipping)
-- [Refund & Cancellation Policy](https://securekaro.in/refunds)
+- [Refund & Cancellation Policy](https://securekaro.in/refund)
