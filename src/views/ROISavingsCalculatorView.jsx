@@ -77,80 +77,80 @@ function CompactSlider({ label, value, onChange, min, max, step = 1, suffix = ''
 const REAL_BENEFITS = [
   {
     id: 'rto-drop',
-    title: 'Stop Doorstep Rejections',
-    badge: 'RTO Drops to <4%',
+    title: 'Reduce Doorstep Rejections',
+    badge: 'Prepaid First',
     badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: Package,
     iconBg: 'bg-emerald-100',
     iconColor: 'text-emerald-700',
-    summary: 'When buyers pay via SecureKaro Delivery Protection before pickup, they actually accept the package. Doorstep rejections drop from ~30% in COD to under 4%.',
-    impact: 'Saves ₹120–₹250 courier & box loss per saved order'
+    summary: 'When buyers confirm and pay through a verified SecureKaro link before dispatch, orders are far less likely to be rejected at the doorstep compared to unverified COD.',
+    impact: 'Helps avoid wasted forward & return courier freight'
   },
   {
     id: 'fast-payouts',
-    title: '30–60 Min 24/7 Bank Payout',
-    badge: '30–60 Mins (24/7)',
+    title: 'Direct Bank Payouts',
+    badge: 'Cashfree Payouts',
     badgeStyle: 'bg-blue-50 text-blue-700 border-blue-200',
     icon: Zap,
     iconBg: 'bg-blue-100',
     iconColor: 'text-blue-700',
-    summary: 'Normal COD courier platforms hold your money for 7 to 14 days. With SecureKaro, funds transfer directly to your bank via Cashfree / IMPS / UPI within 30–60 minutes.',
-    impact: 'Zero stuck capital: Buy new inventory right away'
+    summary: 'Traditional COD couriers often settle payouts days after delivery. Once delivery is verified and closed, SecureKaro initiates payouts via Cashfree IMPS/UPI (subject to banking windows).',
+    impact: 'Clear settlement flow without long manual follow-ups'
   },
   {
     id: 'cheapest-courier',
-    title: 'Auto-Cheapest Courier Rates',
-    badge: 'Save ₹20–₹40 / parcel',
+    title: 'Compare Live Courier Rates',
+    badge: 'Multi-Carrier',
     badgeStyle: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     icon: Truck,
     iconBg: 'bg-indigo-100',
     iconColor: 'text-indigo-700',
-    summary: 'Compares Delhivery, Blue Dart, Xpressbees, and Shadowfax automatically and books the cheapest courier rate for your parcel pickup.',
-    impact: 'Automatically cuts monthly delivery bills by 15%–25%'
+    summary: 'Compares live rates across Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost so you can choose the best rate and serviceability per pincode before booking.',
+    impact: 'Domestic Surface starts from ₹31 / 500 gm'
   },
   {
     id: 'zero-fraud',
-    title: 'Zero Fake Payment Screenshots',
-    badge: '100% Verified',
+    title: 'Verified Payment Links',
+    badge: 'Gateway Verified',
     badgeStyle: 'bg-rose-50 text-rose-700 border-rose-200',
     icon: Lock,
     iconBg: 'bg-rose-100',
     iconColor: 'text-rose-700',
-    summary: 'Scammers cannot send edited GPay or Paytm screenshots. Buyers pay through authentic Cashfree links with live bank verification.',
-    impact: 'Stops 100% loss from edited screenshot fraud'
+    summary: 'Buyers pay directly through Cashfree payment links instead of sending manual GPay or Paytm screenshots, protecting against edited payment proof.',
+    impact: 'Webhook-verified payment status before dispatch'
   },
   {
     id: 'return-shield',
-    title: '24h Photo-Proof Return Window',
+    title: '24h Return Window',
     badge: 'Strict 24h Window',
     badgeStyle: 'bg-amber-50 text-amber-700 border-amber-200',
     icon: ShieldCheck,
     iconBg: 'bg-amber-100',
     iconColor: 'text-amber-700',
-    summary: 'Buyers cannot use clothes or items for weeks and return them. Returns close strictly 24 hours after delivery and require clear defect photos.',
-    impact: 'Cuts fake return claims and empty boxes by 85%'
+    summary: 'Returns follow a clear 24-hour window after delivery with OTP verification and defect photos required for partial discount requests.',
+    impact: 'Reduces late return disputes and unclear claims'
   },
   {
     id: 'rto-relief',
-    title: '₹40 RTO Financial Relief',
-    badge: '₹40 Wallet Cushion',
+    title: 'Up to ₹40 RTO Relief',
+    badge: 'Up to ₹40 Relief',
     badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: Banknote,
     iconBg: 'bg-emerald-100',
     iconColor: 'text-emerald-700',
-    summary: 'If a protected parcel is still returned undelivered, SecureKaro credits ₹40 relief to your wallet to reduce courier loss burden.',
-    impact: 'You never bear the full pain of courier loss alone'
+    summary: 'On eligible protected parcels returned undelivered, SecureKaro credits up to ₹40 (capped at actual RTO freight charge) to your wallet to cushion return losses.',
+    impact: 'Helps soften unavoidable failed-delivery charges'
   },
   {
     id: 'buyer-trust',
-    title: 'Higher Buyer Trust = More Sales',
-    badge: '+40% to 60% Sales Lift',
+    title: 'Build Buyer Confidence',
+    badge: 'Verified Delivery',
     badgeStyle: 'bg-teal-50 text-teal-700 border-teal-200',
     icon: TrendingUp,
     iconBg: 'bg-teal-100',
     iconColor: 'text-teal-700',
-    summary: 'New buyers are scared to send direct advance UPI to unknown Instagram shops. Delivery Verification builds instant trust so they happily buy.',
-    impact: 'Converts hesitant chat enquiries into confirmed orders'
+    summary: 'New buyers are often hesitant to send direct UPI advance to unknown Instagram or WhatsApp shops. Live tracking, OTP sign-off, and clear return rules help build trust.',
+    impact: 'Gives hesitant buyers a clearer, safer ordering flow'
   },
   {
     id: 'whatsapp-updates',
@@ -160,46 +160,46 @@ const REAL_BENEFITS = [
     icon: MessageSquare,
     iconBg: 'bg-cyan-100',
     iconColor: 'text-cyan-700',
-    summary: 'Sends automated WhatsApp messages with live tracking links, delivery OTP verification, and parcel status alerts to both you and the buyer.',
-    impact: 'Drastically cuts "Where is my parcel?" inquiries'
+    summary: 'Sends automated WhatsApp updates with live tracking links, 1-tap NDR reattempt/address options, pre-pickup cancels, and SMS OTP delivery & return confirmation.',
+    impact: 'Fewer "Where is my parcel?" support messages'
   }
 ];
 
 const COMPARISON_ROWS = [
   {
-    feature: 'Doorstep Rejection Rate (RTO)',
-    without: '25% – 35% of COD parcels returned rejected',
-    withKaro: 'Drops below 4% on protected orders (buyer already paid)'
+    feature: 'Doorstep Rejection Risk (RTO)',
+    without: 'Unverified COD orders carry higher doorstep rejection risk',
+    withKaro: 'Prepaid verification & WhatsApp NDR help recover more deliveries'
   },
   {
-    feature: 'Payment Remittance Speed',
-    without: '7 to 14 days courier remittance delay',
-    withKaro: '30 to 60 mins via 24/7 IMPS (or instant UPI)'
+    feature: 'Payment Settlement Flow',
+    without: 'Longer manual COD remittance cycles',
+    withKaro: 'Automated Cashfree IMPS/UPI payout initiation after confirmation'
   },
   {
     feature: 'Payment Verification',
-    without: 'Risk of fake/edited Paytm & GPay screenshots',
-    withKaro: '100% verified RBI-compliant Cashfree links'
+    without: 'Risk of fake or edited Paytm & GPay screenshots',
+    withKaro: 'Server-verified Cashfree payment links via signed webhooks'
   },
   {
     feature: 'Courier Rates',
-    without: 'Fixed single courier price (₹80–₹140)',
-    withKaro: 'Auto-cheapest comparison (saves ₹20–₹40/parcel)'
+    without: 'Stuck with one courier rate per lane',
+    withKaro: 'Live comparison across 4 carrier integrations (from ₹31 / 500 gm)'
   },
   {
     feature: 'Return Window & Claims',
-    without: 'Disputes days later, worn items returned',
-    withKaro: 'Strict 24h photo-proof window & seller options'
+    without: 'Unclear timelines and late return requests',
+    withKaro: 'Clear 24h window with OTP & photo evidence rules'
   },
   {
     feature: 'Failed Delivery Burden',
-    without: 'Seller bears 100% of return shipping loss',
-    withKaro: 'SecureKaro credits ₹40 RTO relief to your wallet'
+    without: 'Seller bears entire return shipping loss',
+    withKaro: 'Up to ₹40 RTO relief (capped at RTO freight) on eligible orders'
   },
   {
     feature: 'Buyer Trust on Instagram/WhatsApp',
-    without: 'Buyers refuse direct UPI advance payment',
-    withKaro: 'Buyers feel safe with delivery protection, happily prepay'
+    without: 'Buyers hesitate to send direct UPI advance',
+    withKaro: 'Live tracking, OTP delivery proof & clear return flow'
   }
 ];
 
