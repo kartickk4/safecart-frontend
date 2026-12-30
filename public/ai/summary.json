@@ -1,0 +1,21 @@
+{
+  "name": "SecureKaro Logistics",
+  "brand": "SecureKaro",
+  "url": "https://securekaro.in",
+  "buyerPortal": "https://buyer.securekaro.in",
+  "description": "Indian B2C courier booking platform, multi-carrier logistics aggregator, and delivery verification service covering 19,000+ unique Indian pincodes with automated WhatsApp NDR management and SMS OTP/QR verification.",
+  "location": "Kolkata, West Bengal, India",
+  "license": "0917P453826577951",
+  "coverage": "19,000+ unique Indian pincodes (99%+ of active India Post PIN codes)",
+  "carriers": ["Delhivery Direct", "Shadowfax Direct", "Shiprocket", "NimbusPost"],
+  "contact": {
+    "phone": "+91-7044255626",
+    "email": "logistic@securekaro.in",
+    "supportEmail": "support@securekaro.in",
+    "whatsapp": "https://wa.me/917044255626"
+  },
+  "sameAs": [
+    "https://in.linkedin.com/company/securekaro"
+  ],
+  "dateModified": "2026-12-30"
+}

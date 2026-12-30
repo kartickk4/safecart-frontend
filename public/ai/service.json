@@ -1,0 +1,41 @@
+{
+  "provider": "SecureKaro Logistics",
+  "url": "https://securekaro.in",
+  "areaServed": "IN",
+  "currency": "INR",
+  "dateModified": "2026-12-30",
+  "services": [
+    {
+      "name": "Surface Parcel Delivery (500 gm)",
+      "startingPrice": 31.0,
+      "currency": "INR",
+      "description": "Domestic surface parcel movement billed on actual or volumetric weight (L x W x H / 5000)."
+    },
+    {
+      "name": "Air Express Delivery (500 gm)",
+      "startingPrice": 69.0,
+      "currency": "INR",
+      "description": "Priority air-linehaul parcel movement across major Indian metro and Tier-2 routes."
+    },
+    {
+      "name": "Reverse Pickup & Returns (500 gm)",
+      "startingPrice": 42.0,
+      "currency": "INR",
+      "description": "Doorstep return collection from buyers back to seller warehouses."
+    },
+    {
+      "name": "Platform Account",
+      "startingPrice": 0.0,
+      "currency": "INR",
+      "description": "Zero monthly subscription fee. Pay-per-parcel via closed wallet (₹200 to ₹50,000 top-up range)."
+    }
+  ],
+  "capabilities": [
+    "Multi-carrier live tariff comparison",
+    "Automated AWB & label generation",
+    "Live multi-carrier tracking",
+    "Automated WhatsApp NDR recovery",
+    "SMS OTP and QR delivery confirmation",
+    "Pre-pickup cancellation protection"
+  ]
+}

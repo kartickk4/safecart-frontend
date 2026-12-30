@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>SecureKaro Logistics — Guides &amp; Updates</title>
+    <link>https://securekaro.in/</link>
+    <description>Practical B2C courier booking guides, RTO reduction playbooks, and product updates from SecureKaro Logistics in India.</description>
+    <language>en-in</language>
+    <lastBuildDate>Wed, 30 Dec 2026 06:00:00 GMT</lastBuildDate>
+    <atom:link href="https://securekaro.in/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>SecureKaro vs Shiprocket (2026) — Courier Aggregator Comparison for India</title>
+      <link>https://securekaro.in/securekaro-vs-shiprocket</link>
+      <guid>https://securekaro.in/securekaro-vs-shiprocket</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <description>Honest side-by-side comparison of SecureKaro vs Shiprocket covering pricing, pincode reach, WhatsApp NDR automation, and OTP verification.</description>
+    </item>
+    <item>
+      <title>Best Courier Aggregator in India for Instagram &amp; WhatsApp Sellers</title>
+      <link>https://securekaro.in/best-courier-aggregator-instagram-sellers</link>
+      <guid>https://securekaro.in/best-courier-aggregator-instagram-sellers</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <description>How Indian social commerce sellers choose a courier platform for low tariffs, 19,000+ unique pincodes, and lower COD RTO losses.</description>
+    </item>
+    <item>
+      <title>How to Reduce RTO on COD Orders in India (2026 Playbook)</title>
+      <link>https://securekaro.in/reduce-rto-cod-india</link>
+      <guid>https://securekaro.in/reduce-rto-cod-india</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <description>Practical 6-step playbook using automated WhatsApp NDR alerts, fake-attempt escalation, and OTP delivery confirmation.</description>
+    </item>
+    <item>
+      <title>About SecureKaro Logistics</title>
+      <link>https://securekaro.in/about</link>
+      <guid>https://securekaro.in/about</guid>
+      <pubDate>Wed, 30 Dec 2026 06:00:00 GMT</pubDate>
+      <description>Company details, trade licence, carrier network, and mission behind SecureKaro Logistics in Kolkata, India.</description>
+    </item>
+  </channel>
+</rss>

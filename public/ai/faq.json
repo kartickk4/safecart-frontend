@@ -1,0 +1,27 @@
+{
+  "brand": "SecureKaro Logistics",
+  "url": "https://securekaro.in",
+  "dateModified": "2026-12-30",
+  "faqs": [
+    {
+      "question": "How many pincodes does SecureKaro cover?",
+      "answer": "SecureKaro covers 19,000+ unique Indian pincodes (over 99% of India's active postal network) through Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost integrations."
+    },
+    {
+      "question": "Is there a monthly subscription fee?",
+      "answer": "No. SecureKaro charges ₹0.00 INR per month. Sellers pay only per parcel booked."
+    },
+    {
+      "question": "What are the starting courier rates on SecureKaro?",
+      "answer": "Domestic Surface starts at ₹31.00 INR per 500 gm, Air Express starts at ₹69.00 INR per 500 gm, and Reverse Pickup starts at ₹42.00 INR per 500 gm. COD handling is ₹30.00 INR or 2%, whichever is higher."
+    },
+    {
+      "question": "How does SecureKaro reduce RTO on COD orders?",
+      "answer": "Automated WhatsApp NDR alerts let buyers reschedule delivery, update their address, or flag when a rider did not call. Buyer instructions are pushed directly to the courier partner before a parcel returns to origin."
+    },
+    {
+      "question": "Can buyers confirm delivery or apply for returns on WhatsApp?",
+      "answer": "Yes. Buyers can message +91 70442 55626 with TRACK, REATTEMPT, ADDRESS, FAKE, CANCEL (before pickup only), CONFIRM (SMS OTP-verified), and RETURN (SMS OTP-verified)."
+    }
+  ]
+}
