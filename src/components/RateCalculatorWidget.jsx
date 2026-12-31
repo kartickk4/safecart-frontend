@@ -108,8 +108,7 @@ export default function RateCalculatorWidget({
   const [paymentMode, setPaymentMode] = useState('prepaid'); // 'prepaid' | 'cod'
   const [declaredValue, setDeclaredValue] = useState(1500);
 
-  // Dimensions (Optional Volumetric)
-  const [showDimensions, setShowDimensions] = useState(false);
+  // Dimensions (Required for accurate volumetric weight & all carrier quotes including Speed Post)
   const [length, setLength] = useState(15);
   const [width, setWidth] = useState(10);
   const [height, setHeight] = useState(5);
@@ -123,12 +122,10 @@ export default function RateCalculatorWidget({
   const [swapCount, setSwapCount] = useState(0);
 
   // Volumetric weight calculation: (L * W * H) / 5000
-  const volumetricWeight = showDimensions 
-    ? parseFloat(((parseFloat(length) || 0) * (parseFloat(width) || 0) * (parseFloat(height) || 0) / 5000).toFixed(2))
-    : 0;
+  const volumetricWeight = parseFloat(((parseFloat(length) || 0) * (parseFloat(width) || 0) * (parseFloat(height) || 0) / 5000).toFixed(2));
   const deadWeightNum = parseFloat(weightKg) || 0.5;
   const chargeableWeight = Math.max(deadWeightNum, volumetricWeight);
-  const isVolumetricHigher = showDimensions && volumetricWeight > deadWeightNum;
+  const isVolumetricHigher = volumetricWeight > deadWeightNum;
   const maxBarWeight = Math.max(deadWeightNum, volumetricWeight, 0.5);
   const fromValid = Boolean(fromPincode && validatePincode(fromPincode).isValid);
   const toValid = Boolean(toPincode && validatePincode(toPincode).isValid);
@@ -169,7 +166,11 @@ export default function RateCalculatorWidget({
         cod: isReverseFreight ? 0 : (paymentMode === 'cod' ? 1 : 0),
         declaredValue: parseFloat(declaredValue) || 1500,
         amount: parseFloat(declaredValue) || 1500,
-        dimensions: showDimensions ? { length: parseFloat(length), width: parseFloat(width), height: parseFloat(height) } : null,
+        dimensions: {
+          length: Math.max(1, parseFloat(length) || 15),
+          width: Math.max(1, parseFloat(width) || 10),
+          height: Math.max(1, parseFloat(height) || 5)
+        },
         isReverse: isReverseFreight,
         shipmentType: currentFreight
       };
@@ -614,23 +615,21 @@ export default function RateCalculatorWidget({
             </div>
           </div>
 
-          {/* DIMENSIONS ACCORDION (SMOOTH GPU REVEAL + VOLUMETRIC COMPARISON BAR) */}
+          {/* PARCEL DIMENSIONS (FIXED & REQUIRED FOR ALL CARRIERS INCLUDING SPEED POST) */}
           <div>
-            <button
-              type="button"
-              onClick={() => setShowDimensions(!showDimensions)}
-              className="text-xs text-[#1E56E3] font-bold hover:text-[#1240B8] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <ChevronDown
-                className="w-3.5 h-3.5 transition-transform duration-200"
-                style={{ transform: showDimensions ? 'rotate(180deg)' : 'rotate(0deg)' }}
-              />
-              {showDimensions ? 'Hide Parcel Dimensions' : 'Add Dimensions (L × W × H in cm)'}
-            </button>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs text-slate-800 font-bold inline-flex items-center gap-1.5">
+                Parcel Dimensions (L × W × H in cm)
+                <span className="text-rose-500">*</span>
+              </span>
+              <span className="text-[10px] font-bold text-[#1E56E3] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                Required
+              </span>
+            </div>
 
-            <div className="sk-accordion" data-open={showDimensions ? 'true' : 'false'}>
+            <div className="sk-accordion" data-open="true">
               <div className="sk-accordion-inner">
-                <div className="mt-3 p-4 rounded-2xl bg-[#F4F7FC] border border-slate-200/80 space-y-3">
+                <div className="mt-1 p-4 rounded-2xl bg-[#F4F7FC] border border-slate-200/80 space-y-3">
                   <div className="grid grid-cols-3 gap-2.5">
                     {[
                       { label: 'Length (cm)', val: length, setter: setLength },
@@ -639,9 +638,10 @@ export default function RateCalculatorWidget({
                     ].map((dim) => (
                       <div key={dim.label}>
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                          {dim.label}
+                          {dim.label} <span className="text-rose-500">*</span>
                         </label>
                         <input
+                          required
                           type="number"
                           min="1"
                           value={dim.val}
