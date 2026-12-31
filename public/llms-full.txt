@@ -66,6 +66,8 @@ SecureKaro is built for Indian D2C brands, small e-commerce sellers, and Instagr
 - ROI & RTO Savings Calculator: https://securekaro.in/roi-calculator
 - Live Tracking: https://securekaro.in/track
 - Pricing: https://securekaro.in/pricing
+- Delhivery Courier Charges Calculator: https://securekaro.in/delhivery-courier-charges-calculator
+- Shadowfax Courier Charges Calculator: https://securekaro.in/shadowfax-courier-charges-calculator
 - SecureKaro vs Shiprocket: https://securekaro.in/securekaro-vs-shiprocket
 - Best Courier Aggregator for Instagram & WhatsApp Sellers: https://securekaro.in/best-courier-aggregator-instagram-sellers
 - How to Reduce RTO on COD Orders in India: https://securekaro.in/reduce-rto-cod-india

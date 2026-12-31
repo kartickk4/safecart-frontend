@@ -11,6 +11,8 @@
 - [Track Parcel](https://securekaro.in/track): Live AWB shipment tracking and delivery journey.
 
 ## Guides & Comparisons
+- [Delhivery Courier Charges Calculator](https://securekaro.in/delhivery-courier-charges-calculator): How Delhivery parcel rates are calculated by zone, weight, and COD mode.
+- [Shadowfax Courier Charges Calculator](https://securekaro.in/shadowfax-courier-charges-calculator): Zone-wise Shadowfax Direct 360 rates with ₹0 COD fee.
 - [SecureKaro vs Shiprocket](https://securekaro.in/securekaro-vs-shiprocket): Side-by-side comparison for Indian D2C and social commerce sellers.
 - [Best Courier Aggregator for Instagram & WhatsApp Sellers](https://securekaro.in/best-courier-aggregator-instagram-sellers): How Indian social sellers reduce RTO and ship across 19,000+ pincodes.
 - [How to Reduce RTO on COD Orders in India](https://securekaro.in/reduce-rto-cod-india): Practical checklist using WhatsApp NDR automation and delivery verification.
