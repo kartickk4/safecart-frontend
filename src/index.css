@@ -134,7 +134,14 @@
   .sk-field-in,
   .sk-accordion-inner,
   .sk-weight-pop,
-  .sk-route-dash-flow {
+  .sk-route-dash-flow,
+  .sk-confirm-card,
+  .sk-confirm-seal,
+  .sk-confirm-ring,
+  .sk-confirm-check,
+  .sk-confirm-step,
+  .sk-cashback-reward,
+  .sk-cashback-sheen::after {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
@@ -417,6 +424,119 @@
 @keyframes skeletonPulse {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* Booking Confirmation & Cashback Reward Choreography (Compositor-Only) */
+@keyframes skConfirmCard {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.sk-confirm-card {
+  animation: skConfirmCard 340ms var(--ease-oneui) both;
+}
+
+@keyframes skConfirmSeal {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.sk-confirm-seal {
+  animation: skConfirmSeal 380ms var(--ease-spring) 40ms both;
+}
+
+@keyframes skConfirmRing {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+.sk-confirm-ring {
+  animation: skConfirmRing 780ms var(--ease-oneui) 120ms both;
+  pointer-events: none;
+}
+
+@keyframes skConfirmCheck {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sk-confirm-check {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: skConfirmCheck 420ms var(--ease-oneui) 130ms forwards;
+}
+
+@keyframes skConfirmStep {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.sk-confirm-step {
+  animation: skConfirmStep 320ms var(--ease-oneui) both;
+}
+.sk-confirm-d1 { animation-delay: 90ms; }
+.sk-confirm-d2 { animation-delay: 150ms; }
+.sk-confirm-d3 { animation-delay: 220ms; }
+.sk-confirm-d4 { animation-delay: 290ms; }
+
+@keyframes skCashbackReward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.sk-cashback-reward {
+  animation: skCashbackReward 420ms var(--ease-spring) 220ms both;
+}
+
+@keyframes skCashbackSheen {
+  from {
+    transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  }
+  to {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+  }
+}
+.sk-cashback-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sk-cashback-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  animation: skCashbackSheen 760ms var(--ease-oneui) 460ms 1 both;
+  pointer-events: none;
 }
 
 /* Safe Area Inset Utility for Modern Smart Devices */

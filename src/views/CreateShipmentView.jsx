@@ -17,12 +17,15 @@ import { getSafeCarrierRates } from '../utils/carrierRateFallback';
 import { formatCarrierName, formatAwbCode, dedupeQuotesByLowestBrand } from '../utils/formatters';
 import { validatePhone, sanitizePhone, validatePincode, sanitizePincode, validateAmount, validateWeight } from '../utils/validators';
 import { addShipmentToCache } from '../utils/shipmentCache';
+import confetti from 'canvas-confetti';
+import AnimatedNumber from '../components/AnimatedNumber';
 import { getCopiedShipmentForm, saveCopiedShipmentForm } from '../utils/shipmentFormClipboard';
 
 
 
 export default function CreateShipmentView({ onBack, onCreated, user, onOpenProfile, onUpdateUser }) {
   const [step, setStep] = useState(1); // 1: Form | 2: Success Confirmation Screen
+  const [cashbackCounterVal, setCashbackCounterVal] = useState(0);
   const [showKycUpgradeModal, setShowKycUpgradeModal] = useState(false);
   const isInstantOnlyKyc = user?.kycTier === 'instant';
   const isFullKycPending = user?.kycFullStatus === 'pending_review';
@@ -54,6 +57,54 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
   const welcomeDiscount = isFirstShipment ? 50 : 0;
   const [cashbackEarned, setCashbackEarned] = useState(0);
   const [cashbackDetails, setCashbackDetails] = useState(null);
+
+  // Trigger celebratory confirmation burst + cashback count-up once when entering Step 2
+  useEffect(() => {
+    if (step !== 2) {
+      setCashbackCounterVal(0);
+      return;
+    }
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let counterTimer;
+    if (cashbackEarned > 0) {
+      setCashbackCounterVal(0);
+      counterTimer = setTimeout(() => {
+        setCashbackCounterVal(cashbackEarned);
+      }, prefersReducedMotion ? 0 : 260);
+    }
+
+    if (!prefersReducedMotion) {
+      const hasCashback = cashbackEarned > 0;
+      const fireTimer = setTimeout(() => {
+        try {
+          confetti({
+            particleCount: hasCashback ? 55 : 32,
+            spread: hasCashback ? 68 : 54,
+            startVelocity: 32,
+            gravity: 0.95,
+            ticks: 160,
+            origin: { y: 0.34 },
+            colors: hasCashback
+              ? ['#10b981', '#059669', '#1e56e3', '#f59e0b', '#34d399']
+              : ['#10b981', '#1e56e3', '#38bdf8', '#34d399']
+          });
+        } catch (_) {}
+      }, 150);
+
+      return () => {
+        clearTimeout(fireTimer);
+        if (counterTimer) clearTimeout(counterTimer);
+      };
+    }
+
+    return () => {
+      if (counterTimer) clearTimeout(counterTimer);
+    };
+  }, [step, cashbackEarned]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -763,6 +814,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         onUpdateUser({ totalShipments: (user?.totalShipments || 0) + 1, shipmentsCount: (user?.shipmentsCount || 0) + 1 });
       }
       setStep(2); // Move to Shipment Success Confirmation view (do not auto-popup details modal)
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
     } catch (err) {
       console.error('Create Shipment API Error:', err);
       if (err.response?.status === 402 || 
@@ -3519,22 +3571,38 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         const assignedCarrierName = formatCarrierName(createdData.pickupCarrier || createdData.autoSelectedCarrier?.name || createdData.carrierSlug);
 
         return (
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-lg space-y-6 sm:space-y-8 animate-in fade-in zoom-in-95 duration-200 text-center">
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-lg space-y-6 sm:space-y-8 sk-confirm-card text-center">
             
             {/* Top Status Icon & Header */}
             <div className="space-y-3">
-              <div className={`w-16 h-16 rounded-3xl ${createdData.isReverse || createdData.shipmentType === 'reverse' ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'} flex items-center justify-center mx-auto shadow-inner border`}>
-                {createdData.isReverse || createdData.shipmentType === 'reverse' ? <RotateCcw className="w-9 h-9" /> : <CheckCircle2 className="w-9 h-9" />}
+              <div className="relative w-16 h-16 mx-auto">
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-3xl border-2 sk-confirm-ring ${
+                    createdData.isReverse || createdData.shipmentType === 'reverse'
+                      ? 'border-blue-400/70'
+                      : 'border-emerald-400/80'
+                  }`}
+                />
+                <div className={`relative w-16 h-16 rounded-3xl ${createdData.isReverse || createdData.shipmentType === 'reverse' ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'} flex items-center justify-center shadow-inner border sk-confirm-seal`}>
+                  {createdData.isReverse || createdData.shipmentType === 'reverse' ? (
+                    <RotateCcw className="w-8 h-8" />
+                  ) : (
+                    <svg viewBox="0 0 24 24" className="w-9 h-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" className="sk-confirm-check" />
+                    </svg>
+                  )}
+                </div>
               </div>
               <div>
-                <span className={`${createdData.isReverse || createdData.shipmentType === 'reverse' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'} border text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-2`}>
+                <span className={`sk-confirm-step sk-confirm-d1 ${createdData.isReverse || createdData.shipmentType === 'reverse' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'} border text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-2`}>
                   <span className={`w-2 h-2 rounded-full ${createdData.isReverse || createdData.shipmentType === 'reverse' ? 'bg-blue-500' : 'bg-emerald-500'}`}></span>
                   {createdData.isReverse || createdData.shipmentType === 'reverse' ? 'Reverse Pickup Booked & Scheduled' : 'Courier Shipment Booked & Pickup Scheduled'}
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                  {createdData.isReverse || createdData.shipmentType === 'reverse' ? 'Reverse Pickup Booked Successfully! ↩️' : 'Shipment Booked Successfully!'}
+                <h1 className="sk-confirm-step sk-confirm-d2 text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                  {createdData.isReverse || createdData.shipmentType === 'reverse' ? 'Reverse Pickup Booked Successfully!' : 'Shipment Booked Successfully!'}
                 </h1>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="sk-confirm-step sk-confirm-d2 text-xs text-slate-500 mt-1">
                   {createdData.isReverse || createdData.shipmentType === 'reverse'
                     ? 'Courier executive will visit the customer doorstep for Doorstep QC inspection and return delivery to your hub.'
                     : 'Courier pickup is scheduled and your official AWB tracking number has been generated.'}
@@ -3542,16 +3610,16 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
                 {/* Seller Cashback Credited / Pending Settlement Card */}
                 {cashbackEarned > 0 ? (
-                  <div className="mx-auto max-w-sm mt-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-white border border-emerald-200/85 shadow-[0_10px_28px_-14px_rgba(16,185,129,0.28)] overflow-hidden text-left animate-in zoom-in-95 duration-250">
+                  <div className="mx-auto max-w-sm mt-4 rounded-2xl bg-gradient-to-br from-emerald-50/95 via-white to-white border border-emerald-200/90 shadow-[0_12px_30px_-14px_rgba(16,185,129,0.34)] text-left sk-cashback-reward sk-cashback-sheen">
                     <div className="p-3.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Wallet className="w-4.5 h-4.5" />
+                          <Sparkles className="w-4.5 h-4.5" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-black text-emerald-700 tabular-nums">
-                              +₹{cashbackEarned}
+                            <span className="text-base font-black text-emerald-700 tabular-nums font-mono">
+                              +<AnimatedNumber value={cashbackCounterVal} prefix="₹" duration={720} formatIndian={true} />
                             </span>
                             <span className="text-xs font-extrabold text-slate-900 truncate">
                               Cashback Credited
@@ -3572,7 +3640,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     </div>
                   </div>
                 ) : cashbackDetails?.pendingSettlement ? (
-                  <div className="flex items-center gap-3 mx-auto max-w-sm mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs">
+                  <div className="flex items-center gap-3 mx-auto max-w-sm mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs sk-cashback-reward sk-cashback-sheen">
                     <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
                       <Wallet className="w-4.5 h-4.5" />
                     </div>
@@ -3589,7 +3657,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
 
                 {/* ₹50 First-Order Discount Applied Notice */}
                 {isFirstShipment && (
-                  <div className="flex items-center justify-center gap-1.5 mt-2">
+                  <div className="flex items-center justify-center gap-1.5 mt-2 sk-confirm-step sk-confirm-d3">
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
                       <Zap className="w-3 h-3" />
                       ₹50 Welcome Discount Applied
@@ -3600,7 +3668,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
             </div>
 
             {/* Receipt Card */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 text-left max-w-md mx-auto space-y-3.5">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 text-left max-w-md mx-auto space-y-3.5 sk-confirm-step sk-confirm-d4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                 <span className="text-xs font-bold text-slate-400 uppercase">Order ID</span>
                 <span className="text-base font-extrabold text-[#1E56E3] font-mono">{createdData.shipmentId}</span>
