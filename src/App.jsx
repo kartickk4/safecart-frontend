@@ -52,8 +52,8 @@ import { CheckCircle2, Truck, ShoppingBag, Crown, Home, PackageSearch, ArrowLeft
 
 import { TAB_ROUTES, TAB_TITLES, TAB_DESCRIPTIONS, getTabFromLocation } from './utils/routes';
 
-const DEFAULT_META_TITLE = 'SecureKaro — B2C Courier Booking & Shipping Aggregator';
-const DEFAULT_META_DESC = 'SecureKaro is a trusted B2C courier booking, shipping aggregator, and parcel delivery verification platform.';
+const DEFAULT_META_TITLE = 'SecureKaro – Courier Aggregator in India | Compare Shipping Rates';
+const DEFAULT_META_DESC = 'Send parcels and manage business shipments with SecureKaro. Compare available courier rates, book deliveries, generate shipping labels and track parcels across India.';
 
 const INDEXABLE_PUBLIC_TABS = new Set([
   'track', 'delivery-confirm', 'support', 'legal', 'contact',

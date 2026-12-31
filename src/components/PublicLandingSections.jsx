@@ -91,6 +91,78 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
 
   return (
     <div className="w-full bg-[#F4F7FC] text-slate-900">
+      {/* 0. Clear Intro & Dual-Audience Overview */}
+      <RevealSection id="overview" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="shadow-card-hover bg-white rounded-3xl border border-slate-200/85 p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[11px] font-extrabold uppercase tracking-wider text-[#1E56E3]">
+                For Individual Customers
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+                Send Parcels Across India
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Calculate shipping charges using pickup and destination PIN codes, weight, and parcel dimensions (L × W × H ÷ 5000). Compare available courier options, book a doorstep pickup, and track your parcel from pickup to delivery — with ₹0 monthly fee.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={onScrollToAuth}
+                className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E56E3] hover:bg-[#1649CC] text-white text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                <span>Book a Parcel</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <a
+                href="#rate-calculator"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F4F7FC] hover:bg-blue-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
+              >
+                <span>Calculate Rates</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="shadow-card-hover bg-white rounded-3xl border border-slate-200/85 p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                For Online Sellers &amp; Businesses
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+                Courier Shipping Solutions for Online Sellers
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Built for Instagram sellers, WhatsApp shops, D2C brands, and e-commerce businesses shipping through Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost integrations.
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600 pt-1">
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /><span>Compare live courier rates</span></li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /><span>Generate AWB shipping labels</span></li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /><span>Track parcels in real time</span></li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /><span>Eligible COD &amp; return shipments</span></li>
+                <li className="flex items-center gap-1.5 sm:col-span-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /><span>WhatsApp delivery notifications, where supported</span></li>
+              </ul>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={onScrollToAuth}
+                className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                <span>Seller Registration</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <a
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F4F7FC] hover:bg-blue-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold"
+              >
+                <span>View Pricing</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </RevealSection>
+
       {/* 1. LIVE Courier Rate Calculator */}
       <RevealSection id="rate-calculator" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-14 sm:pb-20 scroll-mt-24">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -712,11 +784,14 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
             <div className="lg:col-span-2 space-y-3">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">Company &amp; Legal</h3>
               <ul className="space-y-2 text-xs">
-                <li><button type="button" onClick={() => onOpenLegal?.('contact')} className="hover:text-white transition cursor-pointer">Contact Us</button></li>
-                <li><button type="button" onClick={() => onOpenLegal?.('terms')} className="hover:text-white transition cursor-pointer">Terms &amp; Conditions</button></li>
-                <li><button type="button" onClick={() => onOpenLegal?.('privacy')} className="hover:text-white transition cursor-pointer">Privacy Policy</button></li>
-                <li><button type="button" onClick={() => onOpenLegal?.('shipping')} className="hover:text-white transition cursor-pointer">Shipping Policy</button></li>
-                <li><button type="button" onClick={() => onOpenLegal?.('refunds')} className="hover:text-white transition cursor-pointer">Refund &amp; Cancellation</button></li>
+                <li><a href="/about" className="hover:text-white transition">About SecureKaro</a></li>
+                <li><a href="/pricing" className="hover:text-white transition">Pricing &amp; Tariffs</a></li>
+                <li><a href="/track" className="hover:text-white transition">Track Parcel</a></li>
+                <li><a href="/contact" onClick={(e) => { if (onOpenLegal) { e.preventDefault(); onOpenLegal('contact'); } }} className="hover:text-white transition">Contact Us</a></li>
+                <li><a href="/shipping" onClick={(e) => { if (onOpenLegal) { e.preventDefault(); onOpenLegal('shipping'); } }} className="hover:text-white transition">Shipping Policy</a></li>
+                <li><a href="/refund" onClick={(e) => { if (onOpenLegal) { e.preventDefault(); onOpenLegal('refunds'); } }} className="hover:text-white transition">Refund &amp; Cancellation</a></li>
+                <li><a href="/terms" onClick={(e) => { if (onOpenLegal) { e.preventDefault(); onOpenLegal('terms'); } }} className="hover:text-white transition">Terms &amp; Conditions</a></li>
+                <li><a href="/privacy" onClick={(e) => { if (onOpenLegal) { e.preventDefault(); onOpenLegal('privacy'); } }} className="hover:text-white transition">Privacy Policy</a></li>
               </ul>
             </div>
 

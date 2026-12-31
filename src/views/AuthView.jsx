@@ -1101,8 +1101,8 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
           </div>
 
           <div className="space-y-4">
-            <h1 className="sk-hero-enter sk-hero-delay-1 text-4xl xl:text-[52px] font-black tracking-tight leading-[1.08] text-slate-900">
-              Ship smarter from <span className="text-[#1E56E3]">₹31 / 500 gm.</span>
+            <h1 className="sk-hero-enter sk-hero-delay-1 text-3xl xl:text-[42px] font-black tracking-tight leading-[1.12] text-slate-900">
+              Courier Aggregator in India <span className="text-[#1E56E3]">for Individuals and Online Sellers</span>
             </h1>
             <p className="sk-hero-enter sk-hero-delay-2 text-base xl:text-[17px] text-slate-600 leading-relaxed max-w-xl">
               Compare live rates across <strong className="text-slate-900">Delhivery, Shadowfax, NimbusPost &amp; Shiprocket</strong>, recover failed deliveries automatically via WhatsApp NDR, and track every order in one clean dashboard.
