@@ -326,13 +326,14 @@ export default function App() {
       setTimeout(() => _setCurrentTab('login'), 0);
     }
 
-    // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /login or /dashboard),
-    // but never overwrite an unknown URL when showing the 404 page
+    // Ensure the browser address bar immediately reflects the full clean route on initial load (e.g. /dashboard),
+    // but never overwrite an unknown URL (404) or rewrite the public homepage (/) to /login for logged-out visitors/crawlers
     const isSpecialActionUrl = new URLSearchParams(window.location.search).get('action') === 'confirm-password-change';
     if (activeTab !== 'not-found' && !isSpecialActionUrl) {
       const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
       const targetRoute = TAB_ROUTES[activeTab] || `/${activeTab}`;
-      if (currentPath === '/' || currentPath !== targetRoute) {
+      const shouldPreserveHomepageUrl = currentPath === '/' && activeTab === 'login';
+      if (!shouldPreserveHomepageUrl && (currentPath === '/' || currentPath !== targetRoute)) {
         window.history.replaceState({ tab: activeTab }, '', targetRoute);
       }
     }
