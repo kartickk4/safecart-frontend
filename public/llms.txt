@@ -11,6 +11,9 @@
 - [Track Parcel](https://securekaro.in/track): Live AWB shipment tracking and delivery journey.
 
 ## Guides & Comparisons
+- [Courier Aggregator in India](https://securekaro.in/courier-aggregator-india): How multi-carrier booking, pickups, NDR recovery, and OTP verification work on SecureKaro.
+- [Courier Partner Comparison](https://securekaro.in/courier-partner-comparison): Side-by-side overview of Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost integrations.
+- [Courier Tracking Guide](https://securekaro.in/courier-tracking-guide): Track by AWB or Order ID, understand shipment statuses, and handle WhatsApp NDR/OTP actions.
 - [Delhivery Courier Charges Calculator](https://securekaro.in/delhivery-courier-charges-calculator): How Delhivery parcel rates are calculated by zone, weight, and COD mode.
 - [Shadowfax Courier Charges Calculator](https://securekaro.in/shadowfax-courier-charges-calculator): Zone-wise Shadowfax Direct 360 rates with ₹0 COD fee.
 - [SecureKaro vs Shiprocket](https://securekaro.in/securekaro-vs-shiprocket): Side-by-side comparison for Indian D2C and social commerce sellers.
