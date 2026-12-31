@@ -815,7 +815,7 @@ export default function RateCalculatorWidget({
                 <div
                   key={q.slug || idx}
                   onClick={() => setSelectedQuote(q)}
-                  className={`p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer mask-rise mask-rise-delay-${delayIndex} ${
+                  className={`p-3.5 rounded-2xl border transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_104px_145px] items-center gap-3 cursor-pointer mask-rise mask-rise-delay-${delayIndex} ${
                     isSelected
                       ? 'bg-blue-50/70 border-[#1E56E3] shadow-sm'
                       : isCheapest
@@ -823,7 +823,7 @@ export default function RateCalculatorWidget({
                       : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <CarrierLogo slug={q.slug} name={q.carrierName || q.name} size="sm" />
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -881,9 +881,9 @@ export default function RateCalculatorWidget({
                         daysLabel = `${rangeMatch[1].replace(/\s+/g, '')} Days`;
                       }
                     }
-                    if (!daysLabel) return null;
+                    if (!daysLabel) return <div className="hidden sm:block" />;
                     return (
-                      <div className="hidden sm:flex flex-col items-center justify-center px-3 py-1 rounded-xl bg-slate-50 border border-slate-200/80 shrink-0 min-w-[78px]">
+                      <div className="hidden sm:flex flex-col items-center justify-center px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 w-full">
                         <span className="text-xs font-black text-slate-800 leading-tight">{daysLabel}</span>
                         <span className="text-[10px] font-medium text-slate-500 leading-tight">Est. Delivery</span>
                       </div>
