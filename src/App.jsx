@@ -52,8 +52,20 @@ import { CheckCircle2, Truck, ShoppingBag, Crown, Home, PackageSearch, ArrowLeft
 
 import { TAB_ROUTES, TAB_TITLES, TAB_DESCRIPTIONS, getTabFromLocation } from './utils/routes';
 
-const DEFAULT_META_TITLE = 'SecureKaro — Logistics Aggregator & Shipping Software';
+const DEFAULT_META_TITLE = 'SecureKaro — B2C Courier Booking & Shipping Aggregator';
 const DEFAULT_META_DESC = 'SecureKaro is a trusted B2C courier booking, shipping aggregator, and parcel delivery verification platform.';
+
+const INDEXABLE_PUBLIC_TABS = new Set([
+  'track', 'delivery-confirm', 'support', 'legal', 'contact',
+  'terms', 'privacy', 'shipping', 'refunds', 'services',
+  'rate-calculator', 'roi-calculator'
+]);
+
+const PRIVATE_NOINDEX_TABS = new Set([
+  'login', 'register', 'dashboard', 'shipments-list', 'create-shipment',
+  'ai-agent', 'wallet', 'refer', 'offers', 'notifications', 'profile',
+  'return-orders', 'return-tracking', 'admin', 'not-found'
+]);
 
 const isUnverifiedGoogleSignupUser = (u) => {
   if (!u || typeof u !== 'object') return false;
@@ -64,12 +76,24 @@ const isUnverifiedGoogleSignupUser = (u) => {
 
 function syncSeoMeta(tab) {
   if (typeof document === 'undefined') return;
-  const title = TAB_TITLES[tab] || DEFAULT_META_TITLE;
-  const description = TAB_DESCRIPTIONS[tab] || DEFAULT_META_DESC;
-  const route = tab === 'not-found'
-    ? (typeof window !== 'undefined' ? window.location.pathname : '/404')
-    : (TAB_ROUTES[tab] || '/');
-  const canonicalUrl = `https://securekaro.in${route === '/' ? '/' : route}`;
+  const rawPath = typeof window !== 'undefined'
+    ? (window.location.pathname.replace(/\/+$/, '') || '/')
+    : '/';
+  const isHomePath = rawPath === '/';
+
+  // Never let a logged-out redirect/fallback to 'login' overwrite the homepage canonical or metadata
+  const isActualAuthPath = ['/login', '/signin', '/sign-in', '/auth', '/signup', '/register', '/create-account'].includes(rawPath);
+  const effectiveRoute = isHomePath
+    ? '/'
+    : tab === 'not-found'
+      ? rawPath
+      : (tab === 'login' && !isActualAuthPath)
+        ? rawPath
+        : (TAB_ROUTES[tab] || rawPath);
+
+  const canonicalUrl = `https://securekaro.in${effectiveRoute === '/' ? '/' : effectiveRoute}`;
+  const title = isHomePath ? DEFAULT_META_TITLE : (TAB_TITLES[tab] || DEFAULT_META_TITLE);
+  const description = isHomePath ? DEFAULT_META_DESC : (TAB_DESCRIPTIONS[tab] || DEFAULT_META_DESC);
 
   document.title = title;
 
@@ -86,6 +110,12 @@ function syncSeoMeta(tab) {
   setMeta('meta[name="description"]', 'name', 'description', description);
   setMeta('meta[property="og:title"]', 'property', 'og:title', title);
   setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+  setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+
+  const robotsContent = isHomePath || INDEXABLE_PUBLIC_TABS.has(tab)
+    ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    : (PRIVATE_NOINDEX_TABS.has(tab) ? 'noindex, nofollow' : 'index, follow');
+  setMeta('meta[name="robots"]', 'name', 'robots', robotsContent);
 
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {
