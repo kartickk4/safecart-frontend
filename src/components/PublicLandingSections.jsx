@@ -755,6 +755,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                   type="text"
                   value={trackInput}
                   onChange={(e) => setTrackInput(e.target.value)}
+                  aria-label="Enter AWB or Order ID to track parcel"
                   placeholder="Enter AWB or Order ID"
                   className="w-full px-1.5 py-2 text-xs text-slate-900 bg-transparent outline-none"
                 />

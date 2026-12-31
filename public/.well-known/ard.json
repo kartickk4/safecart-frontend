@@ -1,0 +1,57 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:securekaro.in:docs:llms",
+      "displayName": "SecureKaro Logistics AI Summary (llms.txt)",
+      "type": "text/plain",
+      "url": "https://securekaro.in/llms.txt",
+      "representativeQueries": [
+        "What is SecureKaro Logistics?",
+        "How many Indian pincodes does SecureKaro cover?",
+        "What are SecureKaro courier shipping rates?"
+      ]
+    },
+    {
+      "identifier": "urn:air:securekaro.in:docs:llms-full",
+      "displayName": "SecureKaro Logistics Full Knowledge Base (llms-full.txt)",
+      "type": "text/plain",
+      "url": "https://securekaro.in/llms-full.txt",
+      "representativeQueries": [
+        "How does SecureKaro WhatsApp NDR management work?",
+        "SecureKaro vs Shiprocket comparison",
+        "SecureKaro delivery OTP and QR verification details"
+      ]
+    },
+    {
+      "identifier": "urn:air:securekaro.in:data:summary",
+      "displayName": "SecureKaro Company Summary JSON",
+      "type": "application/json",
+      "url": "https://securekaro.in/ai/summary.json",
+      "representativeQueries": [
+        "SecureKaro company contact details and trade licence",
+        "SecureKaro courier partner integrations"
+      ]
+    },
+    {
+      "identifier": "urn:air:securekaro.in:data:service",
+      "displayName": "SecureKaro Shipping Services & Tariffs JSON",
+      "type": "application/json",
+      "url": "https://securekaro.in/ai/service.json",
+      "representativeQueries": [
+        "SecureKaro surface and air express shipping tariff per 500g",
+        "SecureKaro COD handling fee and reverse pickup rates"
+      ]
+    },
+    {
+      "identifier": "urn:air:securekaro.in:data:faq",
+      "displayName": "SecureKaro FAQ JSON",
+      "type": "application/json",
+      "url": "https://securekaro.in/ai/faq.json",
+      "representativeQueries": [
+        "How to reduce RTO on COD orders in India with SecureKaro?",
+        "Can buyers confirm delivery or return parcels on WhatsApp?"
+      ]
+    }
+  ]
+}

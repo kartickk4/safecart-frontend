@@ -367,6 +367,7 @@ export default function RateCalculatorWidget({
                     type="text"
                     inputMode="numeric"
                     maxLength={6}
+                    aria-label={isReverseMode ? 'Return pickup pincode' : 'Pickup pincode'}
                     value={fromPincode}
                     onChange={(e) => {
                       const pin = sanitizePincode(e.target.value);
@@ -457,6 +458,7 @@ export default function RateCalculatorWidget({
                     type="text"
                     inputMode="numeric"
                     maxLength={6}
+                    aria-label={isReverseMode ? 'Return warehouse pincode' : 'Delivery pincode'}
                     value={toPincode}
                     onChange={(e) => {
                       const pin = sanitizePincode(e.target.value);
@@ -599,6 +601,7 @@ export default function RateCalculatorWidget({
                     step="0.1"
                     min="0.1"
                     max="100"
+                    aria-label="Custom parcel weight in kilograms"
                     value={customWeight || weightKg}
                     onChange={(e) => {
                       const val = parseFloat(e.target.value) || 0.1;
@@ -644,6 +647,7 @@ export default function RateCalculatorWidget({
                           required
                           type="number"
                           min="1"
+                          aria-label={dim.label}
                           value={dim.val}
                           onChange={(e) => dim.setter(e.target.value)}
                           className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-[#1E56E3] focus:ring-2 focus:ring-blue-500/15 tabular-nums transition-[border-color,box-shadow]"
@@ -704,6 +708,7 @@ export default function RateCalculatorWidget({
                     type="number"
                     min="100"
                     max="50000"
+                    aria-label="COD order value in INR"
                     value={declaredValue}
                     onChange={(e) => setDeclaredValue(e.target.value)}
                     className="w-20 text-xs font-mono font-bold text-slate-900 focus:outline-none tabular-nums"

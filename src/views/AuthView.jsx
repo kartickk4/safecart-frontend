@@ -1313,6 +1313,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
               tabIndex={-1}
               autoComplete="off"
               aria-hidden="true"
+              aria-label="Leave this field empty"
               style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
             />
 
@@ -1327,6 +1328,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                       <input
                         type="text"
                         required
+                        aria-label="Full name"
                         placeholder="Rahul Sharma"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
@@ -1344,6 +1346,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     <input
                       type="email"
                       required
+                      aria-label="Email address"
                       placeholder="you@brand.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value.trim())}
@@ -1396,6 +1399,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                   <input
                     type="text"
                     required
+                    aria-label="Email address or 10-digit mobile number"
                     placeholder="you@brand.com or 10-digit mobile"
                     value={email}
                     onChange={(e) => setEmail(e.target.value.trim())}
@@ -1439,6 +1443,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  aria-label="Password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
