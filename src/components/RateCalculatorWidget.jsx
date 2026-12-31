@@ -844,6 +844,11 @@ export default function RateCalculatorWidget({
                             {q.mode || 'Surface'}
                           </span>
                         )}
+                        {q.zone && String(q.zone).trim() && !/domestic/i.test(String(q.zone)) && (
+                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                            {String(q.zone).replace(/\s*\(.*?\)\s*/g, '').trim()}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
                         <span className="flex items-center gap-0.5">
