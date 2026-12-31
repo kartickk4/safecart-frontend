@@ -113,12 +113,20 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
     (trackingResult?.milestones || []).some(m => /delivered/i.test(m?.status || m?.activity || ''))
   );
 
-  const isReturnApplied = Boolean(
+  const isShipmentCancelled = trackingResult?.status === 'Cancelled' || Number(trackingResult?.escrowStage) === -2;
+
+  const isReturnApplied = !isShipmentCancelled && Boolean(
     (trackingResult?.returnStatus && trackingResult?.returnStatus !== 'None') ||
     trackingResult?.status?.includes('Return') ||
     Number(trackingResult?.discountOfferedAmount) > 0 ||
     trackingResult?.returnType ||
     trackingResult?.returnRequested
+  );
+
+  const hasActiveReturnUi = !isShipmentCancelled && Boolean(
+    trackingResult?.returnAwbCode ||
+    (trackingResult?.returnStatus && trackingResult?.returnStatus !== 'None') ||
+    trackingResult?.status?.includes('Return')
   );
 
   // Return form state
@@ -737,8 +745,8 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
       {/* TRACKING DUAL VIEW CONTAINER */}
       {trackingResult && (
         <div className="space-y-6 animate-in fade-in duration-200">
-          {/* RETURN / REVERSE LOGISTICS ACTIVE BANNER (Only when not already on return tab) */}
-          {(trackingResult?.returnAwbCode || (trackingResult?.returnStatus && trackingResult?.returnStatus !== 'None') || trackingResult?.status?.includes('Return')) && activeTab !== 'return' && (
+          {/* RETURN / REVERSE LOGISTICS ACTIVE BANNER (Only when not cancelled and not already on return tab) */}
+          {hasActiveReturnUi && activeTab !== 'return' && (
             <div className={`p-3.5 rounded-2xl border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-200 ${
               (trackingResult?.status === 'Returned & Refunded' || trackingResult?.returnStatus === 'Returned & Refunded' || trackingResult?.returnStatus === 'Completed')
                 ? 'bg-emerald-50/90 border-emerald-200/90'
@@ -860,7 +868,7 @@ export default function TrackingView({ onSelectShipment, user, selectedShipment 
 
 
 
-            {(trackingResult?.returnAwbCode || (trackingResult?.returnStatus && trackingResult?.returnStatus !== 'None') || trackingResult?.status?.includes('Return')) && (
+            {hasActiveReturnUi && (
               <button
                 onClick={() => setActiveTab('return')}
                 className={`flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 ${
