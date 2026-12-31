@@ -864,6 +864,32 @@ export default function RateCalculatorWidget({
                     </div>
                   </div>
 
+                  {/* Middle delivery duration readout */}
+                  {(() => {
+                    const rawEta = String(q.estimatedDays || q.eta || '');
+                    let daysLabel = '';
+                    const dmyMatch = rawEta.match(/(\d{2})-(\d{2})-(\d{4})/);
+                    if (dmyMatch) {
+                      const targetDate = new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1]));
+                      const today = new Date();
+                      today.setHours(0, 0, 0, 0);
+                      const diffDays = Math.max(1, Math.round((targetDate - today) / (1000 * 60 * 60 * 24)));
+                      daysLabel = `${diffDays} ${diffDays === 1 ? 'Day' : 'Days'}`;
+                    } else {
+                      const rangeMatch = rawEta.match(/(\d+(?:\s*[-–]\s*\d+)?)\s*days?/i);
+                      if (rangeMatch) {
+                        daysLabel = `${rangeMatch[1].replace(/\s+/g, '')} Days`;
+                      }
+                    }
+                    if (!daysLabel) return null;
+                    return (
+                      <div className="hidden sm:flex flex-col items-center justify-center px-3 py-1 rounded-xl bg-slate-50 border border-slate-200/80 shrink-0 min-w-[78px]">
+                        <span className="text-xs font-black text-slate-800 leading-tight">{daysLabel}</span>
+                        <span className="text-[10px] font-medium text-slate-500 leading-tight">Est. Delivery</span>
+                      </div>
+                    );
+                  })()}
+
                   <div className="text-right shrink-0">
                     <div className="text-sm sm:text-base font-black text-slate-900 font-mono">
                       ₹{formattedRate}
