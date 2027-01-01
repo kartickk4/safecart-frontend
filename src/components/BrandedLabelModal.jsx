@@ -722,12 +722,12 @@ const STORAGE_KEY_DICEBEAR = 'securekaro_brand_label_dicebear';
 const STORAGE_KEY_CUSTOM_MASCOT = 'securekaro_brand_label_custom_mascot';
 
 const DICEBEAR_STYLES = [
-  { id: 'fun-emoji', label: 'Emoji' },
-  { id: 'bottts', label: 'Robot' },
-  { id: 'thumbs', label: 'Thumbs' },
-  { id: 'adventurer', label: 'Character' },
-  { id: 'lorelei', label: 'Portrait' },
-  { id: 'big-smile', label: 'Smile' },
+  { id: 'adventurer', label: 'Hero' },
+  { id: 'open-peeps', label: 'Sketch' },
+  { id: 'micah', label: 'Studio' },
+  { id: 'avataaars', label: 'Cartoon' },
+  { id: 'bottts-neutral', label: 'Cute Bot' },
+  { id: 'croodles', label: 'Doodle' },
 ];
 
 function mixHex(hex, targetHex, ratio) {
@@ -802,15 +802,17 @@ function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOff
                 </div>
                 <span className="text-xs font-extrabold text-slate-900 truncate">{storeName}</span>
               </div>
-              <div className="w-12 h-12 shrink-0 -mr-1 -mt-1 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden ring-2 ring-white shadow-xs flex items-center justify-center" style={{ backgroundColor: theme.softBg }}>
                 {customMascotUrl ? (
                   <img
                     src={customMascotUrl}
                     alt="Label mascot"
-                    className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100"
+                    className="w-10 h-10 rounded-full object-cover"
                   />
                 ) : (
-                  mascot.render()
+                  <div className="w-9 h-9 flex items-center justify-center">
+                    {mascot.render()}
+                  </div>
                 )}
               </div>
             </div>
@@ -946,11 +948,11 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_DICEBEAR) || '{}');
       return {
-        style: parsed?.style || 'fun-emoji',
-        seed: parsed?.seed || 'securekaro-smile',
+        style: parsed?.style && parsed.style !== 'fun-emoji' ? parsed.style : 'adventurer',
+        seed: parsed?.seed || 'securekaro-hero',
       };
     } catch (_) {
-      return { style: 'fun-emoji', seed: 'securekaro-smile' };
+      return { style: 'adventurer', seed: 'securekaro-hero' };
     }
   });
   const [customMascotData, setCustomMascotData] = useState(() => {
@@ -979,7 +981,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
   const theme = themeId === 'custom'
     ? buildCustomTheme(customColor)
     : (LABEL_THEMES.find((t) => t.id === themeId) || LABEL_THEMES[0]);
-  const dicebearUrl = `https://api.dicebear.com/9.x/${encodeURIComponent(dicebearCfg.style)}/svg?seed=${encodeURIComponent(dicebearCfg.seed)}`;
+  const dicebearUrl = `https://api.dicebear.com/9.x/${encodeURIComponent(dicebearCfg.style)}/svg?seed=${encodeURIComponent(dicebearCfg.seed)}&radius=50&backgroundType=gradientLinear`;
   const activeCustomMascotUrl = mascotMode === 'dicebear'
     ? dicebearUrl
     : mascotMode === 'upload' && customMascotData
