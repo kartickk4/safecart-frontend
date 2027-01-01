@@ -1,6 +1,28 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Tag, Gift, Sparkles, Trophy, Calendar, Truck, Wallet, CheckCircle2, ArrowRight, RefreshCw, AlertCircle } from 'lucide-react';
+import { Tag, Gift, Sparkles, Trophy, Calendar, Truck, Wallet, CheckCircle2, ArrowRight, RefreshCw, AlertCircle, Clock } from 'lucide-react';
 import { rewardAPI, clearApiCache } from '../services/api';
+
+const DEFAULT_OFFER_EXPIRES_AT = '2027-01-31T23:59:59+05:30';
+
+function formatCountdown(targetIso, nowMs) {
+  const endMs = new Date(targetIso || DEFAULT_OFFER_EXPIRES_AT).getTime();
+  if (!Number.isFinite(endMs)) return null;
+  const diff = Math.max(0, endMs - nowMs);
+  if (diff <= 0) {
+    return { expired: true, label: 'Offer ended', urgent: false, soon: false };
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    expired: false,
+    urgent: diff < 86400000,
+    soon: diff < 7 * 86400000,
+    label: days > 0 ? `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s` : `${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`
+  };
+}
 
 const OFFER_META = {
   jan_first_shipment_50: {
@@ -36,6 +58,12 @@ export default function OffersView({ user, onNavigate, onUpdateUser }) {
   const [error, setError] = useState('');
   const [claiming, setClaiming] = useState(false);
   const [notice, setNotice] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const loadOffers = useCallback(async () => {
     setLoading(true);
@@ -246,7 +274,26 @@ export default function OffersView({ user, onNavigate, onUpdateUser }) {
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
-                  <span className="text-[11px] font-medium text-slate-400">{offer.validity}</span>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-[11px] font-medium text-slate-400">{offer.validity}</span>
+                    {(() => {
+                      const cd = formatCountdown(offer.expiresAt || DEFAULT_OFFER_EXPIRES_AT, nowMs);
+                      if (!cd) return null;
+                      const tone = cd.expired
+                        ? 'bg-slate-100 text-slate-500 border-slate-200'
+                        : cd.urgent
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : cd.soon
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-blue-50/80 text-[#1E56E3] border-blue-200/80';
+                      return (
+                        <span className={`inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold tabular-nums ${tone}`}>
+                          <Clock className="w-3 h-3 shrink-0" />
+                          <span>{cd.expired ? cd.label : `Ends in ${cd.label}`}</span>
+                        </span>
+                      );
+                    })()}
+                  </div>
 
                   {isMilestone ? (
                     <button
