@@ -87,6 +87,7 @@ export default function WalletModal({ user, onUpdateUser }) {
   // Cash Reward & Supplier 24h Confirmation Window State
   const initialBuyerBal = parseFloat(((Number(user?.walletBalance) || 0) + (Number(user?.cashbackBalance) || 0)).toFixed(2));
   const [cashbackBalance, setCashbackBalance] = useState(user?.cashbackBalance || 0);
+  const [totalCashbackEarned, setTotalCashbackEarned] = useState(user?.totalCashbackEarned || 0);
   const [dailyCashback, setDailyCashback] = useState(user?.dailyCashback || null);
   const [securityReserve, setSecurityReserve] = useState(user?.securityReserve || 0);
   const [activeShipmentsCount, setActiveShipmentsCount] = useState(user?.activeShipmentsCount || 0);
@@ -305,6 +306,10 @@ export default function WalletModal({ user, onUpdateUser }) {
           if (res.data.cashbackBalance !== undefined) {
             setCashbackBalance(Number(res.data.cashbackBalance));
           }
+          const nextTotalCashbackEarned = res.data.sellerWallet?.totalCashbackEarned ?? res.data.totalCashbackEarned;
+          if (nextTotalCashbackEarned !== undefined) {
+            setTotalCashbackEarned(Number(nextTotalCashbackEarned));
+          }
           const nextDailyCashback = res.data.sellerWallet?.dailyCashback || res.data.dailyCashback || null;
           if (nextDailyCashback) {
             setDailyCashback(nextDailyCashback);
@@ -318,6 +323,7 @@ export default function WalletModal({ user, onUpdateUser }) {
               securityReserve: res.data.securityReserve,
               activeShipmentsCount: res.data.activeShipmentsCount,
               cashbackBalance: res.data.cashbackBalance,
+              ...(nextTotalCashbackEarned !== undefined ? { totalCashbackEarned: Number(nextTotalCashbackEarned) } : {}),
               ...(nextDailyCashback ? { dailyCashback: nextDailyCashback } : {})
             };
             onUpdateUser(syncedUser);
@@ -620,7 +626,7 @@ export default function WalletModal({ user, onUpdateUser }) {
                       </span>
                     </div>
                     <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
-                        <AnimatedBalance value={Number(cashbackBalance) || 0} decimals={0} />
+                        <AnimatedBalance value={isSupplier ? (Number(totalCashbackEarned) || Number(cashbackBalance) || 0) : (Number(cashbackBalance) || 0)} decimals={0} />
                     </div>
                   </div>
                 </div>
