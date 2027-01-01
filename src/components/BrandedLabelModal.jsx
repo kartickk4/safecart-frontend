@@ -723,7 +723,7 @@ function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOff
   const storeName = (user?.businessName || user?.fullName || item.senderName || 'SecureKaro Seller').trim();
   const storeInitial = storeName.charAt(0).toUpperCase() || 'S';
   const qrToken = item.inboxQrToken || item.shipmentId;
-  const qrUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://securekaro.in'}/qr-confirm/${qrToken}`;
+  const qrUrl = `https://buyer.securekaro.in/qr-confirm/${qrToken}`;
   const isCod = item.paymentMode === 'cod' || item.isCod;
   const amountText = new Intl.NumberFormat('en-IN').format(Number(item.amount) || 0);
   const addressText = item.receiverAddress || item.deliveryAddress || item.city || 'Address on carrier manifest';

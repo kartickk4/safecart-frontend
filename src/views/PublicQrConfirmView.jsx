@@ -49,6 +49,8 @@ export default function PublicQrConfirmView({ qrToken }) {
   const [accountHolderName, setAccountHolderName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
+  // Optional DPDP-compliant buyer account creation (always unchecked by default)
+  const [createBuyerAccount, setCreateBuyerAccount] = useState(false);
   const [ifscCode, setIfscCode] = useState('');
   const [bankName, setBankName] = useState('');
 
@@ -260,6 +262,8 @@ export default function PublicQrConfirmView({ qrToken }) {
         phone: phoneInput.trim().replace(/\D/g, ''),
         otp: cleanOtp,
         action: actionChoice,
+        createBuyerAccount,
+        dpdpConsent: createBuyerAccount,
         ...(actionChoice === 'confirm' ? {
           choice: parcelInfo?.returnAllowed === false ? 'confirm_and_close' : returnWindowChoice
         } : {
@@ -1665,6 +1669,24 @@ export default function PublicQrConfirmView({ qrToken }) {
                     </div>
                   </div>
                 )}
+
+                {/* Optional DPDP-Compliant Buyer Account Opt-In (Unchecked by default) */}
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-[11px] text-slate-600 leading-relaxed cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={createBuyerAccount}
+                    onChange={(e) => setCreateBuyerAccount(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1E56E3] focus:ring-[#1E56E3] shrink-0"
+                  />
+                  <span>
+                    <strong className="text-slate-800">Optional:</strong> Create a free SecureKaro Buyer account on{' '}
+                    <span className="font-semibold text-slate-700">buyer.securekaro.in</span> to track orders, refunds, and cashback. I agree to the{' '}
+                    <a href="https://securekaro.in/privacy" target="_blank" rel="noopener noreferrer" className="text-[#1E56E3] underline font-semibold">Privacy Policy</a>{' '}
+                    and{' '}
+                    <a href="https://securekaro.in/terms" target="_blank" rel="noopener noreferrer" className="text-[#1E56E3] underline font-semibold">Terms</a>.
+                    <span className="block text-[10px] text-slate-400 mt-0.5">You can still confirm delivery or request a return/refund without creating an account.</span>
+                  </span>
+                </label>
 
                 {/* Submit Action Button */}
                 <button
