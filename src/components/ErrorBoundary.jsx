@@ -33,14 +33,17 @@ export default class ErrorBoundary extends React.Component {
     this.setState({ errorInfo, isChunkLoadError: isChunkLoad });
     console.error('SecureKaro Uncaught Application Error:', error, errorInfo);
 
-    // If this error is due to a stale code chunk after a new release deployment, automatically reload once
+    // If this error is due to a stale code chunk after a new release deployment, automatically reload at most once
     if (isChunkLoad && typeof window !== 'undefined') {
       const alreadyReloaded = sessionStorage.getItem('securekaro_eb_chunk_reloaded');
-      if (!alreadyReloaded) {
+      const lastChunkReload = parseInt(sessionStorage.getItem('securekaro_last_chunk_reload') || '0', 10);
+      const recentlyReloadedByLoader = (Date.now() - lastChunkReload) < 60000;
+      if (!alreadyReloaded && !recentlyReloadedByLoader) {
         sessionStorage.setItem('securekaro_eb_chunk_reloaded', 'true');
         setTimeout(() => {
-          const now = Date.now();
-          window.location.replace(window.location.pathname + (window.location.search ? window.location.search + '&' : '?') + '_v=' + now);
+          const params = new URLSearchParams(window.location.search);
+          params.set('_v', String(Date.now()));
+          window.location.replace(`${window.location.pathname}?${params.toString()}`);
         }, 300);
       }
     }
@@ -49,8 +52,10 @@ export default class ErrorBoundary extends React.Component {
   handleReload = () => {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('securekaro_eb_chunk_reloaded');
-      const now = Date.now();
-      window.location.replace(window.location.pathname + (window.location.search ? window.location.search + '&' : '?') + '_v=' + now);
+      sessionStorage.removeItem('securekaro_chunk_reload_count');
+      const params = new URLSearchParams(window.location.search);
+      params.set('_v', String(Date.now()));
+      window.location.replace(`${window.location.pathname}?${params.toString()}`);
     }
   };
 
@@ -58,8 +63,8 @@ export default class ErrorBoundary extends React.Component {
     this.setState({ hasError: false, error: null, errorInfo: null, isChunkLoadError: false });
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('securekaro_eb_chunk_reloaded');
-      const now = Date.now();
-      window.location.replace('/?_v=' + now);
+      sessionStorage.removeItem('securekaro_chunk_reload_count');
+      window.location.replace('/?_v=' + Date.now());
     }
   };
 

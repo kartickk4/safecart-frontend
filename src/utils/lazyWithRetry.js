@@ -6,18 +6,36 @@ import { lazy } from 'react';
  * old chunk hashes in memory. This helper catches dynamic import failures and
  * forces a hard refresh with a timestamp query param to bypass mobile browser disk cache.
  */
+const RELOAD_TS_KEY = 'securekaro_last_chunk_reload';
+const RELOAD_COUNT_KEY = 'securekaro_chunk_reload_count';
+
+function buildCacheBustUrl(now) {
+  const params = new URLSearchParams(window.location.search);
+  params.set('_v', String(now));
+  const qs = params.toString();
+  return `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+}
+
 export function lazyWithRetry(componentImport) {
   return lazy(async () => {
     const lastReloadTimestamp = parseInt(
-      window.sessionStorage.getItem('securekaro_last_chunk_reload') || '0',
+      window.sessionStorage.getItem(RELOAD_TS_KEY) || '0',
+      10
+    );
+    const reloadCount = parseInt(
+      window.sessionStorage.getItem(RELOAD_COUNT_KEY) || '0',
       10
     );
     const now = Date.now();
-    // Allow auto-refresh if at least 8 seconds have passed since the last reload
-    const canAttemptReload = (now - lastReloadTimestamp) > 8000;
+    // Reset retry counter after 60 seconds of clean uptime
+    const isFreshWindow = (now - lastReloadTimestamp) > 60000;
+    const canAttemptReload = isFreshWindow || reloadCount < 1;
 
     try {
       const component = await componentImport();
+      if (reloadCount > 0) {
+        window.sessionStorage.removeItem(RELOAD_COUNT_KEY);
+      }
       return component;
     } catch (error) {
       console.warn('[SecureKaro LazyLoader] Chunk load error caught:', error?.message);
@@ -35,11 +53,10 @@ export function lazyWithRetry(componentImport) {
         (error instanceof SyntaxError && errorText.includes("unexpected token '<'"));
 
       if (isChunkLoadError && canAttemptReload) {
-        window.sessionStorage.setItem('securekaro_last_chunk_reload', now.toString());
-        // Force the browser to fetch the brand new index.html with new chunk hashes from the server
-        const cleanUrl = window.location.pathname + (window.location.search ? window.location.search + '&' : '?') + '_v=' + now;
-        window.location.replace(cleanUrl);
-        // Return a pending promise so React Suspense waits without throwing the error to ErrorBoundary
+        window.sessionStorage.setItem(RELOAD_TS_KEY, now.toString());
+        window.sessionStorage.setItem(RELOAD_COUNT_KEY, String(isFreshWindow ? 1 : reloadCount + 1));
+        // Force the browser to fetch the brand new index.html with new chunk hashes once
+        window.location.replace(buildCacheBustUrl(now));
         return new Promise(() => {});
       }
 
