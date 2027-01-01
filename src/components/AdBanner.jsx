@@ -34,12 +34,6 @@ const PROMO_SLIDES = [
       className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
       iconClassName: 'text-emerald-600',
     },
-    secondaryTag: {
-      icon: Timer,
-      label: 'Valid Jan 1 – Jan 31',
-      className: 'bg-amber-50 text-amber-800 border-amber-200/80',
-      iconClassName: 'text-amber-500',
-    },
     headline: (
       <>
         &ldquo;Get <span className="text-emerald-600">₹50 Off</span> on your{' '}
@@ -366,8 +360,8 @@ export default function AdBanner({ onBookNow, onNavigateTrack, onOpenOffers, use
 
   const slide = slides[safeIndex];
   const PrimaryIcon = slide.primaryTag.icon;
-  const SecondaryIcon = slide.secondaryTag.icon;
-  const secondaryLabel = slide.secondaryTag.label;
+  const SecondaryIcon = slide.secondaryTag?.icon;
+  const secondaryLabel = slide.secondaryTag?.label;
   const slideAnimClass = direction === 'prev' ? 'ad-banner-enter-prev' : 'ad-banner-enter-next';
 
   return (
@@ -405,12 +399,14 @@ export default function AdBanner({ onBookNow, onNavigateTrack, onOpenOffers, use
                 <PrimaryIcon className={`w-3.5 h-3.5 ${slide.primaryTag.iconClassName}`} />
                 <span>{slide.primaryTag.label}</span>
               </span>
-              <span
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${slide.secondaryTag.className}`}
-              >
-                <SecondaryIcon className={`w-3.5 h-3.5 ${slide.secondaryTag.iconClassName}`} />
-                <span>{secondaryLabel}</span>
-              </span>
+              {slide.secondaryTag && SecondaryIcon && (
+                <span
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${slide.secondaryTag.className}`}
+                >
+                  <SecondaryIcon className={`w-3.5 h-3.5 ${slide.secondaryTag.iconClassName}`} />
+                  <span>{secondaryLabel}</span>
+                </span>
+              )}
               {TIMER_SLIDE_IDS.has(slide.id) && (() => {
                 const cd = formatBannerCountdown(nowMs);
                 const tone = cd.expired
