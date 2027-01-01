@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   X, Printer, Sparkles, Palette, RefreshCw, ShieldCheck,
-  Gift, Truck, Tag, LayoutGrid, Square, ChevronLeft, ChevronRight
+  Gift, Truck, Tag, LayoutGrid, Square, ChevronLeft, ChevronRight, Upload, Dices
 } from 'lucide-react';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 import { formatCarrierName, formatAwbCode } from '../utils/formatters';
@@ -716,8 +716,45 @@ function getDefaultMascotIndex(shipmentId = '') {
 
 const STORAGE_KEY_NOTE = 'securekaro_brand_label_note';
 const STORAGE_KEY_THEME = 'securekaro_brand_label_theme';
+const STORAGE_KEY_CUSTOM_COLOR = 'securekaro_brand_label_custom_color';
+const STORAGE_KEY_MASCOT_MODE = 'securekaro_brand_label_mascot_mode';
+const STORAGE_KEY_DICEBEAR = 'securekaro_brand_label_dicebear';
+const STORAGE_KEY_CUSTOM_MASCOT = 'securekaro_brand_label_custom_mascot';
 
-function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOffset }) {
+const DICEBEAR_STYLES = [
+  { id: 'fun-emoji', label: 'Emoji' },
+  { id: 'bottts', label: 'Robot' },
+  { id: 'thumbs', label: 'Thumbs' },
+  { id: 'adventurer', label: 'Character' },
+  { id: 'lorelei', label: 'Portrait' },
+  { id: 'big-smile', label: 'Smile' },
+];
+
+function mixHex(hex, targetHex, ratio) {
+  const clean = (h) => String(h || '').replace('#', '');
+  const a = clean(hex);
+  const b = clean(targetHex);
+  if (a.length !== 6 || b.length !== 6) return hex;
+  const parse = (s, i) => parseInt(s.slice(i, i + 2), 16);
+  const chan = (i) => Math.round(parse(a, i) * (1 - ratio) + parse(b, i) * ratio);
+  return `#${[0, 2, 4].map((i) => chan(i).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function buildCustomTheme(hex) {
+  const safeHex = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toUpperCase() : '#1E56E3';
+  return {
+    id: 'custom',
+    name: `Custom (${safeHex})`,
+    primary: safeHex,
+    secondary: mixHex(safeHex, '#FFFFFF', 0.28),
+    softBg: mixHex(safeHex, '#FFFFFF', 0.92),
+    border: mixHex(safeHex, '#FFFFFF', 0.68),
+    badgeBg: mixHex(safeHex, '#FFFFFF', 0.84),
+    badgeText: mixHex(safeHex, '#000000', 0.25),
+  };
+}
+
+function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOffset, customMascotUrl }) {
   const baseIdx = getDefaultMascotIndex(item.shipmentId);
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
   const storeName = (user?.businessName || user?.fullName || item.senderName || 'SecureKaro Seller').trim();
@@ -765,7 +802,17 @@ function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOff
                 </div>
                 <span className="text-xs font-extrabold text-slate-900 truncate">{storeName}</span>
               </div>
-              <div className="w-12 h-12 shrink-0 -mr-1 -mt-1">{mascot.render()}</div>
+              <div className="w-12 h-12 shrink-0 -mr-1 -mt-1 flex items-center justify-center">
+                {customMascotUrl ? (
+                  <img
+                    src={customMascotUrl}
+                    alt="Label mascot"
+                    className="w-12 h-12 rounded-xl object-contain bg-white border border-slate-100"
+                  />
+                ) : (
+                  mascot.render()
+                )}
+              </div>
             </div>
 
             <div className="mt-1">
@@ -880,6 +927,41 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     }
   });
   const [mascotOffset, setMascotOffset] = useState(0);
+  const [customColor, setCustomColor] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_CUSTOM_COLOR);
+      return saved && /^#[0-9a-fA-F]{6}$/.test(saved) ? saved : '#E11D48';
+    } catch (_) {
+      return '#E11D48';
+    }
+  });
+  const [mascotMode, setMascotMode] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_MASCOT_MODE) || 'builtin';
+    } catch (_) {
+      return 'builtin';
+    }
+  });
+  const [dicebearCfg, setDicebearCfg] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_DICEBEAR) || '{}');
+      return {
+        style: parsed?.style || 'fun-emoji',
+        seed: parsed?.seed || 'securekaro-smile',
+      };
+    } catch (_) {
+      return { style: 'fun-emoji', seed: 'securekaro-smile' };
+    }
+  });
+  const [customMascotData, setCustomMascotData] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_CUSTOM_MASCOT) || '';
+    } catch (_) {
+      return '';
+    }
+  });
+  const [mascotError, setMascotError] = useState('');
+  const mascotFileRef = useRef(null);
 
   const targetList = shipments && shipments.length > 0 ? shipments : shipment ? [shipment] : [];
   const isBulk = targetList.length > 1;
@@ -894,9 +976,22 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
   const activeItem = targetList[Math.min(previewIdx, Math.max(targetList.length - 1, 0))] || null;
   if (!isOpen || !activeItem) return null;
 
-  const theme = LABEL_THEMES.find((t) => t.id === themeId) || LABEL_THEMES[0];
+  const theme = themeId === 'custom'
+    ? buildCustomTheme(customColor)
+    : (LABEL_THEMES.find((t) => t.id === themeId) || LABEL_THEMES[0]);
+  const dicebearUrl = `https://api.dicebear.com/9.x/${encodeURIComponent(dicebearCfg.style)}/svg?seed=${encodeURIComponent(dicebearCfg.seed)}`;
+  const activeCustomMascotUrl = mascotMode === 'dicebear'
+    ? dicebearUrl
+    : mascotMode === 'upload' && customMascotData
+      ? customMascotData
+      : '';
   const baseIdx = getDefaultMascotIndex(activeItem.shipmentId);
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
+  const activeMascotName = mascotMode === 'dicebear'
+    ? `DiceBear ${DICEBEAR_STYLES.find((s) => s.id === dicebearCfg.style)?.label || dicebearCfg.style}`
+    : mascotMode === 'upload' && customMascotData
+      ? 'Custom Uploaded Mascot'
+      : `${mascot.name} (${mascot.tagline})`;
   const perPage = labelStyle === 'sticker' ? 8 : 6;
   const pageCount = Math.max(1, Math.ceil(targetList.length / perPage));
   const goPrevPreview = () => setPreviewIdx((i) => (i - 1 + targetList.length) % targetList.length);
@@ -907,6 +1002,61 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     try {
       localStorage.setItem(STORAGE_KEY_THEME, id);
     } catch (_) {}
+  };
+
+  const handleCustomColorChange = (hex) => {
+    setCustomColor(hex);
+    setThemeId('custom');
+    try {
+      localStorage.setItem(STORAGE_KEY_CUSTOM_COLOR, hex);
+      localStorage.setItem(STORAGE_KEY_THEME, 'custom');
+    } catch (_) {}
+  };
+
+  const handleMascotModeChange = (mode) => {
+    setMascotMode(mode);
+    setMascotError('');
+    try {
+      localStorage.setItem(STORAGE_KEY_MASCOT_MODE, mode);
+    } catch (_) {}
+  };
+
+  const handleRandomDicebear = (nextStyle) => {
+    const style = nextStyle || dicebearCfg.style;
+    const seed = `sk-${Math.random().toString(36).slice(2, 9)}`;
+    const next = { style, seed };
+    setDicebearCfg(next);
+    setMascotMode('dicebear');
+    setMascotError('');
+    try {
+      localStorage.setItem(STORAGE_KEY_DICEBEAR, JSON.stringify(next));
+      localStorage.setItem(STORAGE_KEY_MASCOT_MODE, 'dicebear');
+    } catch (_) {}
+  };
+
+  const handleUploadMascot = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setMascotError('Please select a PNG, JPG, or WebP image.');
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setMascotError('Image must be under 1 MB for crisp printing.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      setCustomMascotData(dataUrl);
+      setMascotMode('upload');
+      setMascotError('');
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_MASCOT, dataUrl);
+        localStorage.setItem(STORAGE_KEY_MASCOT_MODE, 'upload');
+      } catch (_) {}
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleNoteChange = (val) => {
@@ -1087,7 +1237,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                 <Palette className="w-3.5 h-3.5" />
                 Color Theme
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {LABEL_THEMES.map((t) => (
                   <button
                     key={t.id}
@@ -1100,7 +1250,112 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                     style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }}
                   />
                 ))}
+                {/* Unlimited Custom Color Picker */}
+                <label
+                  title="Pick any custom brand color"
+                  className={`relative w-7 h-7 rounded-full border-2 flex items-center justify-center cursor-pointer overflow-hidden transition-transform ${
+                    themeId === 'custom' ? 'scale-110 ring-2 ring-offset-2 ring-slate-900 border-white' : 'border-slate-200 hover:scale-105'
+                  }`}
+                  style={{
+                    background: themeId === 'custom'
+                      ? customColor
+                      : 'conic-gradient(#ef4444, #f59e0b, #10b981, #0ea5e9, #6366f1, #ec4899, #ef4444)'
+                  }}
+                >
+                  <input
+                    type="color"
+                    aria-label="Choose unlimited custom label color"
+                    value={customColor}
+                    onChange={(e) => handleCustomColorChange(e.target.value)}
+                    className="sr-only"
+                  />
+                </label>
+                {themeId === 'custom' && (
+                  <span className="text-[10px] font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">
+                    {customColor.toUpperCase()}
+                  </span>
+                )}
               </div>
+            </div>
+
+            {/* Unlimited Mascot Source Controls */}
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Mascot Style
+                </span>
+                <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full text-[11px] font-bold">
+                  {[
+                    { id: 'builtin', label: 'Built-in' },
+                    { id: 'dicebear', label: 'Infinite Online' },
+                    { id: 'upload', label: 'Upload' },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleMascotModeChange(m.id)}
+                      className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                        mascotMode === m.id ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {mascotMode === 'dicebear' && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {DICEBEAR_STYLES.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => handleRandomDicebear(st.id)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                        dicebearCfg.style === st.id
+                          ? 'bg-[#1E56E3] text-white border-[#1E56E3]'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => handleRandomDicebear()}
+                    className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                  >
+                    <Dices className="w-3 h-3" />
+                    <span>Random</span>
+                  </button>
+                </div>
+              )}
+
+              {mascotMode === 'upload' && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    ref={mascotFileRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleUploadMascot}
+                    className="sr-only"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => mascotFileRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Upload className="w-3 h-3" />
+                    <span>{customMascotData ? 'Change Mascot Image' : 'Upload PNG / JPG / WebP'}</span>
+                  </button>
+                  <span className="text-[10px] text-slate-500">Max 1 MB · Prints crisp &amp; offline</span>
+                </div>
+              )}
+
+              {mascotError && (
+                <p className="text-[11px] font-semibold text-rose-600">{mascotError}</p>
+              )}
             </div>
 
             <div>
@@ -1173,6 +1428,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                   labelStyle={labelStyle}
                   customNote={customNote}
                   mascotOffset={mascotOffset}
+                  customMascotUrl={activeCustomMascotUrl}
                 />
               </div>
             </div>
@@ -1187,6 +1443,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                       labelStyle={labelStyle}
                       customNote={customNote}
                       mascotOffset={mascotOffset}
+                      customMascotUrl={activeCustomMascotUrl}
                     />
                   </div>
                 ))}
@@ -1195,7 +1452,7 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
           </div>
 
           <p className="text-center text-[11px] text-slate-500">
-            Active Mascot: <span className="font-bold text-slate-800">{mascot.name}</span> ({mascot.tagline}) · Auto-rotates on every parcel
+            Active Mascot: <span className="font-bold text-slate-800">{activeMascotName}</span>
           </p>
         </div>
 
