@@ -1,6 +1,28 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, RefreshCw, Info, X, CheckCircle2, Truck, ChevronLeft, ChevronRight, MousePointerClick, Tag } from 'lucide-react';
 
+const OFFER_EXPIRES_AT = '2027-01-31T23:59:59+05:30';
+const TIMER_SLIDE_IDS = new Set(['welcome-offer-50', 'cashback-offer']);
+
+function formatBannerCountdown(nowMs) {
+  const endMs = new Date(OFFER_EXPIRES_AT).getTime();
+  const diff = Math.max(0, endMs - nowMs);
+  if (diff <= 0) {
+    return { expired: true, label: 'Offer ended', urgent: false, soon: false };
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    expired: false,
+    urgent: diff < 86400000,
+    soon: diff < 7 * 86400000,
+    label: days > 0 ? `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s` : `${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`,
+  };
+}
+
 const PROMO_SLIDES = [
   {
     id: 'welcome-offer-50',
@@ -280,6 +302,12 @@ export default function AdBanner({ onBookNow, onNavigateTrack, onOpenOffers, use
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
   const [showReturnInfo, setShowReturnInfo] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const safeIndex = activeIndex % slides.length;
 
@@ -383,6 +411,22 @@ export default function AdBanner({ onBookNow, onNavigateTrack, onOpenOffers, use
                 <SecondaryIcon className={`w-3.5 h-3.5 ${slide.secondaryTag.iconClassName}`} />
                 <span>{secondaryLabel}</span>
               </span>
+              {TIMER_SLIDE_IDS.has(slide.id) && (() => {
+                const cd = formatBannerCountdown(nowMs);
+                const tone = cd.expired
+                  ? 'bg-slate-100 text-slate-500 border-slate-200'
+                  : cd.urgent
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : cd.soon
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : 'bg-blue-50/90 text-[#1E56E3] border-blue-200/80';
+                return (
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold tabular-nums border ${tone}`}>
+                    <Timer className="w-3 h-3 shrink-0" />
+                    <span>{cd.expired ? cd.label : `Ends in ${cd.label}`}</span>
+                  </span>
+                );
+              })()}
             </div>
 
             {/* Subtle slide navigation */}
