@@ -68,6 +68,12 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
   };
 
   const handleSellerNdrAction = async (shipmentId, mode) => {
+    if (mode === 'rto') {
+      const confirmed = window.confirm(
+        `Approve RTO for ${shipmentId}?\n\nThe parcel will be returned to origin and return freight charges may apply.`
+      );
+      if (!confirmed) return;
+    }
     setOpenNdrMenuId(null);
     setNdrMenuPos(null);
     setNdrBusyId(`${shipmentId}:${mode}`);
@@ -78,7 +84,15 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
         setNdrNotice(res.data?.message || `NDR link sent for ${shipmentId}`);
       } else {
         const res = await shipmentAPI.submitNdrAction(shipmentId, { action: mode });
-        setNdrNotice(res.data?.message || `NDR action '${mode}' submitted for ${shipmentId}`);
+        if (!res.data?.success || res.data?.courierSynced === false) {
+          setNdrNotice(res.data?.error || res.data?.courierMessage || `Courier did not confirm '${mode}' for ${shipmentId}`);
+          return;
+        }
+        setNdrNotice(
+          res.data?.courierMessage
+            ? `${res.data.message} (${res.data.courierMessage})`
+            : (res.data?.message || `NDR action '${mode}' submitted for ${shipmentId}`)
+        );
         setShipments((prev) => prev.map((s) => (
           s.shipmentId === shipmentId
             ? { ...s, ndrStatus: res.data?.ndrStatus || (mode === 'rto' ? 'RTO_Initiated' : 'Buyer_Rescheduled') }
@@ -86,7 +100,7 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
         )));
       }
     } catch (err) {
-      setNdrNotice(err.response?.data?.error || `Failed to run NDR action for ${shipmentId}`);
+      setNdrNotice(err.response?.data?.error || err.response?.data?.courierMessage || `Failed to run NDR action for ${shipmentId}`);
     } finally {
       setNdrBusyId(null);
     }
@@ -867,22 +881,25 @@ export default function ShipmentsListView({ onSelectShipment, openNewShipmentMod
             </div>
             <button
               type="button"
+              disabled={Boolean(ndrBusyId && ndrBusyId.startsWith(`${activeNdrItem.shipmentId}:`))}
               onClick={() => handleSellerNdrAction(activeNdrItem.shipmentId, 'send-link')}
-              className="w-full px-3 py-2 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 text-left cursor-pointer"
+              className="w-full px-3 py-2 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50 text-left cursor-pointer disabled:opacity-50"
             >
               Send NDR Link
             </button>
             <button
               type="button"
+              disabled={Boolean(ndrBusyId && ndrBusyId.startsWith(`${activeNdrItem.shipmentId}:`))}
               onClick={() => handleSellerNdrAction(activeNdrItem.shipmentId, 're-attempt')}
-              className="w-full px-3 py-2 text-[11px] font-bold text-amber-800 hover:bg-amber-50 text-left cursor-pointer"
+              className="w-full px-3 py-2 text-[11px] font-bold text-amber-800 hover:bg-amber-50 text-left cursor-pointer disabled:opacity-50"
             >
               Request Reattempt
             </button>
             <button
               type="button"
+              disabled={Boolean(ndrBusyId && ndrBusyId.startsWith(`${activeNdrItem.shipmentId}:`))}
               onClick={() => handleSellerNdrAction(activeNdrItem.shipmentId, 'rto')}
-              className="w-full px-3 py-2 text-[11px] font-bold text-rose-700 hover:bg-rose-50 text-left cursor-pointer"
+              className="w-full px-3 py-2 text-[11px] font-bold text-rose-700 hover:bg-rose-50 text-left cursor-pointer disabled:opacity-50"
             >
               Approve RTO
             </button>
