@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   X, Printer, Sparkles, Palette, RefreshCw, ShieldCheck,
-  Gift, Truck, Tag, LayoutGrid, Square, ChevronLeft, ChevronRight, Upload, Dices
+  Gift, Truck, Tag, LayoutGrid, Square, ChevronLeft, ChevronRight, Upload
 } from 'lucide-react';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 import { formatCarrierName, formatAwbCode } from '../utils/formatters';
@@ -718,16 +718,16 @@ const STORAGE_KEY_NOTE = 'securekaro_brand_label_note';
 const STORAGE_KEY_THEME = 'securekaro_brand_label_theme';
 const STORAGE_KEY_CUSTOM_COLOR = 'securekaro_brand_label_custom_color';
 const STORAGE_KEY_MASCOT_MODE = 'securekaro_brand_label_mascot_mode';
-const STORAGE_KEY_DICEBEAR = 'securekaro_brand_label_dicebear';
+const STORAGE_KEY_STICKER = 'securekaro_brand_label_sticker';
 const STORAGE_KEY_CUSTOM_MASCOT = 'securekaro_brand_label_custom_mascot';
 
-const DICEBEAR_STYLES = [
-  { id: 'adventurer', label: 'Hero' },
-  { id: 'open-peeps', label: 'Sketch' },
-  { id: 'micah', label: 'Studio' },
-  { id: 'avataaars', label: 'Cartoon' },
-  { id: 'bottts-neutral', label: 'Cute Bot' },
-  { id: 'croodles', label: 'Doodle' },
+const CUTE_STICKERS = [
+  { id: 'boxy', name: 'Boxy', src: '/mascots/boxy.jpg' },
+  { id: 'mochi', name: 'Mochi', src: '/mascots/mochi.jpg' },
+  { id: 'boba', name: 'Boba', src: '/mascots/boba.jpg' },
+  { id: 'sunny', name: 'Sunny', src: '/mascots/sunny.jpg' },
+  { id: 'teddy', name: 'Teddy', src: '/mascots/teddy.jpg' },
+  { id: 'bloom', name: 'Bloom', src: '/mascots/bloom.jpg' },
 ];
 
 function mixHex(hex, targetHex, ratio) {
@@ -939,20 +939,17 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
   });
   const [mascotMode, setMascotMode] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY_MASCOT_MODE) || 'builtin';
+      const saved = localStorage.getItem(STORAGE_KEY_MASCOT_MODE);
+      return saved && saved !== 'dicebear' ? saved : 'stickers';
     } catch (_) {
-      return 'builtin';
+      return 'stickers';
     }
   });
-  const [dicebearCfg, setDicebearCfg] = useState(() => {
+  const [selectedStickerId, setSelectedStickerId] = useState(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_DICEBEAR) || '{}');
-      return {
-        style: parsed?.style && parsed.style !== 'fun-emoji' ? parsed.style : 'adventurer',
-        seed: parsed?.seed || 'securekaro-hero',
-      };
+      return localStorage.getItem(STORAGE_KEY_STICKER) || 'boxy';
     } catch (_) {
-      return { style: 'adventurer', seed: 'securekaro-hero' };
+      return 'boxy';
     }
   });
   const [customMascotData, setCustomMascotData] = useState(() => {
@@ -981,16 +978,16 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
   const theme = themeId === 'custom'
     ? buildCustomTheme(customColor)
     : (LABEL_THEMES.find((t) => t.id === themeId) || LABEL_THEMES[0]);
-  const dicebearUrl = `https://api.dicebear.com/9.x/${encodeURIComponent(dicebearCfg.style)}/svg?seed=${encodeURIComponent(dicebearCfg.seed)}&radius=50&backgroundType=gradientLinear`;
-  const activeCustomMascotUrl = mascotMode === 'dicebear'
-    ? dicebearUrl
+  const activeSticker = CUTE_STICKERS.find((s) => s.id === selectedStickerId) || CUTE_STICKERS[0];
+  const activeCustomMascotUrl = mascotMode === 'stickers'
+    ? activeSticker.src
     : mascotMode === 'upload' && customMascotData
       ? customMascotData
       : '';
   const baseIdx = getDefaultMascotIndex(activeItem.shipmentId);
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
-  const activeMascotName = mascotMode === 'dicebear'
-    ? `DiceBear ${DICEBEAR_STYLES.find((s) => s.id === dicebearCfg.style)?.label || dicebearCfg.style}`
+  const activeMascotName = mascotMode === 'stickers'
+    ? `${activeSticker.name} Sticker`
     : mascotMode === 'upload' && customMascotData
       ? 'Custom Uploaded Mascot'
       : `${mascot.name} (${mascot.tagline})`;
@@ -1023,16 +1020,13 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     } catch (_) {}
   };
 
-  const handleRandomDicebear = (nextStyle) => {
-    const style = nextStyle || dicebearCfg.style;
-    const seed = `sk-${Math.random().toString(36).slice(2, 9)}`;
-    const next = { style, seed };
-    setDicebearCfg(next);
-    setMascotMode('dicebear');
+  const handleSelectSticker = (id) => {
+    setSelectedStickerId(id);
+    setMascotMode('stickers');
     setMascotError('');
     try {
-      localStorage.setItem(STORAGE_KEY_DICEBEAR, JSON.stringify(next));
-      localStorage.setItem(STORAGE_KEY_MASCOT_MODE, 'dicebear');
+      localStorage.setItem(STORAGE_KEY_STICKER, id);
+      localStorage.setItem(STORAGE_KEY_MASCOT_MODE, 'stickers');
     } catch (_) {}
   };
 
@@ -1289,8 +1283,8 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                 </span>
                 <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full text-[11px] font-bold">
                   {[
+                    { id: 'stickers', label: 'Cute Stickers' },
                     { id: 'builtin', label: 'Built-in' },
-                    { id: 'dicebear', label: 'Infinite Online' },
                     { id: 'upload', label: 'Upload' },
                   ].map((m) => (
                     <button
@@ -1307,30 +1301,31 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                 </div>
               </div>
 
-              {mascotMode === 'dicebear' && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {DICEBEAR_STYLES.map((st) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => handleRandomDicebear(st.id)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
-                        dicebearCfg.style === st.id
-                          ? 'bg-[#1E56E3] text-white border-[#1E56E3]'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300'
-                      }`}
-                    >
-                      {st.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => handleRandomDicebear()}
-                    className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
-                  >
-                    <Dices className="w-3 h-3" />
-                    <span>Random</span>
-                  </button>
+              {mascotMode === 'stickers' && (
+                <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                  {CUTE_STICKERS.map((st) => {
+                    const active = selectedStickerId === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => handleSelectSticker(st.id)}
+                        title={st.name}
+                        className={`flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border text-[11px] font-bold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-blue-50 border-[#1E56E3] text-[#1E56E3] shadow-2xs ring-2 ring-blue-500/15'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300'
+                        }`}
+                      >
+                        <img
+                          src={st.src}
+                          alt={st.name}
+                          className="w-7 h-7 rounded-full object-cover bg-white border border-slate-200/80"
+                        />
+                        <span>{st.name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
