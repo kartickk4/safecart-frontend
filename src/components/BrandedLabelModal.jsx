@@ -720,6 +720,21 @@ const STORAGE_KEY_CUSTOM_COLOR = 'securekaro_brand_label_custom_color';
 const STORAGE_KEY_MASCOT_MODE = 'securekaro_brand_label_mascot_mode';
 const STORAGE_KEY_STICKER = 'securekaro_brand_label_sticker';
 const STORAGE_KEY_CUSTOM_MASCOT = 'securekaro_brand_label_custom_mascot';
+const STORAGE_KEY_QR_MODE = 'securekaro_brand_label_qr_mode';
+const STORAGE_KEY_CUSTOM_QR_URL = 'securekaro_brand_label_custom_qr_url';
+
+function normalizeSafeQrUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch (_) {}
+  return '';
+}
 
 const CUTE_STICKERS = [
   { id: 'boxy', name: 'Boxy', src: '/mascots/boxy.jpg' },
@@ -754,13 +769,15 @@ function buildCustomTheme(hex) {
   };
 }
 
-function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOffset, customMascotUrl }) {
+function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOffset, customMascotUrl, qrMode = 'verify', customQrUrl = '' }) {
   const baseIdx = getDefaultMascotIndex(item.shipmentId);
   const mascot = MASCOTS[(baseIdx + mascotOffset) % MASCOTS.length];
   const storeName = (user?.businessName || user?.fullName || item.senderName || 'SecureKaro Seller').trim();
   const storeInitial = storeName.charAt(0).toUpperCase() || 'S';
   const qrToken = item.inboxQrToken || item.shipmentId;
-  const qrUrl = `https://buyer.securekaro.in/qr-confirm/${qrToken}`;
+  const verifyQrUrl = `https://buyer.securekaro.in/qr-confirm/${qrToken}`;
+  const safeCustomUrl = normalizeSafeQrUrl(customQrUrl);
+  const qrUrl = (qrMode !== 'verify' && safeCustomUrl) ? safeCustomUrl : verifyQrUrl;
   const isCod = item.paymentMode === 'cod' || item.isCod;
   const amountText = new Intl.NumberFormat('en-IN').format(Number(item.amount) || 0);
   const addressText = item.receiverAddress || item.deliveryAddress || item.city || 'Address on carrier manifest';
@@ -972,6 +989,21 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     }
   });
   const [mascotError, setMascotError] = useState('');
+  const [qrMode, setQrMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_QR_MODE);
+      return ['verify', 'review', 'social'].includes(saved) ? saved : 'verify';
+    } catch (_) {
+      return 'verify';
+    }
+  });
+  const [customQrUrl, setCustomQrUrl] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_CUSTOM_QR_URL) || '';
+    } catch (_) {
+      return '';
+    }
+  });
   const mascotFileRef = useRef(null);
 
   const targetList = shipments && shipments.length > 0 ? shipments : shipment ? [shipment] : [];
@@ -1071,6 +1103,27 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
     setCustomNote(val);
     try {
       localStorage.setItem(STORAGE_KEY_NOTE, val);
+    } catch (_) {}
+  };
+
+  const handleQrModeChange = (mode) => {
+    setQrMode(mode);
+    try {
+      localStorage.setItem(STORAGE_KEY_QR_MODE, mode);
+    } catch (_) {}
+    if (mode === 'review' && (!customNote || customNote.includes('verify delivery'))) {
+      handleNoteChange('Loved your order? Scan to leave us a quick review! ⭐');
+    } else if (mode === 'social' && (!customNote || customNote.includes('verify delivery'))) {
+      handleNoteChange('Scan to follow us & see our latest drops! 💖');
+    } else if (mode === 'verify' && (customNote.includes('leave us a quick review') || customNote.includes('follow us'))) {
+      handleNoteChange('Scan to verify delivery & unlock rewards!');
+    }
+  };
+
+  const handleCustomQrUrlChange = (val) => {
+    setCustomQrUrl(val);
+    try {
+      localStorage.setItem(STORAGE_KEY_CUSTOM_QR_URL, val);
     } catch (_) {}
   };
 
@@ -1367,6 +1420,54 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
               )}
             </div>
 
+            {/* QR Code Destination (Verify/Return, Review, or Social Link) */}
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  QR Destination
+                </span>
+                <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-full text-[11px] font-bold flex-wrap">
+                  {[
+                    { id: 'verify', label: 'Verify / Return' },
+                    { id: 'review', label: 'Review Link' },
+                    { id: 'social', label: 'Social / Custom' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleQrModeChange(opt.id)}
+                      className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                        qrMode === opt.id ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {qrMode !== 'verify' && (
+                <div className="space-y-1">
+                  <input
+                    type="url"
+                    aria-label={qrMode === 'review' ? 'Review page URL for QR code' : 'Social media or custom URL for QR code'}
+                    value={customQrUrl}
+                    onChange={(e) => handleCustomQrUrlChange(e.target.value)}
+                    placeholder={
+                      qrMode === 'review'
+                        ? 'https://g.page/r/your-store/review or Trustpilot URL'
+                        : 'https://instagram.com/yourbrand or WhatsApp link'
+                    }
+                    className="w-full px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1E56E3]"
+                  />
+                  {!normalizeSafeQrUrl(customQrUrl) && (
+                    <p className="text-[10px] text-amber-700 font-medium">
+                      Enter a valid link above — until then, the QR defaults to your delivery/return link.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center gap-1.5">
                 <Tag className="w-3 h-3" />
@@ -1438,6 +1539,8 @@ export default function BrandedLabelModal({ isOpen, onClose, shipment, shipments
                   customNote={customNote}
                   mascotOffset={mascotOffset}
                   customMascotUrl={activeCustomMascotUrl}
+                  qrMode={qrMode}
+                  customQrUrl={customQrUrl}
                 />
               </div>
             </div>
