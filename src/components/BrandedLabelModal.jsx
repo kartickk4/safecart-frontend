@@ -882,7 +882,19 @@ function BrandedLabelCard({ item, user, theme, labelStyle, customNote, mascotOff
               PIN: {pincodeText} · Ph: {item.receiverPhone ? `••••${String(item.receiverPhone).slice(-4)}` : '—'}
             </p>
           </div>
-          <div className="w-14 h-14 shrink-0">{mascot.render()}</div>
+          <div className="w-12 h-12 shrink-0 rounded-full overflow-hidden ring-2 ring-white shadow-xs flex items-center justify-center" style={{ backgroundColor: theme.softBg }}>
+            {customMascotUrl ? (
+              <img
+                src={customMascotUrl}
+                alt="Label mascot"
+                className="w-12 h-12 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-11 h-11 flex items-center justify-center">
+                {mascot.render()}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-3">
