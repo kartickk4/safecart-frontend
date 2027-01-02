@@ -262,7 +262,8 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <p className="text-xs text-slate-500 mt-1">Priority inter-city delivery for urgent orders</p>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-black tracking-tight text-slate-900">Live quote</span>
+                <span className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">₹55–69</span>
+                <span className="text-sm font-semibold text-slate-500">/ 500 gm</span>
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" /><span>Faster metro-to-metro transit (1–3 days)</span></li>
@@ -334,9 +335,9 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                   <td className="px-6 py-3.5 text-slate-500">Local Zone A only · live carrier rate at checkout</td>
                 </tr>
                 <tr>
-                  <td className="px-6 py-3.5 font-bold text-slate-900">Air Express &amp; Outstation Lanes</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900">Live carrier quote</td>
-                  <td className="px-6 py-3.5 text-slate-500">Varies by zone (A–E), weight slab &amp; carrier</td>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Air Express (Forward, first 500 gm)</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">₹55 – ₹69</td>
+                  <td className="px-6 py-3.5 text-slate-500">Varies by zone (A–E) &amp; carrier · live quote at checkout</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">RTO (Return to Origin)</td>
