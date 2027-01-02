@@ -1857,339 +1857,361 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                         : 'bg-slate-50/80 hover:bg-slate-100/80'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-xs ${
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${
                         paymentMode === 'cod'
-                          ? 'bg-amber-100'
+                          ? 'bg-slate-900 text-white'
                           : paymentMode === 'prepaid'
-                          ? 'bg-blue-100'
-                          : 'bg-slate-200/70'
+                          ? 'bg-[#1E56E3] text-white'
+                          : 'bg-slate-100 text-slate-500 border border-slate-200/80'
                       }`}>
-                        {paymentMode === 'cod' ? '🚚' : '💳'}
+                        {paymentMode === 'cod' ? <Banknote className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className={`text-xs sm:text-sm font-extrabold ${
-                            paymentMode === 'cod'
-                              ? 'text-amber-800'
-                              : paymentMode === 'prepaid'
-                              ? 'text-[#1E56E3]'
-                              : 'text-slate-800'
-                          }`}>
+                      <div className="min-w-0 text-left">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-bold text-slate-900 tracking-tight">
                             {paymentMode === 'cod'
                               ? 'Cash on Delivery (COD)'
                               : paymentMode === 'prepaid'
                               ? 'Prepaid (Paid in Advance)'
                               : 'Select Payment Mode'}
                           </p>
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
                             paymentMode === 'cod'
-                              ? 'bg-amber-200/80 text-amber-900'
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200/90'
                               : paymentMode === 'prepaid'
-                              ? 'bg-blue-200/80 text-blue-900'
-                              : 'bg-slate-200 text-slate-700'
+                              ? 'bg-blue-50 text-[#1E56E3] border border-blue-200/90'
+                              : 'bg-slate-100 text-slate-600 border border-slate-200'
                           }`}>
-                            {paymentMode ? 'Active' : 'Required'}
+                            {paymentMode ? 'Selected' : 'Required'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">
                           {paymentMode === 'cod'
-                            ? `Courier collects ${amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'cash'} at delivery • ${codSettlementOption === 'deduct_from_cod' ? 'Deduct fee from settlement (₹0 upfront)' : 'Pay fee now (Wallet/UPI)'}`
+                            ? `Collect ${amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'cash'} at delivery · ${codSettlementOption === 'deduct_from_cod' ? '₹0 upfront freight' : 'Pay fee now'}`
                             : paymentMode === 'prepaid'
-                            ? 'Buyer paid you directly • ₹0 collected at delivery • Freight fee deducted from wallet'
-                            : 'Choose Prepaid (Paid in Advance) or Cash on Delivery (COD)'}
+                            ? 'Buyer paid you directly · ₹0 collected at delivery'
+                            : 'Choose Prepaid or Cash on Delivery'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="w-8 h-8 rounded-xl bg-white border border-slate-200/90 flex items-center justify-center shrink-0 shadow-xs">
-                      <ChevronDown className={`w-4 h-4 text-slate-600 transition-transform duration-300 ease-in-out ${
-                        isPaymentDropdownOpen ? 'rotate-180 text-[#1E56E3]' : ''
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      isPaymentDropdownOpen ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-100/80 text-slate-500'
+                    }`}>
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                        isPaymentDropdownOpen ? 'rotate-180' : ''
                       }`} />
                     </div>
                   </button>
 
-                  {/* Expandable Options Panel with Smooth Sliding Accordion Transition */}
-                  <div className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                    isPaymentDropdownOpen ? 'max-h-[1400px] opacity-100 border-t border-slate-200/80 overflow-visible' : 'max-h-0 opacity-0 overflow-hidden pointer-events-none'
+                  {/* Expandable Options Panel */}
+                  <div className={`transition-all duration-200 ease-out motion-reduce:transition-none ${
+                    isPaymentDropdownOpen ? 'max-h-[1400px] opacity-100 border-t border-slate-200/80' : 'max-h-0 opacity-0 overflow-hidden pointer-events-none'
                   }`}>
-                    <div className="p-3 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {/* Prepaid (Paid in Advance) */}
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if ((Number(user?.walletBalance) || 0) < 0) {
-                            alert(`🚫 Booking Suspended: Your seller wallet balance is negative (-₹${Math.abs(Number(user?.walletBalance)).toFixed(2)}). Please clear your balance in the Wallet tab.`);
-                            return;
-                          }
-                          setPaymentMode('prepaid');
-                          setTimeout(() => setIsPaymentDropdownOpen(false), 200);
-                          if (senderPincode && receiverPincode && receiverPincode.length === 6) {
-                            await fetchQuotesForRoute(carrierSlug, 'prepaid');
-                          }
-                        }}
-                        className={`p-3.5 rounded-xl border-2 text-left transition-all duration-200 cursor-pointer ${
-                          (Number(user?.walletBalance) || 0) < 0
-                            ? 'border-slate-200 bg-slate-100/80 opacity-60 cursor-not-allowed'
-                            : paymentMode === 'prepaid'
-                            ? 'border-[#1E56E3] bg-blue-50/90 shadow-sm shadow-blue-100 ring-2 ring-blue-500/20'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xl">💳</span>
-                          {paymentMode === 'prepaid' && (
-                            <span className="w-5 h-5 rounded-full bg-[#1E56E3] flex items-center justify-center shadow-xs">
-                              <Check className="w-3 h-3 text-white" />
-                            </span>
-                          )}
-                        </div>
-                        <p className={`text-xs sm:text-sm font-extrabold ${ paymentMode === 'prepaid' ? 'text-[#1E56E3]' : 'text-slate-800'}`}>Prepaid (Paid in Advance)</p>
-                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                          Buyer already paid you directly (UPI, bank, store). Courier collects ₹0 from buyer. Courier freight fee deducted from your wallet.
-                        </p>
-                      </button>
-
-                      {/* Cash on Delivery (COD) */}
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if ((Number(user?.walletBalance) || 0) < 0) {
-                            alert(`🚫 COD Booking Suspended: Your seller wallet balance is negative (-₹${Math.abs(Number(user?.walletBalance)).toFixed(2)}). Please clear your balance in the Wallet tab.`);
-                            return;
-                          }
-                          setPaymentMode('cod');
-                          // Keep open so user can choose COD fee settlement option
-                          if (senderPincode && receiverPincode && receiverPincode.length === 6) {
-                            await fetchQuotesForRoute(carrierSlug, 'cod');
-                          }
-                        }}
-                        className={`p-3.5 rounded-xl border-2 text-left transition-all duration-200 cursor-pointer ${
-                          (Number(user?.walletBalance) || 0) < 0
-                            ? 'border-slate-200 bg-slate-100/80 opacity-60 cursor-not-allowed'
-                            : paymentMode === 'cod'
-                            ? 'border-amber-500 bg-amber-50 shadow-sm shadow-amber-100 ring-2 ring-amber-500/20'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xl">🚚</span>
-                          {paymentMode === 'cod' && (
-                            <span className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center shadow-xs">
-                              <Check className="w-3 h-3 text-white" />
-                            </span>
-                          )}
-                        </div>
-                        <p className={`text-xs sm:text-sm font-extrabold ${ paymentMode === 'cod' ? 'text-amber-700' : 'text-slate-800'}`}>Cash on Delivery (COD)</p>
-                        {(Number(user?.walletBalance) || 0) < 0 ? (
-                          <span className="inline-block mt-1 text-[9px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded-full">
-                            Suspended (Negative Balance)
-                          </span>
-                        ) : (
-                          <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                            Courier collects parcel value ({amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'cash'}) at delivery. Money is remitted to your seller wallet for withdrawal.
+                    <div className="p-4 sm:p-5 bg-slate-50/60 space-y-5">
+                      {/* Step 1: Payment Mode Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {/* Prepaid */}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if ((Number(user?.walletBalance) || 0) < 0) {
+                              alert(`🚫 Booking Suspended: Your seller wallet balance is negative (-₹${Math.abs(Number(user?.walletBalance)).toFixed(2)}). Please clear your balance in the Wallet tab.`);
+                              return;
+                            }
+                            setPaymentMode('prepaid');
+                            setTimeout(() => setIsPaymentDropdownOpen(false), 180);
+                            if (senderPincode && receiverPincode && receiverPincode.length === 6) {
+                              await fetchQuotesForRoute(carrierSlug, 'prepaid');
+                            }
+                          }}
+                          className={`group p-4 rounded-2xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E56E3]/40 cursor-pointer ${
+                            (Number(user?.walletBalance) || 0) < 0
+                              ? 'border-slate-200 bg-slate-100/80 opacity-60 cursor-not-allowed'
+                              : paymentMode === 'prepaid'
+                              ? 'border-[#1E56E3] bg-white shadow-[0_0_0_1px_#1E56E3,0_8px_20px_-14px_rgba(30,86,227,0.45)]'
+                              : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-xs'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-150 ${
+                              paymentMode === 'prepaid' ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-100 text-slate-500 group-hover:text-slate-700'
+                            }`}>
+                              <CreditCard className="w-4.5 h-4.5" />
+                            </div>
+                            <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all duration-150 ${
+                              paymentMode === 'prepaid'
+                                ? 'bg-[#1E56E3] border-[#1E56E3] scale-100'
+                                : 'border-slate-300 bg-white scale-95'
+                            }`}>
+                              {paymentMode === 'prepaid' && <Check className="w-3 h-3 text-white stroke-[3]" />}
+                            </div>
+                          </div>
+                          <p className="text-sm font-bold text-slate-900">Prepaid</p>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Buyer already paid you directly. Courier collects ₹0 at delivery; freight is deducted from your wallet.
                           </p>
-                        )}
-                      </button>
-                    </div>
+                        </button>
 
-                    {/* INSTANT KYC COD RESTRICTION NOTICE */}
-                    {paymentMode === 'cod' && isInstantOnlyKyc && (
-                      <div className="mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs space-y-2">
-                        <div className="flex items-start gap-2.5">
-                          <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                          <div className="flex-1">
-                            <p className="font-extrabold text-amber-950">
-                              {isFullKycPending
-                                ? 'Full KYC Under Review (Max 10-12 hrs) — COD Pending'
-                                : 'COD Requires Full KYC (Max 10-12 hrs Review)'}
-                            </p>
-                            <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                              {isFullKycPending
-                                ? 'Your PAN, Udyam/Trade Licence & Bank Passbook are being reviewed by our team (Max 10-12 hrs). You can book Prepaid shipments now; COD will unlock once approved.'
-                                : 'Your account has Instant KYC (Prepaid Only). Upload your PAN, Udyam/Trade Licence & Bank Passbook for Admin review (Max 10-12 hrs) to unlock Cash on Delivery.'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 pl-6">
-                          <button
-                            type="button"
-                            onClick={() => setShowKycUpgradeModal(true)}
-                            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-xs transition cursor-pointer inline-flex items-center gap-1.5"
-                          >
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Full KYC (Unlock COD)'}</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* COD SHIPPING CHARGE SETTLEMENT SELECTOR */}
-                    {paymentMode === 'cod' && (
-                      <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-50/90 to-orange-50/70 border border-amber-200/90 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
-                            <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">
-                              How would you like to pay shipping charges?
-                            </h4>
-                          </div>
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                            COD Settlement
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {/* Option 1: Deduct from Settlement (Recommended - ₹0 upfront) */}
-                          <div
-                            onClick={() => setCodSettlementOption('deduct_from_cod')}
-                            className={`p-3 rounded-xl border transition-all cursor-pointer select-none flex items-start gap-2.5 ${
-                              codSettlementOption === 'deduct_from_cod'
-                                ? 'bg-white border-amber-500 shadow-xs ring-2 ring-amber-500/20'
-                                : 'bg-white/70 border-slate-200/90 hover:bg-white hover:border-slate-300'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="codSettlementOption"
-                              checked={codSettlementOption === 'deduct_from_cod'}
-                              onChange={() => setCodSettlementOption('deduct_from_cod')}
-                              className="mt-0.5 text-amber-600 focus:ring-amber-500 cursor-pointer"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-black text-slate-900">Deduct from Settlement</span>
-                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                  ₹0 Upfront
-                                </span>
-                              </div>
-                              <p className="text-[10px] text-slate-600 mt-1 leading-snug">
-                                Shipping, COD fee, and RTO return charges (if delivery fails) are deducted from settlement. ₹0 upfront payment required.
-                              </p>
+                        {/* Cash on Delivery (COD) */}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if ((Number(user?.walletBalance) || 0) < 0) {
+                              alert(`🚫 COD Booking Suspended: Your seller wallet balance is negative (-₹${Math.abs(Number(user?.walletBalance)).toFixed(2)}). Please clear your balance in the Wallet tab.`);
+                              return;
+                            }
+                            setPaymentMode('cod');
+                            if (senderPincode && receiverPincode && receiverPincode.length === 6) {
+                              await fetchQuotesForRoute(carrierSlug, 'cod');
+                            }
+                          }}
+                          className={`group p-4 rounded-2xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E56E3]/40 cursor-pointer ${
+                            (Number(user?.walletBalance) || 0) < 0
+                              ? 'border-slate-200 bg-slate-100/80 opacity-60 cursor-not-allowed'
+                              : paymentMode === 'cod'
+                              ? 'border-[#1E56E3] bg-white shadow-[0_0_0_1px_#1E56E3,0_8px_20px_-14px_rgba(30,86,227,0.45)]'
+                              : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-xs'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-150 ${
+                              paymentMode === 'cod' ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-100 text-slate-500 group-hover:text-slate-700'
+                            }`}>
+                              <Banknote className="w-4.5 h-4.5" />
+                            </div>
+                            <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all duration-150 ${
+                              paymentMode === 'cod'
+                                ? 'bg-[#1E56E3] border-[#1E56E3] scale-100'
+                                : 'border-slate-300 bg-white scale-95'
+                            }`}>
+                              {paymentMode === 'cod' && <Check className="w-3 h-3 text-white stroke-[3]" />}
                             </div>
                           </div>
-
-                          {/* Option 2: Pay Upfront Now */}
-                          <div
-                            onClick={() => setCodSettlementOption('pay_upfront')}
-                            className={`p-3 rounded-xl border transition-all cursor-pointer select-none flex items-start gap-2.5 ${
-                              codSettlementOption === 'pay_upfront'
-                                ? 'bg-white border-amber-500 shadow-xs ring-2 ring-amber-500/20'
-                                : 'bg-white/70 border-slate-200/90 hover:bg-white hover:border-slate-300'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="codSettlementOption"
-                              checked={codSettlementOption === 'pay_upfront'}
-                              onChange={() => setCodSettlementOption('pay_upfront')}
-                              className="mt-0.5 text-amber-600 focus:ring-amber-500 cursor-pointer"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <span className="text-xs font-black text-slate-900">Pay Now (Wallet/UPI)</span>
-                              <p className="text-[10px] text-slate-600 mt-1 leading-snug">
-                                Pay courier charges now. Full order cash ({amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'COD cash'}) will be remitted to you upon delivery.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* COD Payout Speed: Standard (Free) vs Express (≤₹2,000 only) */}
-                        <div className="pt-3 border-t border-amber-200/70 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-extrabold text-amber-950">COD Payout Speed</span>
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-[#1E56E3] border border-blue-200">
-                              {codSettlementSpeed === 'express' && Number(amount) <= 2000
-                                ? `Express 24h · ₹${Number(amount) <= 1000 ? 3 : 4} Fee`
-                                : 'Standard · Free (₹0)'}
+                          <p className="text-sm font-bold text-slate-900">Cash on Delivery (COD)</p>
+                          {(Number(user?.walletBalance) || 0) < 0 ? (
+                            <span className="inline-block mt-1.5 text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                              Suspended (Negative Balance)
                             </span>
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setCodSettlementSpeed('standard')}
-                              className={`p-3 rounded-xl border-2 text-left transition-colors cursor-pointer ${
-                                codSettlementSpeed === 'standard' || Number(amount) > 2000
-                                  ? 'bg-white border-emerald-500 shadow-xs'
-                                  : 'bg-white/70 border-slate-200 hover:bg-white'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-black text-emerald-800">Standard COD</span>
-                                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">FREE</span>
-                              </div>
-                              <p className="text-[10px] text-slate-600 mt-1">₹0 fee · Settled in 5 days (T+5)</p>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={Number(amount) > 2000}
-                              onClick={() => {
-                                if (Number(amount) <= 2000) setCodSettlementSpeed('express');
-                              }}
-                              className={`p-3 rounded-xl border-2 text-left transition-colors ${
-                                Number(amount) > 2000
-                                  ? 'bg-slate-100 border-slate-200 opacity-75 cursor-not-allowed'
-                                  : codSettlementSpeed === 'express'
-                                    ? 'bg-white border-[#1E56E3] shadow-xs cursor-pointer'
-                                    : 'bg-white/70 border-slate-200 hover:bg-white cursor-pointer'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className={`text-xs font-black ${Number(amount) > 2000 ? 'text-slate-500' : 'text-[#1E56E3]'}`}>Express 24h COD</span>
-                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${Number(amount) > 2000 ? 'bg-slate-200 text-slate-600' : 'bg-blue-100 text-[#1E56E3]'}`}>
-                                  {Number(amount) > 2000 ? '≤₹2k only' : `₹${Number(amount) <= 1000 ? 3 : 4}`}
-                                </span>
-                              </div>
-                              <p className="text-[10px] text-slate-600 mt-1">
-                                {Number(amount) > 2000
-                                  ? 'Only available for parcel value ₹2,000 or less'
-                                  : '24h payout · ₹3 (≤₹1k), ₹4 (≤₹2k)'}
+                          ) : (
+                            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                              Courier collects {amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'parcel value'} at delivery and remits it to your account.
+                            </p>
+                          )}
+                        </button>
+                      </div>
+
+                      {/* INSTANT KYC COD RESTRICTION NOTICE */}
+                      {paymentMode === 'cod' && isInstantOnlyKyc && (
+                        <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-xs space-y-2">
+                          <div className="flex items-start gap-2.5">
+                            <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                            <div className="flex-1">
+                              <p className="font-bold text-amber-950">
+                                {isFullKycPending
+                                  ? 'Full KYC Under Review (Max 10-12 hrs) — COD Pending'
+                                  : 'COD Requires Full KYC (Max 10-12 hrs Review)'}
                               </p>
+                              <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                                {isFullKycPending
+                                  ? 'Your PAN, Udyam/Trade Licence & Bank Passbook are being reviewed by our team. You can book Prepaid shipments now.'
+                                  : 'Your account has Instant KYC (Prepaid Only). Upload your PAN, Udyam/Trade Licence & Bank Passbook to unlock Cash on Delivery.'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="pl-6">
+                            <button
+                              type="button"
+                              onClick={() => setShowKycUpgradeModal(true)}
+                              className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition active:scale-[0.98] cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5" />
+                              <span>{isFullKycPending ? 'View 10-12h Review Status' : 'Upgrade to Full KYC'}</span>
                             </button>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+
+                      {/* COD SETTINGS PANEL (Calm, Stripe-grade surface) */}
+                      {paymentMode === 'cod' && (
+                        <div className="pt-4 border-t border-slate-200/80 space-y-5">
+                          {/* Shipping Fee Settlement */}
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Shipping Charge Payment
+                              </h4>
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
+                                {codSettlementOption === 'deduct_from_cod' ? '₹0 Upfront' : 'Pay Now'}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setCodSettlementOption('deduct_from_cod')}
+                                className={`p-3.5 rounded-xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none cursor-pointer flex items-start gap-3 ${
+                                  codSettlementOption === 'deduct_from_cod'
+                                    ? 'bg-white border-[#1E56E3] shadow-[0_0_0_1px_#1E56E3]'
+                                    : 'bg-white/80 border-slate-200/90 hover:border-slate-300 hover:bg-white'
+                                }`}
+                              >
+                                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                  codSettlementOption === 'deduct_from_cod' ? 'border-[#1E56E3]' : 'border-slate-300'
+                                }`}>
+                                  {codSettlementOption === 'deduct_from_cod' && <span className="w-2 h-2 rounded-full bg-[#1E56E3]" />}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-xs font-bold text-slate-900">Deduct from Settlement</span>
+                                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                      ₹0 Upfront
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                                    Pay shipping &amp; COD fee only after delivery, deducted from collected cash.
+                                  </p>
+                                </div>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setCodSettlementOption('pay_upfront')}
+                                className={`p-3.5 rounded-xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none cursor-pointer flex items-start gap-3 ${
+                                  codSettlementOption === 'pay_upfront'
+                                    ? 'bg-white border-[#1E56E3] shadow-[0_0_0_1px_#1E56E3]'
+                                    : 'bg-white/80 border-slate-200/90 hover:border-slate-300 hover:bg-white'
+                                }`}
+                              >
+                                <span className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                  codSettlementOption === 'pay_upfront' ? 'border-[#1E56E3]' : 'border-slate-300'
+                                }`}>
+                                  {codSettlementOption === 'pay_upfront' && <span className="w-2 h-2 rounded-full bg-[#1E56E3]" />}
+                                </span>
+                                <div className="min-w-0">
+                                  <span className="text-xs font-bold text-slate-900">Pay Now (Wallet / UPI)</span>
+                                  <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                                    Pay freight now and receive the full {amount ? `₹${Number(amount).toLocaleString('en-IN')}` : 'COD'} remittance on delivery.
+                                  </p>
+                                </div>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* COD Payout Speed */}
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                COD Payout Speed
+                              </h4>
+                              <span className="text-[10px] font-bold text-slate-600 tabular-nums">
+                                {codSettlementSpeed === 'express' && Number(amount) <= 2000
+                                  ? `Express · ₹${Number(amount) <= 1000 ? 3 : 4} fee`
+                                  : 'Standard · Free'}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setCodSettlementSpeed('standard')}
+                                className={`p-3.5 rounded-xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none cursor-pointer flex items-center justify-between gap-3 ${
+                                  codSettlementSpeed === 'standard' || Number(amount) > 2000
+                                    ? 'bg-white border-[#1E56E3] shadow-[0_0_0_1px_#1E56E3]'
+                                    : 'bg-white/80 border-slate-200/90 hover:border-slate-300 hover:bg-white'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <Clock className={`w-4 h-4 shrink-0 ${codSettlementSpeed === 'standard' || Number(amount) > 2000 ? 'text-[#1E56E3]' : 'text-slate-400'}`} />
+                                  <div className="min-w-0">
+                                    <span className="text-xs font-bold text-slate-900 block">Standard COD</span>
+                                    <span className="text-[11px] text-slate-500">Settled in 5 days (T+5)</span>
+                                  </div>
+                                </div>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">
+                                  FREE
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={Number(amount) > 2000}
+                                onClick={() => {
+                                  if (Number(amount) <= 2000) setCodSettlementSpeed('express');
+                                }}
+                                className={`p-3.5 rounded-xl border text-left transition-all duration-150 ease-out active:scale-[0.985] motion-reduce:transform-none flex items-center justify-between gap-3 ${
+                                  Number(amount) > 2000
+                                    ? 'bg-slate-100/80 border-slate-200 opacity-65 cursor-not-allowed'
+                                    : codSettlementSpeed === 'express'
+                                    ? 'bg-white border-[#1E56E3] shadow-[0_0_0_1px_#1E56E3] cursor-pointer'
+                                    : 'bg-white/80 border-slate-200/90 hover:border-slate-300 hover:bg-white cursor-pointer'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <Zap className={`w-4 h-4 shrink-0 ${Number(amount) <= 2000 && codSettlementSpeed === 'express' ? 'text-[#1E56E3]' : 'text-slate-400'}`} />
+                                  <div className="min-w-0">
+                                    <span className="text-xs font-bold text-slate-900 block">Express 24h</span>
+                                    <span className="text-[11px] text-slate-500">
+                                      {Number(amount) > 2000 ? 'For orders ≤ ₹2,000 only' : 'Payout within 24 hours'}
+                                    </span>
+                                  </div>
+                                </div>
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md tabular-nums shrink-0 ${
+                                  Number(amount) > 2000
+                                    ? 'bg-slate-200 text-slate-600'
+                                    : 'bg-blue-50 text-[#1E56E3] border border-blue-200/80'
+                                }`}>
+                                  {Number(amount) > 2000 ? '≤₹2k' : `₹${Number(amount) <= 1000 ? 3 : 4}`}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
               )}
 
-              {/* Return Policy, RTO Protection & Scale Photo (Forward Delivery Only) */}
+              {/* Return Policy & Scale Photo (Forward Delivery Only) */}
               {shipmentType === 'forward' ? (
                 <>
-                  {/* Return Policy Selection */}
-              <div className={`p-4 rounded-2xl border-2 transition-all flex items-center justify-between ${
-                returnAllowed ? 'bg-amber-50/90 border-amber-300 shadow-xs' : 'bg-slate-50/80 border-slate-200'
+                  {/* Return Policy Toggle */}
+              <div className={`p-4 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-4 ${
+                returnAllowed ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-50/70 border-slate-200/90'
               }`}>
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 ${
-                    returnAllowed ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-500'
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                    returnAllowed ? 'bg-blue-50 text-[#1E56E3]' : 'bg-slate-100 text-slate-500'
                   }`}>
                     <RotateCcw className="w-4 h-4" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-slate-900">Enable Product Return Option for this Parcel</p>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        returnAllowed ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200 text-slate-700'
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">Allow Buyer Returns (24h Window)</p>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                        returnAllowed
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
                       }`}>
-                        {returnAllowed ? 'Returns Enabled' : 'Returns Disabled'}
+                        {returnAllowed ? 'On' : 'Off'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      When enabled, buyer can inspect and request a return within 24 hours of delivery. Included in tracking and courier notifications. You can also change this later.
+                    <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                      Buyers can request a return within 24 hours of delivery. You can change this before pickup.
                     </p>
                   </div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={returnAllowed}
                     onChange={(e) => setReturnAllowed(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-300 border border-slate-300/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-amber-500 peer-checked:border-amber-500 shadow-inner"></div>
+                  <div className="w-11 h-6 bg-slate-200 rounded-full peer peer-focus-visible:ring-2 peer-focus-visible:ring-[#1E56E3]/40 peer-checked:bg-[#1E56E3] transition-colors duration-150 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-transform after:duration-150 after:ease-out peer-checked:after:translate-x-5"></div>
                 </label>
               </div>
 
