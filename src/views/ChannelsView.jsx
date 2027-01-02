@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Store, RefreshCw, Unlink, CheckCircle2, AlertCircle, ExternalLink,
   ShoppingBag, Package, Calendar, KeyRound, Globe, Loader2, ShieldCheck, ArrowRight, X
@@ -186,7 +187,7 @@ export default function ChannelsView({ onNavigate }) {
   };
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6 pb-20">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -359,18 +360,22 @@ export default function ChannelsView({ onNavigate }) {
             </p>
           </div>
           <div className="flex items-center gap-1.5">
-            {['all', 'shopify', 'woocommerce'].map((tab) => (
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'shopify', label: 'Shopify' },
+              { id: 'woocommerce', label: 'WooCommerce' }
+            ].map((tab) => (
               <button
-                key={tab}
+                key={tab.id}
                 type="button"
-                onClick={() => setPlatformFilter(tab)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize cursor-pointer transition ${
-                  platformFilter === tab
+                onClick={() => setPlatformFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                  platformFilter === tab.id
                     ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                {tab}
+                {tab.label}
               </button>
             ))}
           </div>
@@ -458,13 +463,21 @@ export default function ChannelsView({ onNavigate }) {
         )}
       </div>
 
-      {/* Shopify Connect Modal */}
-      {showShopifyModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      {/* Shopify Connect Modal (portaled to body so backdrop covers sidebar & header cleanly) */}
+      {showShopifyModal && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowShopifyModal(false); }}
+        >
           <form onSubmit={handleShopifySubmit} className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-slate-900">Connect Shopify Store</h3>
-              <button type="button" onClick={() => setShowShopifyModal(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-5 h-5" /></button>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                  <ShoppingBag className="w-4.5 h-4.5" />
+                </div>
+                <h3 className="text-base font-black text-slate-900">Connect Shopify Store</h3>
+              </div>
+              <button type="button" onClick={() => setShowShopifyModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition"><X className="w-5 h-5" /></button>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-bold">
@@ -523,16 +536,25 @@ export default function ChannelsView({ onNavigate }) {
               <span>{shopifyMode === 'oauth' ? 'Authorize with Shopify' : 'Verify & Fetch Orders'}</span>
             </button>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* WooCommerce Connect Modal */}
-      {showWooModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      {/* WooCommerce Connect Modal (portaled to body so backdrop covers sidebar & header cleanly) */}
+      {showWooModal && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowWooModal(false); }}
+        >
           <form onSubmit={handleWooSubmit} className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-slate-900">Connect WooCommerce</h3>
-              <button type="button" onClick={() => setShowWooModal(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-5 h-5" /></button>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-200/80 text-violet-700 flex items-center justify-center">
+                  <Globe className="w-4.5 h-4.5" />
+                </div>
+                <h3 className="text-base font-black text-slate-900">Connect WooCommerce</h3>
+              </div>
+              <button type="button" onClick={() => setShowWooModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition"><X className="w-5 h-5" /></button>
             </div>
 
             <div className="space-y-3">
@@ -595,7 +617,8 @@ export default function ChannelsView({ onNavigate }) {
               <span>Verify &amp; Fetch Orders</span>
             </button>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
