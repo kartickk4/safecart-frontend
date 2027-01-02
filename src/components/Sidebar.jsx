@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   ShieldCheck, LayoutDashboard, PlusCircle, Navigation, Wallet,
   AlertCircle, FileText, Bell, Settings, LogOut, Package, CheckCircle2, UserCheck, HelpCircle, ChevronRight, Sparkles, RotateCcw, ArrowLeftRight, Truck, ShoppingBag, Crown, Gift, Tag, QrCode, Calculator,
-  PanelLeftClose, PanelLeftOpen
+  PanelLeftClose, PanelLeftOpen, Store
 } from 'lucide-react';
 import { TAB_ROUTES } from '../utils/routes';
 
@@ -128,6 +128,14 @@ export default function Sidebar({
                 AI
               </span>
             )
+          },
+          {
+            id: 'channels',
+            label: 'Store Channels',
+            icon: Store,
+            iconColor: 'text-emerald-600',
+            iconBg: 'bg-emerald-50 text-emerald-600',
+            activeClass: 'bg-emerald-50/90 text-emerald-700 font-bold border-emerald-200/80'
           }
         ] : []),
         ...(isSupplier

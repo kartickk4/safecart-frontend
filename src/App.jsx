@@ -19,6 +19,7 @@ const PhotoReviewResponseView = lazyWithRetry(() => import('./views/PhotoReviewR
 const ConfirmPasswordChangeView = lazyWithRetry(() => import('./views/ConfirmPasswordChangeView'));
 const ReferralView = lazyWithRetry(() => import('./views/ReferralView'));
 const OffersView = lazyWithRetry(() => import('./views/OffersView'));
+const ChannelsView = lazyWithRetry(() => import('./views/ChannelsView'));
 const PublicQrConfirmView = lazyWithRetry(() => import('./views/PublicQrConfirmView'));
 const AdminView = lazyWithRetry(() => import('./views/AdminView'));
 const ROISavingsCalculatorView = lazyWithRetry(() => import('./views/ROISavingsCalculatorView'));
@@ -63,7 +64,7 @@ const INDEXABLE_PUBLIC_TABS = new Set([
 
 const PRIVATE_NOINDEX_TABS = new Set([
   'login', 'register', 'dashboard', 'shipments-list', 'create-shipment',
-  'ai-agent', 'wallet', 'refer', 'offers', 'notifications', 'profile',
+  'ai-agent', 'wallet', 'refer', 'offers', 'channels', 'notifications', 'profile',
   'return-orders', 'return-tracking', 'admin', 'not-found'
 ]);
 
@@ -1485,6 +1486,14 @@ export default function App() {
                       key={`${user?._id || 'user'}_${isSupplier ? 'Supplier' : 'Receiver'}`}
                       user={user}
                       onUpdateUser={(updated) => setUser(updated)}
+                    />
+                  )}
+
+                  {/* VIEW: STORE CHANNELS (Shopify & WooCommerce) */}
+                  {currentTab === 'channels' && isSupplier && (
+                    <ChannelsView
+                      user={user}
+                      onNavigate={(tab) => setCurrentTab(tab)}
                     />
                   )}
 
