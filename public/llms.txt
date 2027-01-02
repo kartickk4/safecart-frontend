@@ -21,7 +21,7 @@
 - [How to Reduce RTO on COD Orders in India](https://securekaro.in/reduce-rto-cod-india): Practical checklist using WhatsApp NDR automation and delivery verification.
 
 ## Pricing & Support
-- [Courier Pricing & Plans](https://securekaro.in/pricing): Transparent B2C shipping tariffs starting at ₹31/500g (Surface) and ₹69/500g (Air Express).
+- [Courier Pricing & Plans](https://securekaro.in/pricing): Local (Zone A) surface shipping from ₹31 for the first 500 gm, live zone-wise carrier quotes for all other lanes, and ₹0 monthly fee.
 - [Customer Support](https://securekaro.in/support): Help center and ticket support.
 - [Contact Us](https://securekaro.in/contact): Support email, phone, and grievance officer details.
 

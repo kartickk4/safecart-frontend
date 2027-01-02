@@ -86,7 +86,7 @@
       "dateModified": "2026-12-30",
       "telephone": "+91-7044255626",
       "email": "logistic@securekaro.in",
-      "description": "B2C courier booking, logistics aggregator, and parcel delivery verification platform. Domestic surface delivery starting at ₹31 INR per 500g.",
+      "description": "B2C courier booking, logistics aggregator, and parcel delivery verification platform. Local (Zone A) surface delivery starts at ₹31 INR for the first 500g; live rates vary by zone and carrier.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -114,20 +114,8 @@
         "itemListElement": [
           {
             "@type": "Offer",
-            "name": "Surface Shipping (500 gm)",
+            "name": "Local Surface Shipping (Zone A, up to 500 gm)",
             "price": "31.00",
-            "priceCurrency": "INR"
-          },
-          {
-            "@type": "Offer",
-            "name": "Air Express Shipping (500 gm)",
-            "price": "69.00",
-            "priceCurrency": "INR"
-          },
-          {
-            "@type": "Offer",
-            "name": "Reverse Pickup Shipping (500 gm)",
-            "price": "42.00",
             "priceCurrency": "INR"
           },
           {
@@ -174,7 +162,7 @@
           "name": "What is the starting shipping rate on SecureKaro?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Domestic Surface shipping starts at ₹31.00 INR per 500 gm and Air Express shipping starts at ₹69.00 INR per 500 gm. Reverse pickup shipping starts at ₹42.00 INR per 500 gm, with ₹0 monthly subscription fee."
+            "text": "Local (Zone A) surface shipping starts at ₹31.00 INR for the first 500 gm. Rates for regional, metro, rest-of-India, air express, and reverse pickups vary by courier partner, weight slab, and shipping zone (A–E) — check exact live quotes in the Rate Calculator. Platform registration costs ₹0 per month."
           }
         },
         {
@@ -201,113 +189,24 @@
   </head>
   <body class="bg-[#F7F9FC] text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
     <div id="root">
-      <main style="min-height:100vh;background:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(30,86,227,0.09),transparent 65%),#f4f7fc;padding:28px 16px 40px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;line-height:1.5;box-sizing:border-box;">
-        <div style="max-width:720px;margin:0 auto;">
-          <header style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -18px rgba(15,31,75,0.18);margin-bottom:16px;overflow:hidden;position:relative;">
-            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1e56e3,#0ea5e9,#10b981);"></div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-              <img src="/logo.jpg" alt="SecureKaro Logistics" width="44" height="44" style="width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid #e2e8f0;background:#fff;flex-shrink:0;" />
-              <div style="min-width:0;">
-                <p style="margin:0;font-size:15px;font-weight:800;color:#0f172a;">SecureKaro Logistics</p>
-                <p style="margin:2px 0 0;font-size:12px;color:#475569;">Kolkata, West Bengal, India · Trade Licence: 0917P453826577951</p>
-              </div>
-            </div>
-            <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">Courier Aggregator in India for Individuals and Online Sellers</h1>
-            <p style="margin:0 0 14px;font-size:14px;color:#334155;">SecureKaro helps individual senders, Instagram and WhatsApp sellers, and e-commerce businesses compare available courier rates, book doorstep pickups, generate AWB shipping labels, and track parcels across 19,000+ unique Indian pincodes through Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost integrations.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <a href="/register" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#1e56e3;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Book a Parcel</a>
-              <a href="/rate-calculator" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#eff6ff;color:#1e56e3;border:1px solid #bfdbfe;text-decoration:none;font-size:13px;font-weight:700;">Rate Calculator</a>
-              <a href="/register" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;text-decoration:none;font-size:13px;font-weight:700;">Seller Registration</a>
-              <a href="/track" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#ffffff;color:#334155;border:1px solid #e2e8f0;text-decoration:none;font-size:13px;font-weight:700;">Track Parcel</a>
-            </div>
-          </header>
-
-          <section aria-labelledby="sk-individuals-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -20px rgba(15,31,75,0.14);margin-bottom:16px;font-size:13px;color:#334155;">
-            <h2 id="sk-individuals-heading" style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">Send Parcels Across India</h2>
-            <p style="margin:0;">For individual customers sending personal parcels or documents, SecureKaro lets you enter pickup and destination PIN codes, calculate shipping charges using actual and volumetric weight (L × W × H ÷ 5000), compare available courier options, book a doorstep pickup, and track delivery status by AWB or Shipment ID — with no monthly subscription fee.</p>
-          </section>
-
-          <section aria-labelledby="sk-sellers-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -20px rgba(15,31,75,0.14);margin-bottom:16px;font-size:13px;color:#334155;">
-            <h2 id="sk-sellers-heading" style="margin:0 0 6px;font-size:16px;font-weight:800;color:#0f172a;">Courier Shipping Solutions for Online Sellers</h2>
-            <p style="margin:0 0 8px;">For Instagram sellers, WhatsApp shops, D2C brands, and growing e-commerce businesses, SecureKaro combines multi-carrier booking and delivery management in one dashboard:</p>
-            <ul style="margin:0;padding-left:18px;line-height:1.6;">
-              <li>Compare available courier rates across Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost</li>
-              <li>Calculate shipping charges by PIN code, weight slab, dimensions, and shipping zone (A–E)</li>
-              <li>Book courier shipments and schedule doorstep pickups</li>
-              <li>Generate printable AWB shipping labels</li>
-              <li>Track parcels with real-time carrier milestones</li>
-              <li>Manage eligible Cash on Delivery (COD) and return shipments</li>
-              <li>WhatsApp delivery notifications and NDR response options, where supported</li>
-            </ul>
-          </section>
-
-          <section aria-labelledby="sk-pricing-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -20px rgba(15,31,75,0.14);margin-bottom:16px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-              <h2 id="sk-pricing-heading" style="margin:0;font-size:16px;font-weight:800;color:#0f172a;">Shipping Pricing &amp; Tariffs (INR ₹)</h2>
-              <span style="font-size:11px;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:3px 9px;border-radius:9999px;">From ₹31 / 500 gm</span>
-            </div>
-            <table style="width:100%;border-collapse:collapse;font-size:13px;">
-              <thead>
-                <tr style="text-align:left;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;">
-                  <th style="padding:8px 8px 8px 0;">Service</th>
-                  <th style="padding:8px 0;text-align:right;">Starting Price (INR)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">Surface Shipping (Forward, per 500 gm)</td>
-                  <td style="padding:10px 0;font-weight:800;color:#1e56e3;text-align:right;white-space:nowrap;">₹31.00 INR</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">Air Express Shipping (Forward, per 500 gm)</td>
-                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;white-space:nowrap;">₹69.00 INR</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">Reverse Pickup / Return Shipping (per 500 gm)</td>
-                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;white-space:nowrap;">₹42.00 INR</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">RTO (Return to Origin) Charges</td>
-                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">Same as forward freight (per carrier tariff)</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">COD Handling Fee</td>
-                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">₹30.00 INR or 2% (whichever is higher)</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:10px 8px 10px 0;color:#334155;">Closed Shipping Wallet Top-Up Range</td>
-                  <td style="padding:10px 0;font-weight:700;color:#0f172a;text-align:right;">₹200.00 – ₹50,000.00 INR</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 8px 10px 0;color:#334155;">Platform Account (Monthly Subscription)</td>
-                  <td style="padding:10px 0;font-weight:800;color:#047857;text-align:right;white-space:nowrap;">₹0.00 INR / month</td>
-                </tr>
-              </tbody>
-            </table>
-            <p style="margin:12px 0 0;padding-top:10px;border-top:1px solid #f1f5f9;font-size:11px;color:#64748b;line-height:1.5;">Weight is billed on actual or volumetric weight (L × W × H ÷ 5000), whichever is higher, rounded up to the nearest 500 gm slab. Final rates vary by courier partner and zone (Zone A Local, Zone B Regional, Zone C Metro-to-Metro, Zone D Rest of India, Zone E Special/NE/J&amp;K) and are displayed live before booking.</p>
-          </section>
-
-          <section aria-labelledby="sk-how-heading" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 10px 30px -20px rgba(15,31,75,0.14);margin-bottom:16px;font-size:13px;color:#334155;">
-            <h2 id="sk-how-heading" style="margin:0 0 8px;font-size:16px;font-weight:800;color:#0f172a;">How SecureKaro Works for Indian D2C &amp; Social Sellers</h2>
-            <p style="margin:0 0 10px;">SecureKaro Logistics connects merchants, small businesses, and Instagram or WhatsApp sellers in India to multiple parcel carriers from one dashboard. Sellers compare live tariffs across <a href="https://www.delhivery.com/" target="_blank" rel="noopener noreferrer" style="color:#1e56e3;text-decoration:none;">Delhivery</a> Direct, Shadowfax Direct, Shiprocket, and NimbusPost, book doorstep pickups across 19,000+ unique pincodes (over 99% of <a href="https://www.indiapost.gov.in/" target="_blank" rel="noopener noreferrer" style="color:#1e56e3;text-decoration:none;">India Post</a>'s active nationwide PIN code network), and generate AWB labels instantly with zero monthly subscription fees.</p>
-            <h3 style="margin:12px 0 6px;font-size:14px;font-weight:700;color:#0f172a;">Automated WhatsApp NDR Recovery &amp; Delivery Proof</h3>
-            <p style="margin:0 0 10px;">When a courier reports a missed delivery attempt, SecureKaro notifies the buyer on WhatsApp (+91 70442 55626) with one-tap options to reschedule delivery, update an incomplete address, or flag when a rider never called. Buyer responses are synced back to the carrier partner to help prevent unnecessary Return to Origin (RTO) freight losses. Buyers can also check live parcel tracking, cancel before physical pickup, confirm receipt with an SMS OTP, and initiate eligible returns through the buyer portal.</p>
-            <h3 style="margin:12px 0 6px;font-size:14px;font-weight:700;color:#0f172a;">Closed Wallet &amp; Transparent Tariffs</h3>
-            <p style="margin:0;">Prepaid wallet credits loaded via Cashfree are used strictly for parcel bookings on securekaro.in (no cash-out or peer-to-peer transfers). Cash on Delivery (COD) order proceeds collected from buyers settle separately to verified seller bank accounts. Updated December 30, 2026.</p>
-          </section>
-
-          <footer style="text-align:center;font-size:12px;color:#64748b;padding:4px 8px;">
-            <p style="margin:0 0 6px;"><strong style="color:#334155;">Contact:</strong> +91 7044255626 · logistic@securekaro.in · Kolkata, West Bengal, India</p>
-            <p style="margin:0;">
-              <a href="/about" style="color:#1e56e3;text-decoration:none;font-weight:600;">About</a> · <a href="/pricing" style="color:#1e56e3;text-decoration:none;font-weight:600;">Pricing</a> · <a href="/contact" style="color:#1e56e3;text-decoration:none;font-weight:600;">Contact Us</a> · <a href="/terms" style="color:#475569;text-decoration:none;">Terms</a> · <a href="/privacy" style="color:#475569;text-decoration:none;">Privacy Policy</a> · <a href="/shipping" style="color:#475569;text-decoration:none;">Shipping Policy</a> · <a href="/refund" style="color:#475569;text-decoration:none;">Refund &amp; Cancellation</a>
-            </p>
-            <p style="margin:6px 0 0;font-size:11px;">
-              Guides: <a href="/courier-aggregator-india" style="color:#475569;text-decoration:none;">Courier Aggregator India</a> · <a href="/courier-partner-comparison" style="color:#475569;text-decoration:none;">Partner Comparison</a> · <a href="/courier-tracking-guide" style="color:#475569;text-decoration:none;">Tracking Guide</a> · <a href="/securekaro-vs-shiprocket" style="color:#475569;text-decoration:none;">SecureKaro vs Shiprocket</a> · <a href="/best-courier-aggregator-instagram-sellers" style="color:#475569;text-decoration:none;">Instagram &amp; WhatsApp Sellers</a> · <a href="/reduce-rto-cod-india" style="color:#475569;text-decoration:none;">Reduce COD RTO</a>
-            </p>
-          </footer>
+      <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(30,86,227,0.10),transparent 65%),#f7f9fc;padding:32px 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;line-height:1.5;box-sizing:border-box;">
+        <div style="max-width:680px;width:100%;text-align:center;">
+          <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;">
+            <img src="/logo.jpg" alt="SecureKaro Logistics" width="44" height="44" style="width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid #e2e8f0;background:#fff;" />
+            <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">SecureKaro</span>
+          </div>
+          <h1 style="margin:0 0 12px;font-size:clamp(26px,4vw,38px);line-height:1.15;font-weight:800;letter-spacing:-0.03em;color:#0f172a;">Courier Aggregator in India for Individuals and Online Sellers</h1>
+          <p style="margin:0 auto 24px;max-width:560px;font-size:15px;color:#475569;">Compare live courier rates across Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost. Book doorstep pickups, generate AWB labels, and track parcels across 19,000+ Indian pincodes with ₹0 monthly subscription.</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px;">
+            <a href="/register" style="display:inline-block;padding:11px 20px;border-radius:12px;background:#1e56e3;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;">Book a Parcel</a>
+            <a href="/rate-calculator" style="display:inline-block;padding:11px 20px;border-radius:12px;background:#ffffff;color:#1e56e3;border:1px solid #bfdbfe;text-decoration:none;font-size:14px;font-weight:700;">Rate Calculator</a>
+            <a href="/track" style="display:inline-block;padding:11px 20px;border-radius:12px;background:#ffffff;color:#334155;border:1px solid #e2e8f0;text-decoration:none;font-size:14px;font-weight:700;">Track Parcel</a>
+          </div>
+          <nav aria-label="Quick links" style="font-size:12px;color:#64748b;">
+            <a href="/pricing" style="color:#475569;text-decoration:none;">Pricing</a> · <a href="/about" style="color:#475569;text-decoration:none;">About</a> · <a href="/contact" style="color:#475569;text-decoration:none;">Contact</a> · <a href="/shipping" style="color:#475569;text-decoration:none;">Shipping Policy</a> · <a href="/refund" style="color:#475569;text-decoration:none;">Refund Policy</a>
+          </nav>
         </div>
       </main>
-      <style>@keyframes sk-spin{to{transform:rotate(360deg)}}@keyframes sk-load-bar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}</style>
     </div>
     <noscript>
       <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1e293b;line-height:1.6;">
@@ -316,7 +215,7 @@
           <strong>Registered Business:</strong> SecureKaro Logistics (Trade Licence: 0917P453826577951) · Kolkata, West Bengal, India.
         </p>
         <p>
-          <strong>Line of Business (B2C):</strong> SecureKaro is a B2C Logistics Aggregator &amp; Courier Shipping Platform enabling sellers to compare courier rates (Delhivery, Shadowfax, DTDC, Xpressbees), book parcel shipments, generate AWB labels, and track deliveries across 19,000+ Indian pincodes. Courier shipping starts at ₹31.00 INR / 500g (Surface) and ₹69.00 INR / 500g (Air Express); platform registration is ₹0 INR.
+          <strong>Line of Business (B2C):</strong> SecureKaro is a B2C Logistics Aggregator &amp; Courier Shipping Platform enabling sellers to compare live courier rates (Delhivery, Shadowfax, DTDC, Xpressbees), book parcel shipments, generate AWB labels, and track deliveries across 19,000+ Indian pincodes. Local (Zone A) surface shipping starts at ₹31.00 INR for the first 500 gm; other zones and modes are priced live per carrier tariff. Platform registration is ₹0 INR.
         </p>
         <p>
           <strong>Closed Shipping Wallet:</strong> Prepaid wallet credits loaded via Cashfree are used exclusively to pay for courier bookings on securekaro.in (no cash-out, no wallet-to-bank withdrawal, and no P2P transfer). COD proceeds settle separately to verified seller bank accounts.
