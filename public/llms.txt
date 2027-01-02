@@ -21,6 +21,7 @@
 - [How to Reduce RTO on COD Orders in India](https://securekaro.in/reduce-rto-cod-india): Practical checklist using WhatsApp NDR automation and delivery verification.
 
 ## Free Competitive Features Included (₹0 Extra Cost)
+- **Shopify & WooCommerce Store Order Sync:** Connect Shopify (OAuth / Custom App token, expiring offline tokens with auto-refresh) or WooCommerce (REST API Basic Auth) to automatically pull open orders, order dates, addresses, item weights, and COD/Prepaid mode — with 1-click booking prefill and automatic AWB tracking push back on dispatch.
 - **Ship First, Pay After Delivery (COD Settlement Deduction):** On eligible COD orders, shipping and COD handling charges can be deducted directly from the collected COD settlement instead of paying upfront freight from the wallet.
 - **Branded Thank You Labels & Smart QR Stickers:** Free Thank You sticker and full-box label customizer with unlimited colors, mascot stickers or custom logo uploads, and configurable QR destinations (delivery verification/returns, review links, or social media pages).
 - **COD Address & RTO Risk Predictor:** Pre-dispatch checks using India Post PIN code validation, suspicious phone detection, cross-seller buyer history, and 48-hour COD velocity to flag risky COD orders.
