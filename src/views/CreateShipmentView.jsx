@@ -150,6 +150,40 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [cityRoute, setCityRoute] = useState('');
+  const [prefillStoreOrder, setPrefillStoreOrder] = useState(null);
+
+  // Consume one-shot store order prefill from Store Channels "Ship Now" button
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('securekaro_prefill_order');
+      if (!raw) return;
+      const ord = JSON.parse(raw);
+      if (!ord || typeof ord !== 'object') return;
+      if (ord.receiverName) setReceiverName(String(ord.receiverName));
+      if (ord.receiverPhone) setReceiverPhone(sanitizePhone(String(ord.receiverPhone)));
+      if (ord.receiverAddress) setReceiverAddress(String(ord.receiverAddress));
+      if (ord.receiverPincode) setReceiverPincode(sanitizePincode(String(ord.receiverPincode)));
+      if (ord.city) setCityRoute(String(ord.city));
+      if (ord.description) setDescription(String(ord.description));
+      if (ord.amount !== undefined && ord.amount !== null && Number(ord.amount) > 0) {
+        setAmount(String(ord.amount));
+      }
+      if (ord.parcelWeight && Number(ord.parcelWeight) > 0) {
+        setParcelWeight(String(ord.parcelWeight));
+      }
+      if (ord.paymentMode === 'cod' || ord.paymentMode === 'prepaid') {
+        setPaymentMode(ord.paymentMode);
+      }
+      if (ord.externalOrderId && ord.externalPlatform) {
+        setPrefillStoreOrder({
+          externalOrderId: String(ord.externalOrderId),
+          externalPlatform: String(ord.externalPlatform),
+          sellerOrderRef: String(ord.sellerOrderRef || '')
+        });
+      }
+      sessionStorage.removeItem('securekaro_prefill_order');
+    } catch (_) {}
+  }, []);
   const [carrierSlug, setCarrierSlug] = useState('manual'); // 'manual' = user compares and selects from live rates by default
   const [showCarrierModal, setShowCarrierModal] = useState(false);
   const [showAutoCheapestModal, setShowAutoCheapestModal] = useState(false);
@@ -780,7 +814,12 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         codCharge: shipmentType === 'reverse' ? 0 : codQuote.codCharge,
         totalCharge: selectedQuote?.exactRate || targetDeliveryCharge,
         shipmentType,
-        isReverse: shipmentType === 'reverse'
+        isReverse: shipmentType === 'reverse',
+        ...(prefillStoreOrder ? {
+          externalOrderId: prefillStoreOrder.externalOrderId,
+          externalPlatform: prefillStoreOrder.externalPlatform,
+          sellerOrderRef: prefillStoreOrder.sellerOrderRef
+        } : {})
       };
 
       if (overrideParams?.paidUpfront || overrideParams?.txnId) {

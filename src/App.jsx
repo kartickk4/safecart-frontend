@@ -440,7 +440,7 @@ export default function App() {
     if (!user || isSupplier) return;
     if (currentTab === 'return-orders') {
       setCurrentTab('return-tracking');
-    } else if (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer' || currentTab === 'offers') {
+    } else if (currentTab === 'dashboard' || currentTab === 'create-shipment' || currentTab === 'ai-agent' || currentTab === 'wallet' || currentTab === 'refer' || currentTab === 'offers' || currentTab === 'channels') {
       setCurrentTab('shipments-list');
     }
   }, [user, currentTab, isSupplier]);

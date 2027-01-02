@@ -3,7 +3,7 @@ import {
   X, LayoutDashboard, Package, PlusCircle, Sparkles, RotateCcw, 
   Navigation, Wallet, Gift, Tag, Bell, Settings, HelpCircle, FileText, 
   ShieldCheck, LogOut, ArrowLeftRight, Calculator, Truck, ShoppingBag, 
-  ChevronRight, CheckCircle2
+  ChevronRight, CheckCircle2, Store
 } from 'lucide-react';
 import { useModalBackButton } from '../hooks/useModalBackButton';
 
@@ -78,7 +78,8 @@ export default function MobileNavDrawer({
         ...(isSupplier ? [
           { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
           { id: 'create-shipment', label: 'Create Shipment', icon: PlusCircle, badge: 'New' },
-          { id: 'ai-agent', label: 'AI Shipping Agent', icon: Sparkles, color: 'text-purple-600', badge: 'AI' }
+          { id: 'ai-agent', label: 'AI Shipping Agent', icon: Sparkles, color: 'text-purple-600', badge: 'AI' },
+          { id: 'channels', label: 'Store Channels', icon: Store, color: 'text-emerald-600' }
         ] : []),
         { id: 'shipments-list', label: isSupplier ? 'All Shipments' : 'My Orders & Packages', icon: Package },
         { id: 'track', label: 'Live Tracking Journey', icon: Navigation },
