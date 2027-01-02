@@ -740,54 +740,6 @@ export default function DashboardView({
         );
       })()}
 
-      {/* REAL VERIFIED SAVINGS & NDR RECOVERY (Strictly from recorded Shipment fields — zero estimates) */}
-      {activeRole === 'Supplier' && analytics.totalOrders > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/85 p-4 sm:p-5 shadow-card-designer">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-black text-slate-900 tracking-tight">Verified Savings &amp; NDR Recovery</h3>
-                <p className="text-[11px] text-slate-500">
-                  Calculated strictly from your actual booked orders &amp; recorded courier quotes — no estimates.
-                </p>
-              </div>
-            </div>
-            <div className="text-left sm:text-right shrink-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Recorded Savings</span>
-              <span className="text-xl font-black font-mono tabular-nums text-emerald-700">
-                ₹{analytics.realSavings.totalVerifiedSaved.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">NDRs Recovered</span>
-              <p className="text-lg font-black font-mono tabular-nums text-slate-900 mt-0.5">
-                {analytics.realSavings.ndrRecoveredCount}
-                <span className="text-xs font-semibold text-slate-400 ml-1">/ {analytics.realSavings.ndrTotalCount} NDRs</span>
-              </p>
-              <p className="text-[11px] text-emerald-700 font-semibold mt-0.5 tabular-nums">
-                ₹{analytics.realSavings.ndrFreightSaved.toLocaleString('en-IN', { maximumFractionDigits: 2 })} return freight avoided
-              </p>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Courier Compare Saved</span>
-              <p className="text-lg font-black font-mono tabular-nums text-slate-900 mt-0.5">
-                ₹{analytics.realSavings.rateCompareSaved.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                vs highest live quote on the same order
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* PENDING RETURN / REFUND / REPLACEMENT ACTION BANNER & POPUP */}
       {pendingActionOrders.length > 0 && (
         <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200/90 flex items-center justify-between gap-3 shadow-2xs">
