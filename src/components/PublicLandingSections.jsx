@@ -207,10 +207,10 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
               <span>Transparent Shipping Tariffs</span>
             </span>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-              Starting at <span className="text-[#1E56E3]">₹31 / 500 gm</span>
+              Starting at <span className="text-[#1E56E3]">₹32 / 500 gm</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Zero monthly subscription. Pay only when you book a shipment across 19,000+ pincodes in India.
+              Local (Zone A, first 500 gm) starting rate. Zero monthly subscription — pay only when you book across 19,000+ pincodes in India.
             </p>
           </div>
         </div>
@@ -232,8 +232,8 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <p className="text-xs text-slate-500 mt-1">Best for everyday B2C parcels &amp; heavier boxes</p>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">₹31</span>
-                <span className="text-sm font-semibold text-slate-500">/ 500 gm</span>
+                <span className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">₹32</span>
+                <span className="text-sm font-semibold text-slate-500">local / 500 gm</span>
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>19,000+ Indian pincodes covered</span></li>
@@ -262,8 +262,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <p className="text-xs text-slate-500 mt-1">Priority inter-city delivery for urgent orders</p>
               </div>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-4xl font-black tracking-tight text-slate-900 tabular-nums">₹69</span>
-                <span className="text-sm font-semibold text-slate-500">/ 500 gm</span>
+                <span className="text-3xl font-black tracking-tight text-slate-900">Live quote</span>
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" /><span>Faster metro-to-metro transit (1–3 days)</span></li>
@@ -330,33 +329,33 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 <tr>
-                  <td className="px-6 py-3.5 font-bold text-slate-900">Surface Shipping (Forward)</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-[#1E56E3] tabular-nums">From ₹31.00 / 500 gm</td>
-                  <td className="px-6 py-3.5 text-slate-500">Prepaid or COD · live carrier rate at checkout</td>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Local Shipping (Zone A, first 500 gm)</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-[#1E56E3] tabular-nums">From ₹32.00</td>
+                  <td className="px-6 py-3.5 text-slate-500">Local Zone A only · live carrier rate at checkout</td>
                 </tr>
                 <tr>
-                  <td className="px-6 py-3.5 font-bold text-slate-900">Air Express Shipping (Forward)</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">From ₹69.00 / 500 gm</td>
-                  <td className="px-6 py-3.5 text-slate-500">Priority metro lanes · live carrier rate at checkout</td>
+                  <td className="px-6 py-3.5 font-bold text-slate-900">Air Express &amp; Outstation Lanes</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900">Live carrier quote</td>
+                  <td className="px-6 py-3.5 text-slate-500">Varies by zone (A–E), weight slab &amp; carrier</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">RTO (Return to Origin)</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">Same as forward freight</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900">Per carrier tariff</td>
                   <td className="px-6 py-3.5 text-slate-500">Charged per carrier tariff if delivery fails / refused</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Reverse Pickup / Return Shipping</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">From ₹42.00 / 500 gm</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900">Live carrier quote</td>
                   <td className="px-6 py-3.5 text-slate-500">Doorstep QC return to seller warehouse</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">COD Handling Fee</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900 tabular-nums">₹30.00 or 2%</td>
-                  <td className="px-6 py-3.5 text-slate-500">Whichever is higher on COD orders</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-slate-900">Varies by carrier</td>
+                  <td className="px-6 py-3.5 text-slate-500">₹0 on Shadowfax 360 · live fee shown before booking</td>
                 </tr>
                 <tr>
                   <td className="px-6 py-3.5 font-bold text-slate-900">Closed Shipping Wallet Top-Up</td>
-                  <td className="px-6 py-3.5 font-mono font-extrabold text-emerald-700 tabular-nums">₹200.00 – ₹50,000.00</td>
+                  <td className="px-6 py-3.5 font-mono font-extrabold text-emerald-700 tabular-nums">₹200 – ₹1,00,000</td>
                   <td className="px-6 py-3.5 text-slate-500">UPI / Cards / NetBanking via Cashfree</td>
                 </tr>
                 <tr>
@@ -818,7 +817,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 </li>
               </ul>
               <p className="text-[11px] text-slate-400 pt-1">
-                Shipping Tariff: <strong className="text-white">From ₹31.00 / 500 gm</strong> (Surface) · ₹69.00 / 500 gm (Air) · Account: ₹0
+                Shipping Tariff: <strong className="text-white">From ₹32.00 (local Zone A, 500 gm)</strong> · Outstation: live carrier quote · Account: ₹0
               </p>
             </div>
 

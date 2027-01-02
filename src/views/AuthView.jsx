@@ -1150,7 +1150,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>₹4 Off Every Rate</span>
+              <span>₹5 Off Every Rate</span>
             </span>
           </div>
           {/* Animated Live Route Preview Strip (gives hero immediate kinetic identity) */}
@@ -1184,8 +1184,8 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </svg>
             <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
               <div className="rounded-xl bg-slate-50 border border-slate-200/70 px-2.5 py-1.5">
-                <span className="text-slate-400 font-semibold block">Surface</span>
-                <span className="font-black text-slate-900 tabular-nums">From ₹31</span>
+                <span className="text-slate-400 font-semibold block">Local (500g)</span>
+                <span className="font-black text-slate-900 tabular-nums">From ₹32</span>
               </div>
               <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/70 px-2.5 py-1.5">
                 <span className="text-emerald-700 font-semibold block">WhatsApp NDR</span>
@@ -1215,7 +1215,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
                     {isSignUp ? 'Create Seller Account' : 'Seller Login'}
                   </span>
                   <span className="block text-[10.5px] text-blue-200 font-medium truncate">
-                    From ₹31 / 500 gm · ₹0 monthly fee
+                    Local from ₹32 / 500 gm · ₹0 monthly fee
                   </span>
                 </div>
               </div>
@@ -1232,7 +1232,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[10.5px] font-extrabold text-[#1E56E3]">
                 <Truck className="w-3 h-3" />
-                <span>From ₹31 / 500 gm</span>
+                <span>Local from ₹32 / 500 gm</span>
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />

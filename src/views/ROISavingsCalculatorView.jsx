@@ -106,7 +106,7 @@ const REAL_BENEFITS = [
     iconBg: 'bg-indigo-100',
     iconColor: 'text-indigo-700',
     summary: 'Compares live rates across Delhivery Direct, Shadowfax Direct, Shiprocket, and NimbusPost so you can choose the best rate and serviceability per pincode before booking.',
-    impact: 'Domestic Surface starts from ₹31 / 500 gm'
+    impact: 'Local Zone A starts from ₹32 / 500 gm'
   },
   {
     id: 'zero-fraud',
@@ -184,7 +184,7 @@ const COMPARISON_ROWS = [
   {
     feature: 'Courier Rates',
     without: 'Stuck with one courier rate per lane',
-    withKaro: 'Live comparison across 4 carrier integrations (from ₹31 / 500 gm)'
+    withKaro: 'Live comparison across 4 carrier integrations (local from ₹32 / 500 gm)'
   },
   {
     feature: 'Return Window & Claims',
