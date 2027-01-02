@@ -132,7 +132,7 @@ export default function OffersView({ user, onNavigate, onUpdateUser }) {
 
       {/* Quick Summary Strip */}
       {summary && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4">
             <span className="text-[11px] font-semibold text-slate-500">Available Offers</span>
             <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1 tabular-nums">{summary.activeOffersCount}</p>
@@ -144,13 +144,7 @@ export default function OffersView({ user, onNavigate, onUpdateUser }) {
               <span className="text-xs font-bold text-slate-400 ml-1">/ {summary.milestoneTarget}</span>
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4">
-            <span className="text-[11px] font-semibold text-slate-500">Cashback Earned</span>
-            <p className="text-xl sm:text-2xl font-black text-emerald-600 mt-1 tabular-nums">
-              ₹{Number(summary.totalCashbackEarned || 0).toFixed(2)}
-            </p>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 col-span-2 lg:col-span-1">
             <span className="text-[11px] font-semibold text-slate-500">Wallet Balance</span>
             <p className="text-xl sm:text-2xl font-black text-[#1E56E3] mt-1 tabular-nums">
               ₹{Number(summary.walletBalance || 0).toFixed(2)}

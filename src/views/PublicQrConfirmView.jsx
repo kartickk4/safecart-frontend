@@ -1187,29 +1187,6 @@ export default function PublicQrConfirmView({ qrToken }) {
                 {/* Sub-form: When Confirm is selected */}
                 {actionChoice === 'confirm' && (
                   <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-3">
-                    {/* Instant Cashback Incentive Banner */}
-                    {parcelInfo?.cashbackEligible && (
-                      <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-400/10 to-emerald-500/10 border border-amber-200/90 flex items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-                            <Sparkles className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="text-left">
-                            <div className="text-xs font-bold text-amber-950 flex items-center gap-2">
-                              <span>Instant Delivery Reward</span>
-                              <span className="text-[10px] bg-amber-100 text-amber-800 border border-amber-300/80 px-2 py-0.5 rounded-full font-black">
-                                Up to ₹10 Cashback
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-amber-800/90 mt-0.5">
-                              Verify your parcel to unlock an assured scratch card directly into your wallet.
-                            </p>
-                          </div>
-                        </div>
-                        <Gift className="w-5 h-5 text-amber-600 shrink-0" />
-                      </div>
-                    )}
-
                     {parcelInfo?.returnAllowed !== false ? (
                       <>
                         <label className="block text-xs font-bold text-emerald-950">
@@ -1680,7 +1657,7 @@ export default function PublicQrConfirmView({ qrToken }) {
                   />
                   <span>
                     <strong className="text-slate-800">Optional:</strong> Create a free SecureKaro Buyer account on{' '}
-                    <span className="font-semibold text-slate-700">buyer.securekaro.in</span> to track orders, refunds, and cashback. I agree to the{' '}
+                    <span className="font-semibold text-slate-700">buyer.securekaro.in</span> to track orders and manage returns/refunds. I agree to the{' '}
                     <a href="https://securekaro.in/privacy" target="_blank" rel="noopener noreferrer" className="text-[#1E56E3] underline font-semibold">Privacy Policy</a>{' '}
                     and{' '}
                     <a href="https://securekaro.in/terms" target="_blank" rel="noopener noreferrer" className="text-[#1E56E3] underline font-semibold">Terms</a>.

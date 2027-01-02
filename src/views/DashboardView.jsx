@@ -304,13 +304,6 @@ export default function DashboardView({
       ndrRecoveredOrders.reduce((sum, s) => sum + getRecordedFreight(s), 0).toFixed(2)
     );
 
-    const cashbackFromOrders = parseFloat(
-      activeNonCancelled.reduce((sum, s) => {
-        const cb = Number(s.supplierCashbackPaid) || Number(s.supplierCashbackAmount) || 0;
-        return sum + (Number.isFinite(cb) && cb > 0 ? cb : 0);
-      }, 0).toFixed(2)
-    );
-
     // Rate-comparison savings: strictly (highest real quoted carrier - selected carrier rate) from saved pickupRateComparison
     const rateCompareSaved = parseFloat(
       activeNonCancelled.reduce((sum, s) => {
@@ -331,9 +324,8 @@ export default function DashboardView({
       ndrRecoveredCount: ndrRecoveredOrders.length,
       ndrActiveCount,
       ndrFreightSaved,
-      cashbackFromOrders,
       rateCompareSaved,
-      totalVerifiedSaved: parseFloat((ndrFreightSaved + cashbackFromOrders + rateCompareSaved).toFixed(2))
+      totalVerifiedSaved: parseFloat((ndrFreightSaved + rateCompareSaved).toFixed(2))
     };
 
     return {
@@ -790,16 +782,6 @@ export default function DashboardView({
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 vs highest live quote on the same order
-              </p>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Cashback Credited</span>
-              <p className="text-lg font-black font-mono tabular-nums text-slate-900 mt-0.5">
-                ₹{analytics.realSavings.cashbackFromOrders.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Sum of cashback paid on active orders
               </p>
             </div>
           </div>

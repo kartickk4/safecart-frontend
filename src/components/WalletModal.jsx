@@ -599,10 +599,10 @@ export default function WalletModal({ user, onUpdateUser }) {
                   </p>
                 </div>
 
-                {/* Cashback & Security Reserve Summary */}
-                <div className={`bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 ${isSupplier && securityReserve > 0 ? 'sm:grid-cols-2' : ''} gap-4`}>
-                  {isSupplier && securityReserve > 0 && (
-                    <div className="space-y-1 sm:border-r sm:border-white/15 sm:pr-4">
+                {/* Security Reserve Summary */}
+                {isSupplier && securityReserve > 0 && (
+                  <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5 uppercase tracking-wide">
                           <ShieldCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
@@ -616,20 +616,8 @@ export default function WalletModal({ user, onUpdateUser }) {
                         {activeShipmentsCount} active parcel{activeShipmentsCount === 1 ? '' : 's'} (₹100/shipment, max ₹1,000)
                       </p>
                     </div>
-                  )}
-
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wide">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                        <span>Cashback Earned</span>
-                      </span>
-                    </div>
-                    <div className="text-xl md:text-2xl font-black text-white font-mono tracking-tight">
-                        <AnimatedBalance value={isSupplier ? (Number(totalCashbackEarned) || Number(cashbackBalance) || 0) : (Number(cashbackBalance) || 0)} decimals={0} />
-                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Action Buttons */}

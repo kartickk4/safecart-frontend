@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, ArrowRight, Timer, Coins, Sparkles, Zap, Landmark, Umbrella, RotateCcw, PackageCheck, RefreshCw, Info, X, CheckCircle2, Truck, ChevronLeft, ChevronRight, MousePointerClick, Tag } from 'lucide-react';
 
 const OFFER_EXPIRES_AT = '2027-01-31T23:59:59+05:30';
-const TIMER_SLIDE_IDS = new Set(['welcome-offer-50', 'cashback-offer']);
+const TIMER_SLIDE_IDS = new Set(['welcome-offer-50']);
 
 function formatBannerCountdown(nowMs) {
   const endMs = new Date(OFFER_EXPIRES_AT).getTime();
@@ -103,36 +103,6 @@ const PROMO_SLIDES = [
     ctaLabel: 'Ship Now, Pay Later',
     imageSrc: '/promo-ship-first-art.jpg',
     imageAlt: 'SecureKaro Ship First Pay Later',
-  },
-  {
-    id: 'cashback-offer',
-    sticker: '💸',
-    stickerLabel: 'Instant Cashback',
-    primaryTag: {
-      icon: Coins,
-      label: '🪙 Instant Wallet Cashback',
-      className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      iconClassName: 'text-emerald-600',
-    },
-    secondaryTag: {
-      icon: Sparkles,
-      label: 'Up to ₹10 Per Booking',
-      className: 'bg-amber-50 text-amber-800 border-amber-200/80',
-      iconClassName: 'text-amber-500',
-    },
-    headline: (
-      <>
-        &ldquo;Book courier through{' '}
-        <span className="text-[#1E56E3]">SecureKaro</span> and get{' '}
-        <span className="text-emerald-600">cashback upto ₹10</span>&rdquo; 💸✨
-      </>
-    ),
-    description:
-      'Every eligible shipment booked through SecureKaro earns instant wallet cashback up to ₹10 — automatically credited with zero extra steps.',
-    ctaLabel: 'Book & Earn Cashback',
-    hasOffersButton: true,
-    imageSrc: '/promo-cashback-art.jpg',
-    imageAlt: 'SecureKaro Courier Booking Cashback up to 10 Rupees',
   },
   {
     id: 'cod-settlement',

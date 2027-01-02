@@ -3608,53 +3608,6 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                     : 'Courier pickup is scheduled and your official AWB tracking number has been generated.'}
                 </p>
 
-                {/* Seller Cashback Credited / Pending Settlement Card */}
-                {cashbackEarned > 0 ? (
-                  <div className="mx-auto max-w-sm mt-4 rounded-2xl bg-gradient-to-br from-emerald-50/95 via-white to-white border border-emerald-200/90 shadow-[0_12px_30px_-14px_rgba(16,185,129,0.34)] text-left sk-cashback-reward sk-cashback-sheen">
-                    <div className="p-3.5 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                          <Sparkles className="w-4.5 h-4.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-black text-emerald-700 tabular-nums font-mono">
-                              +<AnimatedNumber value={cashbackCounterVal} prefix="₹" duration={720} formatIndian={true} />
-                            </span>
-                            <span className="text-xs font-extrabold text-slate-900 truncate">
-                              Cashback Credited
-                            </span>
-                          </div>
-                          <p className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
-                            {cashbackDetails?.tierLabel || cashbackDetails?.tier
-                              ? `${cashbackDetails.tierLabel || cashbackDetails.tier} · Added to Wallet`
-                              : 'Added to your SecureKaro Wallet'}
-                          </p>
-                        </div>
-                      </div>
-                      {cashbackDetails?.orderNumberToday && (
-                        <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums">
-                          Order #{cashbackDetails.orderNumberToday}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ) : cashbackDetails?.pendingSettlement ? (
-                  <div className="flex items-center gap-3 mx-auto max-w-sm mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 via-white to-white border border-amber-200/90 text-left shadow-xs sk-cashback-reward sk-cashback-sheen">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <Wallet className="w-4.5 h-4.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-amber-950 tabular-nums">
-                        ₹{cashbackDetails.expectedAmount || 8} Cashback Pending Settlement
-                      </p>
-                      <p className="text-[11px] text-amber-800/85 leading-snug mt-0.5">
-                        {cashbackDetails.message || 'Credited once shipping charges settle on delivery.'}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-
                 {/* ₹50 First-Order Discount Applied Notice */}
                 {isFirstShipment && (
                   <div className="flex items-center justify-center gap-1.5 mt-2 sk-confirm-step sk-confirm-d3">
