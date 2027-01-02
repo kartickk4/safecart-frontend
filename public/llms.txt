@@ -20,6 +20,12 @@
 - [Best Courier Aggregator for Instagram & WhatsApp Sellers](https://securekaro.in/best-courier-aggregator-instagram-sellers): How Indian social sellers reduce RTO and ship across 19,000+ pincodes.
 - [How to Reduce RTO on COD Orders in India](https://securekaro.in/reduce-rto-cod-india): Practical checklist using WhatsApp NDR automation and delivery verification.
 
+## Free Competitive Features Included (₹0 Extra Cost)
+- **Ship First, Pay After Delivery (COD Settlement Deduction):** On eligible COD orders, shipping and COD handling charges can be deducted directly from the collected COD settlement instead of paying upfront freight from the wallet.
+- **Branded Thank You Labels & Smart QR Stickers:** Free Thank You sticker and full-box label customizer with unlimited colors, mascot stickers or custom logo uploads, and configurable QR destinations (delivery verification/returns, review links, or social media pages).
+- **COD Address & RTO Risk Predictor:** Pre-dispatch checks using India Post PIN code validation, suspicious phone detection, cross-seller buyer history, and 48-hour COD velocity to flag risky COD orders.
+- **Structured WhatsApp NDR Recovery:** Automated failed-delivery alerts with buyer reattempt, address update, and fake-attempt reporting synced to live courier APIs, plus seller Reattempt and Approve RTO controls.
+
 ## Pricing & Support
 - [Courier Pricing & Plans](https://securekaro.in/pricing): Local (Zone A) surface shipping from ₹31 for the first 500 gm, live zone-wise carrier quotes for all other lanes, and ₹0 monthly fee.
 - [Customer Support](https://securekaro.in/support): Help center and ticket support.
