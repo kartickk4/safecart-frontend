@@ -27,7 +27,7 @@
 - **Structured WhatsApp NDR Recovery:** Automated failed-delivery alerts with buyer reattempt, address update, and fake-attempt reporting synced to live courier APIs, plus seller Reattempt and Approve RTO controls.
 
 ## Pricing & Support
-- [Courier Pricing & Plans](https://securekaro.in/pricing): Local (Zone A) surface shipping from ₹31 for the first 500 gm, live zone-wise carrier quotes for all other lanes, and ₹0 monthly fee.
+- [Courier Pricing & Plans](https://securekaro.in/pricing): Local (Zone A) shipping from ₹32 for the first 500 gm, live zone-wise carrier quotes for all other lanes, and ₹0 monthly fee.
 - [Customer Support](https://securekaro.in/support): Help center and ticket support.
 - [Contact Us](https://securekaro.in/contact): Support email, phone, and grievance officer details.
 
