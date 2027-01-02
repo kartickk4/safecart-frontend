@@ -808,7 +808,7 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
         codSettlementSpeed: paymentMode === 'cod' && Number(amount) <= 2000 ? codSettlementSpeed : 'standard',
         returnAllowed: shipmentType === 'reverse' ? false : returnAllowed,
         photoReviewEnabled: shipmentType === 'reverse' ? false : Boolean(photoReviewEnabled),
-        rtoProtectionEnabled: shipmentType === 'reverse' ? false : Boolean(rtoProtectionEnabled),
+        rtoProtectionEnabled: false,
         deliveryCharge: targetDeliveryCharge,
         freightCharge: selectedQuote?.freightCharge !== undefined ? selectedQuote.freightCharge : (paymentMode === 'cod' ? Math.max(0, targetDeliveryCharge - (codQuote.codCharge || 0)) : targetDeliveryCharge),
         codCharge: shipmentType === 'reverse' ? 0 : codQuote.codCharge,
@@ -2191,63 +2191,6 @@ export default function CreateShipmentView({ onBack, onCreated, user, onOpenProf
                   />
                   <div className="w-11 h-6 bg-slate-300 border border-slate-300/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-amber-500 peer-checked:border-amber-500 shadow-inner"></div>
                 </label>
-              </div>
-
-              {/* Smart RTO & Undelivered Protection (Available for all shipments: COD & Prepaid) */}
-              <div className={`rounded-2xl border-2 overflow-hidden transition-all ${
-                rtoProtectionEnabled
-                  ? 'bg-emerald-50/90 border-emerald-400 shadow-xs'
-                  : 'bg-slate-50/80 border-slate-200'
-              }`}>
-                <div className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 ${
-                      rtoProtectionEnabled
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-200 text-slate-500'
-                    }`}>
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-xs font-bold text-slate-900">RTO &amp; Undelivered Protection</p>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${rtoProtectionEnabled ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200 text-slate-700'}`}>
-                          {rtoProtectionEnabled ? 'Protection Active' : 'Disabled'}
-                        </span>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                          ₹40 Seller Relief (Max 1x/week)
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                        Unlocked for KYC-verified sellers shipping 5+ parcels/week. SecureKaro credits ₹40 Closed-Wallet relief if a protected parcel returns undelivered (limit 1 claim per 7 days).
-                      </p>
-                    </div>
-                  </div>
-                  <label className="relative inline-flex items-center shrink-0 ml-4 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rtoProtectionEnabled}
-                      onChange={(e) => setRtoProtectionEnabled(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-slate-300 border border-slate-300/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-emerald-600 peer-checked:border-emerald-600 shadow-inner"></div>
-                  </label>
-                </div>
-
-                {/* Conditions panel — only shown when Protection is ON */}
-                {rtoProtectionEnabled && (
-                  <div className="border-t border-emerald-200 bg-white px-4 py-3.5 space-y-2.5">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-emerald-800">RTO Protection Benefits</p>
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2">
-                        <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">✓</span>
-                        <p className="text-[11px] text-slate-700 leading-relaxed">
-                          <strong>₹40 Weekly Seller Relief:</strong> For KYC-verified sellers with 5+ parcels/week, SecureKaro credits <strong className="text-emerald-700">+₹40</strong> to your Closed Wallet once per rolling 7-day week on RTO.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Packed Parcel Photo on Weight Scale with Label (Default: OFF) */}

@@ -131,17 +131,6 @@ const REAL_BENEFITS = [
     impact: 'Reduces late return disputes and unclear claims'
   },
   {
-    id: 'rto-relief',
-    title: 'Up to ₹40 RTO Relief',
-    badge: 'Up to ₹40 Relief',
-    badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    icon: Banknote,
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-700',
-    summary: 'On eligible protected parcels returned undelivered, SecureKaro credits up to ₹40 (capped at actual RTO freight charge) to your wallet to cushion return losses.',
-    impact: 'Helps soften unavoidable failed-delivery charges'
-  },
-  {
     id: 'buyer-trust',
     title: 'Build Buyer Confidence',
     badge: 'Verified Delivery',
