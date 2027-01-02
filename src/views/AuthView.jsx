@@ -1150,7 +1150,7 @@ export default function AuthView({ initialMode = 'login', onModeChange, onAuthSu
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>₹5 Off Every Rate</span>
+              <span>₹4 Off Every Rate</span>
             </span>
           </div>
           {/* Animated Live Route Preview Strip (gives hero immediate kinetic identity) */}

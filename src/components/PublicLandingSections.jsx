@@ -293,7 +293,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
                 <span className="text-sm font-semibold text-slate-500">/ month</span>
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>₹5 off every eligible live shipping rate</span></li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>₹4 off every eligible live shipping rate</span></li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>Smart NDR recovery via WhatsApp</span></li>
                 <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>RTO Risk Predictor before dispatch</span></li>
               </ul>
@@ -744,7 +744,7 @@ const PublicLandingSections = memo(function PublicLandingSections({ onScrollToAu
               <Clock className="w-4.5 h-4.5" />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-slate-900">₹5 Off Every Rate</p>
+              <p className="text-sm font-extrabold text-slate-900">₹4 Off Every Rate</p>
               <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Auto-applied discount plus up to ₹10 cashback per order.</p>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { 
-  Calculator, Truck, MapPin, Package, ArrowRight, Sparkles, 
-  CheckCircle2, AlertCircle, RefreshCw, ChevronDown, ChevronUp, 
+import {
+  Calculator, Truck, MapPin, Package, ArrowRight, Sparkles,
+  CheckCircle2, AlertCircle, RefreshCw, ChevronDown, ChevronUp,
   IndianRupee, ShieldCheck, Zap, Info, Clock, Star, RotateCcw, ArrowLeftRight, X
 } from 'lucide-react';
 import CarrierLogo from './CarrierLogo';
@@ -92,8 +92,8 @@ const getCleanCarrierName = (q) => {
   return q.carrierName || q.name || q.courierPartner || (isRev ? 'Reverse Courier' : 'Express Courier');
 };
 
-export default function RateCalculatorWidget({ 
-  onSelectCarrier, 
+export default function RateCalculatorWidget({
+  onSelectCarrier,
   onGetStarted,
   defaultPickup = '700049',
   defaultDelivery = '110001',
@@ -177,7 +177,7 @@ export default function RateCalculatorWidget({
 
       const resData = await getSafeCarrierRates(payload);
       const carrierQuotes = resData?.quotes || [];
-      
+
       // Sort quotes ascending by true total charge (exactRate / price)
       const sorted = [...carrierQuotes].sort((a, b) => {
         return getQuoteFinalRate(a) - getQuoteFinalRate(b);
@@ -216,7 +216,7 @@ export default function RateCalculatorWidget({
 
   const isReverseMode = freightType === 'reverse';
 
-  const lowestRate = quotes.length > 0 
+  const lowestRate = quotes.length > 0
     ? getQuoteFinalRate(quotes[0]).toFixed(2)
     : (isReverseMode ? '50.72' : '34.00');
 
@@ -238,11 +238,10 @@ export default function RateCalculatorWidget({
   return (
     <div className="sk-card-accent w-full bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.18)] overflow-hidden">
       {/* BRANDED CONSOLE HEADER */}
-      <div className={`relative overflow-hidden px-5 sm:px-7 py-5 text-white transition-colors duration-300 ${
-        isReverseMode
-          ? 'bg-gradient-to-br from-[#131836] via-[#1E2356] to-[#3730A3]'
-          : 'bg-gradient-to-br from-[#0B1733] via-[#10234E] to-[#17398A]'
-      }`}>
+      <div className={`relative overflow-hidden px-5 sm:px-7 py-5 text-white transition-colors duration-300 ${isReverseMode
+        ? 'bg-gradient-to-br from-[#131836] via-[#1E2356] to-[#3730A3]'
+        : 'bg-gradient-to-br from-[#0B1733] via-[#10234E] to-[#17398A]'
+        }`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-blue-400/15 blur-2xl"
@@ -282,22 +281,20 @@ export default function RateCalculatorWidget({
               <button
                 type="button"
                 onClick={() => setPaymentMode('prepaid')}
-                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${
-                  paymentMode === 'prepaid'
-                    ? 'text-[#1E56E3]'
-                    : 'text-white/80 hover:text-white'
-                }`}
+                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${paymentMode === 'prepaid'
+                  ? 'text-[#1E56E3]'
+                  : 'text-white/80 hover:text-white'
+                  }`}
               >
                 Prepaid
               </button>
               <button
                 type="button"
                 onClick={() => setPaymentMode('cod')}
-                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${
-                  paymentMode === 'cod'
-                    ? 'text-amber-600'
-                    : 'text-white/80 hover:text-white'
-                }`}
+                className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors duration-200 cursor-pointer ${paymentMode === 'cod'
+                  ? 'text-amber-600'
+                  : 'text-white/80 hover:text-white'
+                  }`}
               >
                 COD
               </button>
@@ -311,9 +308,8 @@ export default function RateCalculatorWidget({
         <div className="relative grid grid-cols-2 p-1 bg-[#F1F5FB] rounded-2xl border border-slate-200/75">
           <span
             aria-hidden="true"
-            className={`sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm border ${
-              isReverseMode ? 'border-indigo-100' : 'border-blue-100'
-            }`}
+            className={`sk-seg-thumb absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-sm border ${isReverseMode ? 'border-indigo-100' : 'border-blue-100'
+              }`}
             style={{ transform: isReverseMode ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)' }}
           />
           <button
@@ -322,11 +318,10 @@ export default function RateCalculatorWidget({
               setFreightType('forward');
               handleCalculateRates(null, 'forward');
             }}
-            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-              !isReverseMode
-                ? 'text-[#1E56E3]'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
+            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${!isReverseMode
+              ? 'text-[#1E56E3]'
+              : 'text-slate-500 hover:text-slate-900'
+              }`}
           >
             <Truck className="w-4 h-4" />
             <span>Forward Freight</span>
@@ -337,11 +332,10 @@ export default function RateCalculatorWidget({
               setFreightType('reverse');
               handleCalculateRates(null, 'reverse');
             }}
-            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-              isReverseMode
-                ? 'text-indigo-700'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
+            className={`relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${isReverseMode
+              ? 'text-indigo-700'
+              : 'text-slate-500 hover:text-slate-900'
+              }`}
           >
             <RotateCcw className="w-4 h-4" />
             <span>Reverse Freight</span>
@@ -360,9 +354,8 @@ export default function RateCalculatorWidget({
                   {isReverseMode ? 'Return Pickup' : 'Pickup PIN'}
                 </label>
                 <div className="relative">
-                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    fromValid ? 'text-emerald-600' : 'text-slate-400'
-                  }`} />
+                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${fromValid ? 'text-emerald-600' : 'text-slate-400'
+                    }`} />
                   <input
                     type="text"
                     inputMode="numeric"
@@ -378,20 +371,18 @@ export default function RateCalculatorWidget({
                       }
                     }}
                     placeholder={isReverseMode ? '110001' : '400001'}
-                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
-                      fromLoc.status === 'not_found'
-                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
-                        : fromValid
+                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${fromLoc.status === 'not_found'
+                      ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                      : fromValid
                         ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
                         : fromPincode && fromPincode.length === 6 && !fromValid
-                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
-                        : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
-                    }`}
+                          ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                          : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                      }`}
                   />
                   {fromPincode && (
-                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                      fromValid && fromLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
-                    }`}>
+                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${fromValid && fromLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                      }`}>
                       {fromValid && fromLoc.status !== 'not_found' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       ) : fromLoc.status === 'not_found' ? (
@@ -451,9 +442,8 @@ export default function RateCalculatorWidget({
                   {isReverseMode ? 'Return Warehouse' : 'Delivery PIN'}
                 </label>
                 <div className="relative">
-                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    toValid ? 'text-emerald-600' : 'text-slate-400'
-                  }`} />
+                  <MapPin className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${toValid ? 'text-emerald-600' : 'text-slate-400'
+                    }`} />
                   <input
                     type="text"
                     inputMode="numeric"
@@ -469,20 +459,18 @@ export default function RateCalculatorWidget({
                       }
                     }}
                     placeholder={isReverseMode ? '400001' : '110001'}
-                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${
-                      toLoc.status === 'not_found'
-                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
-                        : toValid
+                    className={`w-full pl-10 pr-14 py-3 bg-white border rounded-xl text-sm font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-[border-color,box-shadow] duration-200 ${toLoc.status === 'not_found'
+                      ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                      : toValid
                         ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/12'
                         : toPincode && toPincode.length === 6 && !toValid
-                        ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
-                        : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
-                    }`}
+                          ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/12 bg-rose-50/30'
+                          : 'border-slate-200 focus:border-[#1E56E3] focus:ring-blue-500/12'
+                      }`}
                   />
                   {toPincode && (
-                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                      toValid && toLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
-                    }`}>
+                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${toValid && toLoc.status !== 'not_found' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400'
+                      }`}>
                       {toValid && toLoc.status !== 'not_found' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       ) : toLoc.status === 'not_found' ? (
@@ -529,11 +517,10 @@ export default function RateCalculatorWidget({
                         handleCalculateRates(null, freightType, fromPincode, dest.pincode);
                       }
                     }}
-                    className={`press-spring shrink-0 px-2.5 py-1 rounded-full font-semibold transition-colors duration-150 border cursor-pointer ${
-                      active
-                        ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-xs'
-                        : 'bg-white text-slate-600 border-slate-200/90 hover:border-blue-300 hover:text-[#1E56E3]'
-                    }`}
+                    className={`press-spring shrink-0 px-2.5 py-1 rounded-full font-semibold transition-colors duration-150 border cursor-pointer ${active
+                      ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-xs'
+                      : 'bg-white text-slate-600 border-slate-200/90 hover:border-blue-300 hover:text-[#1E56E3]'
+                      }`}
                   >
                     {dest.name}
                   </button>
@@ -571,11 +558,10 @@ export default function RateCalculatorWidget({
                       setWeightKg(w);
                       setIsCustomWeight(false);
                     }}
-                    className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer tabular-nums ${
-                      active
-                        ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
-                        : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
-                    }`}
+                    className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer tabular-nums ${active
+                      ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
+                      : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
+                      }`}
                   >
                     {w} kg
                   </button>
@@ -585,11 +571,10 @@ export default function RateCalculatorWidget({
               <button
                 type="button"
                 onClick={() => setIsCustomWeight(true)}
-                className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer ${
-                  isCustomWeight
-                    ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
-                    : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
-                }`}
+                className={`press-spring px-3.5 py-2 rounded-xl text-xs font-bold transition-[background-color,color,border-color,box-shadow] duration-150 border cursor-pointer ${isCustomWeight
+                  ? 'bg-[#1E56E3] text-white border-[#1E56E3] shadow-md shadow-blue-600/20'
+                  : 'bg-[#F4F7FC] text-slate-700 border-slate-200/80 hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E56E3]'
+                  }`}
               >
                 Custom
               </button>
@@ -679,9 +664,8 @@ export default function RateCalculatorWidget({
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
                       <div
-                        className={`h-full origin-left rounded-full transition-transform duration-300 ${
-                          isVolumetricHigher ? 'bg-amber-500' : 'bg-emerald-500'
-                        }`}
+                        className={`h-full origin-left rounded-full transition-transform duration-300 ${isVolumetricHigher ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
                         style={{
                           transform: `scaleX(${Math.min(1, volumetricWeight / maxBarWeight)})`,
                           transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
@@ -724,11 +708,10 @@ export default function RateCalculatorWidget({
             loading={loading}
             loadingText="Calculating Live Rates..."
             icon={<Calculator className="w-4 h-4" />}
-            className={`sk-cta-sheen btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold shadow-lg transition-colors duration-200 ${
-              isReverseMode
-                ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-indigo-600/25'
-                : 'bg-gradient-to-r from-[#1E56E3] to-[#1240B8] hover:from-[#1848C4] hover:to-[#0F359A] shadow-blue-600/25'
-            }`}
+            className={`sk-cta-sheen btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold shadow-lg transition-colors duration-200 ${isReverseMode
+              ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-indigo-600/25'
+              : 'bg-gradient-to-r from-[#1E56E3] to-[#1240B8] hover:from-[#1848C4] hover:to-[#0F359A] shadow-blue-600/25'
+              }`}
           >
             {isReverseMode ? 'Check Reverse Pickup Rates' : 'Check Available Courier Rates'}
           </ButtonLoader>
@@ -751,220 +734,219 @@ export default function RateCalculatorWidget({
           )}
         </form>
 
-      {/* LOADING SKELETON DISPLAY */}
-      {loading && (
-        <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-extrabold text-slate-700 uppercase tracking-wide flex items-center gap-2">
-              <SpinnerArc size="sm" color="text-[#1E56E3]" />
-              <TextShimmer variant="blue">Fetching Real-Time Courier Rates...</TextShimmer>
-            </span>
-            <span className="text-slate-400 font-semibold text-[11px]">Delhivery · Shadowfax · Xpressbees</span>
-          </div>
-          <SkeletonLoader type="carrier" count={3} />
-        </div>
-      )}
-
-      {/* RESULTS DISPLAY */}
-      {!loading && quotes.length > 0 && (
-        <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-[#1E56E3]" />
-              {quotes.length} {isReverseMode ? 'Reverse Couriers Available' : 'Couriers Available'}
-            </span>
-            <span className="text-slate-500 font-semibold text-[11px]">
-              Sorted by lowest rate
-            </span>
-          </div>
-
-          {/* SAVINGS CALLOUT BANNER */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/20 flex items-center justify-between gap-3 text-emerald-950 mask-rise">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-extrabold">
-                  {isReverseMode
-                    ? `Reverse Pickup Starting at ₹${lowestRate}!`
-                    : `Save ~₹${potentialSavings} Per Parcel vs Courier Counter!`}
-                </p>
-                <p className="text-[11px] text-emerald-700 leading-tight">
-                  {isReverseMode
-                    ? 'Fast & reliable reverse parcel pickup from customer doorstep to your hub'
-                    : `Retail counters charge ₹${standardCounterRate}+. SecureKaro rates start at only ₹${lowestRate}.`}
-                </p>
-              </div>
+        {/* LOADING SKELETON DISPLAY */}
+        {loading && (
+          <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5 animate-in fade-in duration-200">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-extrabold text-slate-700 uppercase tracking-wide flex items-center gap-2">
+                <SpinnerArc size="sm" color="text-[#1E56E3]" />
+                <TextShimmer variant="blue">Fetching Real-Time Courier Rates...</TextShimmer>
+              </span>
+              <span className="text-slate-400 font-semibold text-[11px]">Delhivery · Shadowfax · Xpressbees</span>
             </div>
-            <span className="shrink-0 text-xs font-black text-emerald-600 bg-emerald-100/70 px-2 py-1 rounded-lg">
-              {isReverseMode ? 'Reverse Pickup' : '~45% OFF'}
-            </span>
+            <SkeletonLoader type="carrier" count={3} />
           </div>
+        )}
 
-          {/* QUOTES LIST */}
-          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-            {quotes.map((q, idx) => {
-              const isCheapest = idx === 0;
-              const totalRate = getQuoteFinalRate(q);
-              const formattedRate = totalRate.toFixed(2);
-              const displayName = getCleanCarrierName(q);
-              const isSelected = selectedQuote?.slug === q.slug;
-              const isCodMode = !isReverseMode && paymentMode === 'cod';
-              const codFee = Number(q.codCharge || 0);
-              const freightPart = isCodMode ? Math.max(0, totalRate - codFee) : totalRate;
+        {/* RESULTS DISPLAY */}
+        {!loading && quotes.length > 0 && (
+          <div className="mt-6 pt-5 border-t border-slate-100 space-y-3.5 animate-in fade-in duration-300">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                <Truck className="w-4 h-4 text-[#1E56E3]" />
+                {quotes.length} {isReverseMode ? 'Reverse Couriers Available' : 'Couriers Available'}
+              </span>
+              <span className="text-slate-500 font-semibold text-[11px]">
+                Sorted by lowest rate
+              </span>
+            </div>
 
-              const delayIndex = (idx % 4) + 1;
+            {/* SAVINGS CALLOUT BANNER */}
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/20 flex items-center justify-between gap-3 text-emerald-950 mask-rise">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold">
+                    {isReverseMode
+                      ? `Reverse Pickup Starting at ₹${lowestRate}!`
+                      : `Save ~₹${potentialSavings} Per Parcel vs Courier Counter!`}
+                  </p>
+                  <p className="text-[11px] text-emerald-700 leading-tight">
+                    {isReverseMode
+                      ? 'Fast & reliable reverse parcel pickup from customer doorstep to your hub'
+                      : `Retail counters charge ₹${standardCounterRate}+. SecureKaro rates start at only ₹${lowestRate}.`}
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 text-xs font-black text-emerald-600 bg-emerald-100/70 px-2 py-1 rounded-lg">
+                {isReverseMode ? 'Reverse Pickup' : '~45% OFF'}
+              </span>
+            </div>
 
-              return (
-                <div
-                  key={q.slug || idx}
-                  onClick={() => setSelectedQuote(q)}
-                  className={`p-3.5 rounded-2xl border transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_104px_145px] items-center gap-3 cursor-pointer mask-rise mask-rise-delay-${delayIndex} ${
-                    isSelected
+            {/* QUOTES LIST */}
+            <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              {quotes.map((q, idx) => {
+                const isCheapest = idx === 0;
+                const totalRate = getQuoteFinalRate(q);
+                const formattedRate = totalRate.toFixed(2);
+                const displayName = getCleanCarrierName(q);
+                const isSelected = selectedQuote?.slug === q.slug;
+                const isCodMode = !isReverseMode && paymentMode === 'cod';
+                const codFee = Number(q.codCharge || 0);
+                const freightPart = isCodMode ? Math.max(0, totalRate - codFee) : totalRate;
+
+                const delayIndex = (idx % 4) + 1;
+
+                return (
+                  <div
+                    key={q.slug || idx}
+                    onClick={() => setSelectedQuote(q)}
+                    className={`p-3.5 rounded-2xl border transition grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_104px_145px] items-center gap-3 cursor-pointer mask-rise mask-rise-delay-${delayIndex} ${isSelected
                       ? 'bg-blue-50/70 border-[#1E56E3] shadow-sm'
                       : isCheapest
-                      ? 'bg-emerald-50/40 border-emerald-300 hover:border-emerald-400'
-                      : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <CarrierLogo slug={q.slug} name={q.carrierName || q.name} size="sm" />
-                    <div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-black text-slate-900">
-                          {displayName}
-                        </span>
-                        {isCheapest && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-md">
-                            Best Value
+                        ? 'bg-emerald-50/40 border-emerald-300 hover:border-emerald-400'
+                        : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300'
+                      }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <CarrierLogo slug={q.slug} name={q.carrierName || q.name} size="sm" />
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-black text-slate-900">
+                            {displayName}
                           </span>
-                        )}
-                        {isReverseMode ? (
-                          <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
-                            Reverse Pickup
+                          {isCheapest && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-md">
+                              Best Value
+                            </span>
+                          )}
+                          {isReverseMode ? (
+                            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">
+                              Reverse Pickup
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.2 rounded border border-slate-200">
+                              {q.mode || 'Surface'}
+                            </span>
+                          )}
+                          {q.zone && String(q.zone).trim() && !/domestic/i.test(String(q.zone)) && (
+                            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                              {String(q.zone).replace(/\s*\(.*?\)\s*/g, '').trim()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                          <span className="flex items-center gap-0.5">
+                            <Clock className="w-3 h-3 text-slate-400" />
+                            {q.estimatedDays || q.eta || '2-3 Days'}
                           </span>
-                        ) : (
-                          <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.2 rounded border border-slate-200">
-                            {q.mode || 'Surface'}
+                          <span>•</span>
+                          <span className="flex items-center gap-0.5 text-amber-600 font-bold">
+                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                            {q.rating || 4.8}
                           </span>
-                        )}
-                        {q.zone && String(q.zone).trim() && !/domestic/i.test(String(q.zone)) && (
-                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
-                            {String(q.zone).replace(/\s*\(.*?\)\s*/g, '').trim()}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                        <span className="flex items-center gap-0.5">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          {q.estimatedDays || q.eta || '2-3 Days'}
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-0.5 text-amber-600 font-bold">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                          {q.rating || 4.8}
-                        </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Middle delivery duration readout */}
-                  {(() => {
-                    const rawEta = String(q.estimatedDays || q.eta || '');
-                    let daysLabel = '';
-                    const dmyMatch = rawEta.match(/(\d{2})-(\d{2})-(\d{4})/);
-                    if (dmyMatch) {
-                      const targetDate = new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1]));
-                      const today = new Date();
-                      today.setHours(0, 0, 0, 0);
-                      const diffDays = Math.max(1, Math.round((targetDate - today) / (1000 * 60 * 60 * 24)));
-                      daysLabel = `${diffDays} ${diffDays === 1 ? 'Day' : 'Days'}`;
-                    } else {
-                      const rangeMatch = rawEta.match(/(\d+(?:\s*[-–]\s*\d+)?)\s*days?/i);
-                      if (rangeMatch) {
-                        daysLabel = `${rangeMatch[1].replace(/\s+/g, '')} Days`;
+                    {/* Middle delivery duration readout */}
+                    {(() => {
+                      const rawEta = String(q.estimatedDays || q.eta || '');
+                      let daysLabel = '';
+                      const dmyMatch = rawEta.match(/(\d{2})-(\d{2})-(\d{4})/);
+                      if (dmyMatch) {
+                        const targetDate = new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1]));
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const diffDays = Math.max(1, Math.round((targetDate - today) / (1000 * 60 * 60 * 24)));
+                        daysLabel = `${diffDays} ${diffDays === 1 ? 'Day' : 'Days'}`;
+                      } else {
+                        const rangeMatch = rawEta.match(/(\d+(?:\s*[-–]\s*\d+)?)\s*days?/i);
+                        if (rangeMatch) {
+                          daysLabel = `${rangeMatch[1].replace(/\s+/g, '')} Days`;
+                        }
                       }
-                    }
-                    if (!daysLabel) return <div className="hidden sm:block" />;
-                    return (
-                      <div className="hidden sm:flex flex-col items-center justify-center px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 w-full">
-                        <span className="text-xs font-black text-slate-800 leading-tight">{daysLabel}</span>
-                        <span className="text-[10px] font-medium text-slate-500 leading-tight">Est. Delivery</span>
+                      if (!daysLabel) return <div className="hidden sm:block" />;
+                      return (
+                        <div className="hidden sm:flex flex-col items-center justify-center px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 w-full">
+                          <span className="text-xs font-black text-slate-800 leading-tight">{daysLabel}</span>
+                          <span className="text-[10px] font-medium text-slate-500 leading-tight">Est. Delivery</span>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="text-right shrink-0">
+                      <div className="text-sm sm:text-base font-black text-slate-900 font-mono">
+                        ₹{formattedRate}
                       </div>
-                    );
-                  })()}
-
-                  <div className="text-right shrink-0">
-                    <div className="text-sm sm:text-base font-black text-slate-900 font-mono">
-                      ₹{formattedRate}
+                      {isReverseMode ? (
+                        <span className="text-[10px] text-indigo-600 block -mt-0.5 font-bold">
+                          Reverse Return
+                        </span>
+                      ) : isCodMode && codFee > 0 ? (
+                        <span className="text-[10px] text-amber-700 block -mt-0.5 font-bold">
+                          Freight ₹{freightPart.toFixed(0)} + COD ₹{codFee.toFixed(0)}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-emerald-600 block -mt-0.5 font-bold">
+                          All-inclusive (₹4 off)
+                        </span>
+                      )}
                     </div>
-                    {isReverseMode ? (
-                      <span className="text-[10px] text-indigo-600 block -mt-0.5 font-bold">
-                        Reverse Return
-                      </span>
-                    ) : isCodMode && codFee > 0 ? (
-                      <span className="text-[10px] text-amber-700 block -mt-0.5 font-bold">
-                        Freight ₹{freightPart.toFixed(0)} + COD ₹{codFee.toFixed(0)}
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-emerald-600 block -mt-0.5 font-bold">
-                        All-inclusive (₹5 off)
-                      </span>
-                    )}
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
 
-          {/* CTA ACTION */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (onSelectCarrier && selectedQuote) {
-                  onSelectCarrier({
-                    ...selectedQuote,
-                    fromPincode,
-                    toPincode,
-                    weightKg: chargeableWeight,
-                    paymentMode: isReverseMode ? 'prepaid' : paymentMode,
-                    freightType,
-                    isReverse: isReverseMode
-                  });
-                }
-                if (onGetStarted) {
-                  onGetStarted({
-                    fromPincode,
-                    toPincode,
-                    weightKg: chargeableWeight,
-                    carrier: selectedQuote,
-                    freightType,
-                    isReverse: isReverseMode
-                  });
-                }
-              }}
-              className="sk-cta-sheen btn-press w-full py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg shadow-emerald-600/20 transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>
-                {isReverseMode
-                  ? `Book Return at ₹${selectedQuote ? (selectedQuote.exactRate || selectedQuote.price) : lowestRate} with ${selectedQuote ? getCleanCarrierName(selectedQuote) : 'Cheapest Carrier'}`
-                  : `Ship at ₹${selectedQuote ? (selectedQuote.exactRate || selectedQuote.price) : lowestRate} with ${selectedQuote ? getCleanCarrierName(selectedQuote) : 'Cheapest Carrier'}`}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <p className="text-[11px] text-slate-500 text-center mt-2 flex items-center justify-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-              <span>
-                {isReverseMode
-                  ? 'Buyer Doorstep Inspection • Tamper-proof Bag • Direct Warehouse Delivery'
-                  : 'Free Doorstep Pickup • Instant AWB • ₹50 Welcome Discount Included'}
-              </span>
-            </p>
+            {/* CTA ACTION */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onSelectCarrier && selectedQuote) {
+                    onSelectCarrier({
+                      ...selectedQuote,
+                      fromPincode,
+                      toPincode,
+                      weightKg: chargeableWeight,
+                      paymentMode: isReverseMode ? 'prepaid' : paymentMode,
+                      freightType,
+                      isReverse: isReverseMode
+                    });
+                  }
+                  if (onGetStarted) {
+                    onGetStarted({
+                      fromPincode,
+                      toPincode,
+                      weightKg: chargeableWeight,
+                      carrier: selectedQuote,
+                      freightType,
+                      isReverse: isReverseMode
+                    });
+                  }
+                }}
+                className="sk-cta-sheen btn-press w-full py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg shadow-emerald-600/20 transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>
+                  {isReverseMode
+                    ? `Book Return at ₹${selectedQuote ? (selectedQuote.exactRate || selectedQuote.price) : lowestRate} with ${selectedQuote ? getCleanCarrierName(selectedQuote) : 'Cheapest Carrier'}`
+                    : `Ship at ₹${selectedQuote ? (selectedQuote.exactRate || selectedQuote.price) : lowestRate} with ${selectedQuote ? getCleanCarrierName(selectedQuote) : 'Cheapest Carrier'}`}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <p className="text-[11px] text-slate-500 text-center mt-2 flex items-center justify-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span>
+                  {isReverseMode
+                    ? 'Buyer Doorstep Inspection • Tamper-proof Bag • Direct Warehouse Delivery'
+                    : 'Free Doorstep Pickup • Instant AWB • ₹50 Welcome Discount Included'}
+                </span>
+              </p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
       </div>
     </div>
   );
